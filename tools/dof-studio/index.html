@@ -1150,12 +1150,13 @@
         <div id="studyPracticeView" class="hidden space-y-3">
           <p class="text-xs sm:text-sm text-[var(--muted-foreground)]">Self-guided study prompts to check your understanding of the creative and technical concepts in the Guide. Write notes, explore in the Window, and compare with hints.</p>
           <div class="flex flex-wrap items-end gap-2 pb-2.5 border-b border-[var(--border)] text-xs">
-            <div class="flex flex-col gap-1">
-              <span class="text-[var(--muted-foreground)] font-medium">Level</span>
-              <div id="studyDiffPills" class="flex flex-wrap gap-1" role="group" aria-label="Filter prompts by level"></div>
-            </div>
-            <button id="studyRandomBtn" type="button" class="px-3 py-1.5 rounded-md text-xs btn-primary-action font-semibold">🎲 Random Prompt</button>
-            <button id="studyShowAllBtn" type="button" class="hidden px-2.5 py-1.5 rounded-md border text-xs btn-idle font-semibold">Show all matching</button>
+            <label class="flex flex-col gap-1">
+              <span class="text-[var(--muted-foreground)] font-medium">Topic</span>
+              <select id="studyTopicSelect" class="rounded-md px-2 py-1 text-xs focus:outline-none focus:ring-1 focus:ring-[#2563eb]" aria-label="Filter prompts by topic"></select>
+            </label>
+            <button id="studyShowAllBtn" type="button" class="px-2.5 py-1.5 rounded-md border text-xs btn-active font-semibold">Show All</button>
+            <button id="studyGenQuizBtn" type="button" class="px-3 py-1.5 rounded-md text-xs btn-primary-action font-semibold">🎲 Generate Questionnaire (3)</button>
+            <button id="studyNextQuizBtn" type="button" class="hidden px-2.5 py-1.5 rounded-md border text-xs btn-idle font-semibold">Next Questionnaire ↻</button>
           </div>
 
           <!-- Grouped Question Cards (or single Random Question) -->
@@ -1167,202 +1168,6 @@
     <!-- Main Viewfinder Card + Key Parameters Directly Under Image -->
     <section id="simContainer" class="surface-card rounded-xl overflow-hidden">
 
-      <!-- Scene Elements & Actions Bar (Advanced / Study Hub Modes) -->
-      <div class="px-3.5 py-2.5 border-b border-[var(--card-border)] space-y-2 adv-only">
-        <!-- Toolbar Row: Drawer Toggles (Scene Setup, Camera & Lens, Scene Presets) + Layout Actions -->
-        <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
-          <div class="flex flex-wrap items-center gap-1.5">
-            <button id="sceneSetupToggleBtn" type="button" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md border text-xs btn-idle font-semibold transition-colors" aria-expanded="false" aria-controls="sceneSetupBody" tabindex="0">
-              <span id="sceneSetupCaret" aria-hidden="true">▸</span>
-              <span>Scene Setup</span>
-            </button>
-
-            <button id="lensMonToggleBtn" type="button" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md border text-xs btn-idle font-semibold transition-colors" aria-expanded="false" aria-controls="lensMonBody" tabindex="0">
-              <span id="lensMonCaret" aria-hidden="true">▸</span>
-              <span>Camera &amp; Lens</span>
-              <span id="lensMonBadge" class="hidden px-1.5 py-0 rounded-full text-[10px] font-mono border border-[var(--border)] surface-sub text-[var(--foreground)]"></span>
-            </button>
-
-            <button id="presetToggleBtn" type="button" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md border text-xs btn-idle font-semibold transition-colors" aria-expanded="false" aria-controls="presetBody" data-term="presets" tabindex="0">
-              <span id="presetCaret" aria-hidden="true">▸</span>
-              <span>Scene Presets</span>
-              <span id="presetActiveLabel" class="hidden px-1.5 py-0 rounded-full text-[10px] font-medium border border-[var(--border)] surface-sub text-[var(--foreground)]"></span>
-            </button>
-          </div>
-
-          <div class="flex flex-wrap items-center gap-1.5">
-            <button id="deOverlapBtn" class="px-2.5 py-1 rounded-md border text-xs btn-idle transition-colors flex items-center gap-1.5" data-term="deOverlap" tabindex="0">
-              <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16M8 8l-4 4 4 4M16 8l4 4-4 4"/></svg>
-              <span>De-Overlap</span>
-            </button>
-            <button id="resetViewBtn" class="px-2.5 py-1 rounded-md border text-xs btn-idle transition-colors flex items-center gap-1.5" data-term="resetView" tabindex="0">
-              <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>
-              <span>Reset View</span>
-            </button>
-          </div>
-        </div>
-
-        <!-- Drawer 0: Scene Setup (collapsed by default) -->
-        <div id="sceneSetupBody" class="hidden rounded-lg surface-sub border border-[var(--border)] p-2.5 space-y-2">
-          <!-- Row 1: 3 Primary Scene Dropdowns -->
-          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
-            <label class="flex flex-col gap-1 text-xs min-w-0">
-              <span class="text-[var(--muted-foreground)] font-medium">Foreground Prop</span>
-              <select id="fgSelect" class="rounded-md px-2 py-1 text-xs w-full focus:outline-none focus:ring-1 focus:ring-[#2563eb]">
-                <option value="linepair" selected>Line-Pair Chart (Large)</option>
-                <option value="siemens">Siemens Star (Large)</option>
-                <option value="clapper">Clapper &amp; Slate</option>
-                <option value="lightbulb">Lightbulb</option>
-                <option value="candle">Candle</option>
-                <option value="none">None</option>
-              </select>
-            </label>
-
-            <label class="flex flex-col gap-1 text-xs min-w-0">
-              <span class="text-[var(--muted-foreground)] font-medium">Subject</span>
-              <select id="subjectSelect" class="rounded-md px-2 py-1 text-xs w-full focus:outline-none focus:ring-1 focus:ring-[#2563eb]">
-                <option value="female" selected>Female</option>
-                <option value="male">Male</option>
-                <option value="chart">Siemens Star (Large)</option>
-                <option value="linepair">Line-Pair Chart (Large)</option>
-                <option value="bust">Sculpture</option>
-              </select>
-            </label>
-
-            <label class="flex flex-col gap-1 text-xs min-w-0">
-              <span class="text-[var(--muted-foreground)] font-medium">Background (BG)</span>
-              <select id="bgSelect" class="rounded-md px-2 py-1 text-xs w-full focus:outline-none focus:ring-1 focus:ring-[#2563eb]">
-                <option value="figure" selected>Human Figure</option>
-                <option value="siemens">Siemens Star Wall (Large)</option>
-                <option value="linepair">Line-Pair Chart Wall (Large)</option>
-                <option value="bokehwall">Bokeh Light Wall</option>
-                <option value="sweep">Clean Studio Sweep</option>
-              </select>
-            </label>
-          </div>
-
-          <!-- Row 2: Backdrop & Depth Target -->
-          <div id="advRow2Grid" class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-            <label class="flex flex-col gap-1 text-xs min-w-0">
-              <span class="text-[var(--muted-foreground)] font-medium" data-term="infBackground" tabindex="0">Infinity (∞) Backdrop</span>
-              <select id="infBgSelect" class="rounded-md px-2 py-1 text-xs w-full focus:outline-none focus:ring-1 focus:ring-[#2563eb]">
-                <option value="avenue" selected>City Avenue (Day)</option>
-                <option value="avenue_night">City Avenue (Night)</option>
-                <option value="sky">Sky &amp; Clouds</option>
-                <option value="linepairs">Line-Pair Target (∞)</option>
-                <option value="siemens">Siemens Star (∞)</option>
-                <option value="stars">Night Sky &amp; Stars (∞)</option>
-              </select>
-            </label>
-
-            <label id="depthTargetWrap" class="flex flex-col gap-1 text-xs min-w-0">
-              <span class="text-[var(--muted-foreground)] font-medium" data-term="depthTarget" tabindex="0">Depth Target</span>
-              <select id="depthTargetSelect" class="rounded-md px-2 py-1 text-xs w-full focus:outline-none focus:ring-1 focus:ring-[#2563eb]" aria-label="Symmetrical receding depth target">
-                <option value="off" selected>Off</option>
-                <option value="fence">Picket Fence</option>
-                <option value="wall">Low Checkered Wall</option>
-                <option value="trees">Equally Spaced Trees</option>
-              </select>
-            </label>
-          </div>
-        </div>
-
-        <!-- Drawer 1: Camera & Lens (Option A: two balanced left rows + 3×3 Camera Dolly pad on right) -->
-        <div id="lensMonBody" class="hidden rounded-lg surface-sub border border-[var(--border)] p-3 space-y-2.5 text-xs">
-          <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
-            <div class="flex-1 space-y-2 min-w-0">
-              <!-- Sub-row 1: Optics & Framing -->
-              <div class="flex flex-wrap items-center gap-2">
-                <span class="text-[11px] font-semibold uppercase tracking-wide text-[var(--muted-foreground)] min-w-[74px]">Optics</span>
-
-                <div class="btn-seg-wrap text-xs" role="group" aria-label="Stop Label">
-                  <button id="modeF" class="px-2.5 py-1 transition-colors btn-active" data-term="aperture">f/</button>
-                  <button id="modeT" class="px-2.5 py-1 transition-colors btn-idle" data-term="tStop">T</button>
-                </div>
-
-                <div class="inline-flex flex-wrap items-center gap-1.5 px-2 py-1 rounded-md border border-[var(--border)] surface-card">
-                  <label class="inline-flex items-center gap-1.5 cursor-pointer select-none">
-                    <input id="anaChk" type="checkbox" class="accent-[#2563eb]" />
-                    <span class="font-medium" data-term="anamorphic" tabindex="0">Anamorphic</span>
-                  </label>
-                  <select id="anaSqueezeSelect" class="rounded px-1.5 py-0.5 text-xs disabled:opacity-45" disabled>
-                    <option value="2.0" selected>2.0×</option>
-                    <option value="1.8">1.8×</option>
-                    <option value="1.6">1.6×</option>
-                    <option value="1.5">1.5×</option>
-                    <option value="1.3">1.3×</option>
-                  </select>
-                  <button id="anaLearnBtn" class="px-1.5 py-0.5 rounded border text-xs btn-idle transition-colors" aria-label="Read CML anamorphic lens debate in Study Hub Reference">Learn more</button>
-                </div>
-              </div>
-
-              <!-- Sub-row 2: Assists & Compare -->
-              <div class="flex flex-wrap items-center gap-2 pt-2 border-t border-[var(--border)]">
-                <span class="text-[11px] font-semibold uppercase tracking-wide text-[var(--muted-foreground)] min-w-[74px]">Assists</span>
-
-                <div class="inline-flex flex-wrap items-center gap-1.5">
-                  <label class="inline-flex items-center gap-1.5 px-2 py-1 rounded-md border border-[var(--border)] surface-card cursor-pointer select-none" title="Toggle Focus Peaking (Shortcut: P)">
-                    <input id="peakingChk" type="checkbox" class="accent-[#2563eb]" />
-                    <span class="font-medium" data-term="peaking" tabindex="0">Peaking</span>
-                  </label>
-                  <div id="peakingOptions" class="hidden flex items-center gap-1.5">
-                    <select id="peakingStyleSelect" class="rounded-md px-2 py-1 text-xs">
-                      <option value="outline" selected>Neon Outline</option>
-                      <option value="zebra">Zebra Stripes</option>
-                      <option value="both">Outline + Zebra</option>
-                    </select>
-                    <div class="flex items-center gap-1" id="peakingSwatches" role="group" aria-label="Peaking colour"></div>
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            <!-- Right column: Full-height 3×3 Camera Dolly cross pad with crisp SVG arrows -->
-            <div class="flex flex-col items-center justify-center gap-1 px-3 py-2 rounded-md border border-[var(--border)] surface-card shrink-0 lg:self-stretch" role="group" aria-label="Camera Dolly 4-way movement">
-              <span class="text-[11px] font-semibold uppercase tracking-wide text-[var(--muted-foreground)] whitespace-nowrap" data-term="parallaxPeek" title="Shortcuts: Arrow keys, C or 0 to center" tabindex="0">Camera Dolly</span>
-              <div class="grid grid-cols-3 gap-1 items-center justify-items-center">
-                <span></span>
-                <button id="peekUpBtn" type="button" class="w-7 h-6 flex items-center justify-center rounded border btn-idle" title="Move camera up (Shortcut: ↑)" aria-label="Move camera up">
-                  <svg class="w-3.5 h-3.5" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 13V3M4 7l4-4 4 4"/></svg>
-                </button>
-                <span></span>
-                <button id="peekLeftBtn" type="button" class="w-7 h-6 flex items-center justify-center rounded border btn-idle" title="Move camera left (Shortcut: ←)" aria-label="Move camera left">
-                  <svg class="w-3.5 h-3.5" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 8H3M7 4L3 8l4 4"/></svg>
-                </button>
-                <button id="peekCenterBtn" type="button" class="w-7 h-6 flex items-center justify-center rounded border btn-active" title="Center camera (Shortcut: C or 0)" aria-label="Center camera">
-                  <svg class="w-2.5 h-2.5" viewBox="0 0 12 12" fill="currentColor" aria-hidden="true"><circle cx="6" cy="6" r="4"/></svg>
-                </button>
-                <button id="peekRightBtn" type="button" class="w-7 h-6 flex items-center justify-center rounded border btn-idle" title="Move camera right (Shortcut: →)" aria-label="Move camera right">
-                  <svg class="w-3.5 h-3.5" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg>
-                </button>
-                <span></span>
-                <button id="peekDownBtn" type="button" class="w-7 h-6 flex items-center justify-center rounded border btn-idle" title="Move camera down (Shortcut: ↓)" aria-label="Move camera down">
-                  <svg class="w-3.5 h-3.5" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3v10M4 9l4 4 4-4"/></svg>
-                </button>
-                <span></span>
-              </div>
-            </div>
-          </div>
-
-          <!-- Compact Keyboard Shortcuts Legend -->
-          <div class="flex flex-wrap items-center gap-x-3 gap-y-1 pt-2 border-t border-[var(--border)] text-[11px] text-[var(--muted-foreground)]">
-            <span class="font-semibold text-[var(--foreground)]">Shortcuts:</span>
-            <span><kbd class="px-1 py-0.5 rounded border border-[var(--border)] surface-card font-mono text-[10px]">←↑↓→</kbd> Dolly</span>
-            <span><kbd class="px-1 py-0.5 rounded border border-[var(--border)] surface-card font-mono text-[10px]">C</kbd>/<kbd class="px-1 py-0.5 rounded border border-[var(--border)] surface-card font-mono text-[10px]">0</kbd> Center</span>
-            <span><kbd class="px-1 py-0.5 rounded border border-[var(--border)] surface-card font-mono text-[10px]">A</kbd> A-Cam / B-Cam</span>
-            <span><kbd class="px-1 py-0.5 rounded border border-[var(--border)] surface-card font-mono text-[10px]">P</kbd> Peaking</span>
-            <span><kbd class="px-1 py-0.5 rounded border border-[var(--border)] surface-card font-mono text-[10px]">R</kbd> Rack Pull</span>
-            <span><kbd class="px-1 py-0.5 rounded border border-[var(--border)] surface-card font-mono text-[10px]">F</kbd> Full</span>
-            <span><kbd class="px-1 py-0.5 rounded border border-[var(--border)] surface-card font-mono text-[10px]">1</kbd>/<kbd class="px-1 py-0.5 rounded border border-[var(--border)] surface-card font-mono text-[10px]">2</kbd>/<kbd class="px-1 py-0.5 rounded border border-[var(--border)] surface-card font-mono text-[10px]">3</kbd> Modes</span>
-          </div>
-        </div>
-
-        <!-- Drawer 2: Scene Presets (collapsed by default) -->
-        <div id="presetBody" class="hidden rounded-lg surface-sub border border-[var(--border)] p-2.5 space-y-1.5">
-          <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar flex-1 min-w-[200px]" id="presetStrip"></div>
-          <p id="presetLessonNote" class="hidden text-xs text-[var(--muted-foreground)] leading-snug"></p>
-        </div>
-      </div>
 
       <!-- Viewfinder Canvas(es): Single Cam | Compare Mode (A-Cam / B-Cam) | Split View -->
       <div id="vfWrap" class="relative w-full bg-[#11161f]">
@@ -1557,10 +1362,11 @@
         <!-- 4. Sensor Size & CoC -->
         <div class="rounded-lg surface-sub p-3 space-y-2 flex flex-col justify-between">
           <div class="flex items-center justify-between gap-2">
-            <label for="sensorSelect" class="text-xs font-semibold text-[var(--foreground)]" data-term="coc" tabindex="0">Sensor Size (CoC)</label>
+            <label for="sensorSlider" class="text-xs font-semibold text-[var(--foreground)]" data-term="coc" tabindex="0">Sensor Size (CoC)</label>
             <span id="cocLabel" class="text-xs font-mono tabular-nums font-bold text-[#2563eb]">28.8 µm</span>
           </div>
-          <select id="sensorSelect" class="w-full rounded-md px-2 py-1 text-xs focus:outline-none focus:ring-1 focus:ring-[#2563eb]"></select>
+          <div id="sensorNameLabel" class="text-xs font-semibold text-[var(--foreground)] truncate">Full Frame / VistaVision</div>
+          <select id="sensorSelect" class="hidden" aria-hidden="true" tabindex="-1"></select>
           <div class="space-y-0.5">
             <input id="sensorSlider" type="range" min="0" max="9" step="1" class="w-full" aria-label="Sensor size from large to small" />
             <div class="flex justify-between text-xs text-[var(--muted-foreground)]">
@@ -1586,10 +1392,201 @@
         </div>
       </div>
 
+
+      <!-- Scene & Camera Options + Scene Presets Drawers (Moved below main controls, collapsed by default) -->
+      <div class="px-3.5 py-2.5 border-t border-[var(--card-border)] space-y-2 adv-only">
+        <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+          <div class="flex flex-wrap items-center gap-1.5">
+            <button id="sceneCamToggleBtn" type="button" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md border text-xs btn-idle font-semibold transition-colors" aria-expanded="false" aria-controls="sceneCamBody" tabindex="0">
+              <span id="sceneCamCaret" aria-hidden="true">▸</span>
+              <span>Scene &amp; Camera Options</span>
+              <span id="lensMonBadge" class="hidden px-1.5 py-0 rounded-full text-[10px] font-mono border border-[var(--border)] surface-sub text-[var(--foreground)]"></span>
+            </button>
+
+            <button id="presetToggleBtn" type="button" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md border text-xs btn-idle font-semibold transition-colors" aria-expanded="false" aria-controls="presetBody" data-term="presets" tabindex="0">
+              <span id="presetCaret" aria-hidden="true">▸</span>
+              <span>Scene Presets</span>
+              <span id="presetActiveLabel" class="hidden px-1.5 py-0 rounded-full text-[10px] font-medium border border-[var(--border)] surface-sub text-[var(--foreground)]"></span>
+            </button>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-1.5">
+            <button id="deOverlapBtn" class="px-2.5 py-1 rounded-md border text-xs btn-idle transition-colors flex items-center gap-1.5" data-term="deOverlap" tabindex="0">
+              <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16M8 8l-4 4 4 4M16 8l4 4-4 4"/></svg>
+              <span>De-Overlap</span>
+            </button>
+            <button id="resetViewBtn" class="px-2.5 py-1 rounded-md border text-xs btn-idle transition-colors flex items-center gap-1.5" data-term="resetView" tabindex="0">
+              <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>
+              <span>Reset View</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Consolidated Drawer: Scene & Camera Options (collapsed by default) -->
+        <div id="sceneCamBody" class="hidden rounded-lg surface-sub border border-[var(--border)] p-3 space-y-3 text-xs">
+          <div class="space-y-2">
+          <!-- Row 1: 3 Primary Scene Dropdowns -->
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+            <label class="flex flex-col gap-1 text-xs min-w-0">
+              <span class="text-[var(--muted-foreground)] font-medium">Foreground Prop</span>
+              <select id="fgSelect" class="rounded-md px-2 py-1 text-xs w-full focus:outline-none focus:ring-1 focus:ring-[#2563eb]">
+                <option value="linepair" selected>Line-Pair Chart (Large)</option>
+                <option value="siemens">Siemens Star (Large)</option>
+                <option value="clapper">Clapper &amp; Slate</option>
+                <option value="lightbulb">Lightbulb</option>
+                <option value="candle">Candle</option>
+                <option value="none">None</option>
+              </select>
+            </label>
+
+            <label class="flex flex-col gap-1 text-xs min-w-0">
+              <span class="text-[var(--muted-foreground)] font-medium">Subject</span>
+              <select id="subjectSelect" class="rounded-md px-2 py-1 text-xs w-full focus:outline-none focus:ring-1 focus:ring-[#2563eb]">
+                <option value="female" selected>Female</option>
+                <option value="male">Male</option>
+                <option value="chart">Siemens Star (Large)</option>
+                <option value="linepair">Line-Pair Chart (Large)</option>
+                <option value="bust">Sculpture</option>
+              </select>
+            </label>
+
+            <label class="flex flex-col gap-1 text-xs min-w-0">
+              <span class="text-[var(--muted-foreground)] font-medium">Background (BG)</span>
+              <select id="bgSelect" class="rounded-md px-2 py-1 text-xs w-full focus:outline-none focus:ring-1 focus:ring-[#2563eb]">
+                <option value="figure" selected>Human Figure</option>
+                <option value="siemens">Siemens Star Wall (Large)</option>
+                <option value="linepair">Line-Pair Chart Wall (Large)</option>
+                <option value="bokehwall">Bokeh Light Wall</option>
+                <option value="sweep">Clean Studio Sweep</option>
+              </select>
+            </label>
+          </div>
+
+          <!-- Row 2: Backdrop & Depth Target -->
+          <div id="advRow2Grid" class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            <label class="flex flex-col gap-1 text-xs min-w-0">
+              <span class="text-[var(--muted-foreground)] font-medium" data-term="infBackground" tabindex="0">Infinity (∞) Backdrop</span>
+              <select id="infBgSelect" class="rounded-md px-2 py-1 text-xs w-full focus:outline-none focus:ring-1 focus:ring-[#2563eb]">
+                <option value="avenue" selected>City Avenue (Day)</option>
+                <option value="avenue_night">City Avenue (Night)</option>
+                <option value="sky">Sky &amp; Clouds</option>
+                <option value="linepairs">Line-Pair Target (∞)</option>
+                <option value="siemens">Siemens Star (∞)</option>
+                <option value="stars">Night Sky &amp; Stars (∞)</option>
+              </select>
+            </label>
+
+            <label id="depthTargetWrap" class="flex flex-col gap-1 text-xs min-w-0">
+              <span class="text-[var(--muted-foreground)] font-medium" data-term="depthTarget" tabindex="0">Depth Target</span>
+              <select id="depthTargetSelect" class="rounded-md px-2 py-1 text-xs w-full focus:outline-none focus:ring-1 focus:ring-[#2563eb]" aria-label="Symmetrical receding depth target">
+                <option value="off" selected>Off</option>
+                <option value="fence">Picket Fence</option>
+                <option value="wall">Low Checkered Wall</option>
+                <option value="trees">Equally Spaced Trees</option>
+              </select>
+            </label>
+          </div>
+          </div>
+          <div class="pt-3 border-t border-[var(--border)] space-y-2.5">
+          <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+            <div class="flex-1 space-y-2 min-w-0">
+              <!-- Sub-row 1: Optics & Framing -->
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="text-[11px] font-semibold uppercase tracking-wide text-[var(--muted-foreground)] min-w-[74px]">Optics</span>
+
+                <div class="btn-seg-wrap text-xs" role="group" aria-label="Stop Label">
+                  <button id="modeF" class="px-2.5 py-1 transition-colors btn-active" data-term="aperture">f/</button>
+                  <button id="modeT" class="px-2.5 py-1 transition-colors btn-idle" data-term="tStop">T</button>
+                </div>
+
+                <div class="inline-flex flex-wrap items-center gap-1.5 px-2 py-1 rounded-md border border-[var(--border)] surface-card">
+                  <label class="inline-flex items-center gap-1.5 cursor-pointer select-none">
+                    <input id="anaChk" type="checkbox" class="accent-[#2563eb]" />
+                    <span class="font-medium" data-term="anamorphic" tabindex="0">Anamorphic</span>
+                  </label>
+                  <select id="anaSqueezeSelect" class="rounded px-1.5 py-0.5 text-xs disabled:opacity-45" disabled>
+                    <option value="2.0" selected>2.0×</option>
+                    <option value="1.8">1.8×</option>
+                    <option value="1.6">1.6×</option>
+                    <option value="1.5">1.5×</option>
+                    <option value="1.3">1.3×</option>
+                  </select>
+                  <button id="anaLearnBtn" class="px-1.5 py-0.5 rounded border text-xs btn-idle transition-colors" aria-label="Read CML anamorphic lens debate in Study Hub Reference">Learn more</button>
+                </div>
+              </div>
+
+              <!-- Sub-row 2: Assists & Compare -->
+              <div class="flex flex-wrap items-center gap-2 pt-2 border-t border-[var(--border)]">
+                <span class="text-[11px] font-semibold uppercase tracking-wide text-[var(--muted-foreground)] min-w-[74px]">Assists</span>
+
+                <div class="inline-flex flex-wrap items-center gap-1.5">
+                  <label class="inline-flex items-center gap-1.5 px-2 py-1 rounded-md border border-[var(--border)] surface-card cursor-pointer select-none" title="Toggle Focus Peaking (Shortcut: P)">
+                    <input id="peakingChk" type="checkbox" class="accent-[#2563eb]" />
+                    <span class="font-medium" data-term="peaking" tabindex="0">Peaking</span>
+                  </label>
+                  <div id="peakingOptions" class="hidden flex items-center gap-1.5">
+                    <select id="peakingStyleSelect" class="rounded-md px-2 py-1 text-xs">
+                      <option value="outline" selected>Neon Outline</option>
+                      <option value="zebra">Zebra Stripes</option>
+                      <option value="both">Outline + Zebra</option>
+                    </select>
+                    <div class="flex items-center gap-1" id="peakingSwatches" role="group" aria-label="Peaking colour"></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Right column: Full-height 3×3 Camera Dolly cross pad with crisp SVG arrows -->
+            <div class="flex flex-col items-center justify-center gap-1 px-3 py-2 rounded-md border border-[var(--border)] surface-card shrink-0 lg:self-stretch" role="group" aria-label="Camera Dolly 4-way movement">
+              <span class="text-[11px] font-semibold uppercase tracking-wide text-[var(--muted-foreground)] whitespace-nowrap" data-term="parallaxPeek" title="Shortcuts: Arrow keys, C or 0 to center" tabindex="0">Camera Dolly</span>
+              <div class="grid grid-cols-3 gap-1 items-center justify-items-center">
+                <span></span>
+                <button id="peekUpBtn" type="button" class="w-7 h-6 flex items-center justify-center rounded border btn-idle" title="Move camera up (Shortcut: ↑)" aria-label="Move camera up">
+                  <svg class="w-3.5 h-3.5" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 13V3M4 7l4-4 4 4"/></svg>
+                </button>
+                <span></span>
+                <button id="peekLeftBtn" type="button" class="w-7 h-6 flex items-center justify-center rounded border btn-idle" title="Move camera left (Shortcut: ←)" aria-label="Move camera left">
+                  <svg class="w-3.5 h-3.5" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 8H3M7 4L3 8l4 4"/></svg>
+                </button>
+                <button id="peekCenterBtn" type="button" class="w-7 h-6 flex items-center justify-center rounded border btn-active" title="Center camera (Shortcut: C or 0)" aria-label="Center camera">
+                  <svg class="w-2.5 h-2.5" viewBox="0 0 12 12" fill="currentColor" aria-hidden="true"><circle cx="6" cy="6" r="4"/></svg>
+                </button>
+                <button id="peekRightBtn" type="button" class="w-7 h-6 flex items-center justify-center rounded border btn-idle" title="Move camera right (Shortcut: →)" aria-label="Move camera right">
+                  <svg class="w-3.5 h-3.5" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg>
+                </button>
+                <span></span>
+                <button id="peekDownBtn" type="button" class="w-7 h-6 flex items-center justify-center rounded border btn-idle" title="Move camera down (Shortcut: ↓)" aria-label="Move camera down">
+                  <svg class="w-3.5 h-3.5" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3v10M4 9l4 4 4-4"/></svg>
+                </button>
+                <span></span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Compact Keyboard Shortcuts Legend -->
+          <div class="flex flex-wrap items-center gap-x-3 gap-y-1 pt-2 border-t border-[var(--border)] text-[11px] text-[var(--muted-foreground)]">
+            <span class="font-semibold text-[var(--foreground)]">Shortcuts:</span>
+            <span><kbd class="px-1 py-0.5 rounded border border-[var(--border)] surface-card font-mono text-[10px]">←↑↓→</kbd> Dolly</span>
+            <span><kbd class="px-1 py-0.5 rounded border border-[var(--border)] surface-card font-mono text-[10px]">C</kbd>/<kbd class="px-1 py-0.5 rounded border border-[var(--border)] surface-card font-mono text-[10px]">0</kbd> Center</span>
+            <span><kbd class="px-1 py-0.5 rounded border border-[var(--border)] surface-card font-mono text-[10px]">A</kbd> A-Cam / B-Cam</span>
+            <span><kbd class="px-1 py-0.5 rounded border border-[var(--border)] surface-card font-mono text-[10px]">P</kbd> Peaking</span>
+            <span><kbd class="px-1 py-0.5 rounded border border-[var(--border)] surface-card font-mono text-[10px]">R</kbd> Rack Pull</span>
+            <span><kbd class="px-1 py-0.5 rounded border border-[var(--border)] surface-card font-mono text-[10px]">F</kbd> Full</span>
+            <span><kbd class="px-1 py-0.5 rounded border border-[var(--border)] surface-card font-mono text-[10px]">1</kbd>/<kbd class="px-1 py-0.5 rounded border border-[var(--border)] surface-card font-mono text-[10px]">2</kbd>/<kbd class="px-1 py-0.5 rounded border border-[var(--border)] surface-card font-mono text-[10px]">3</kbd> Modes</span>
+          </div>
+          </div>
+        </div>
+
+        <!-- Drawer 2: Scene Presets (collapsed by default) -->
+        <div id="presetBody" class="hidden rounded-lg surface-sub border border-[var(--border)] p-2.5 space-y-1.5">
+          <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar flex-1 min-w-[200px]" id="presetStrip"></div>
+          <p id="presetLessonNote" class="hidden text-xs text-[var(--muted-foreground)] leading-snug"></p>
+        </div>
+      </div>
     </section>
 
     <!-- Key Optical Readout Strip -->
-    <section class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2">
+    <section id="readoutStrip" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-3 gap-2">
       <div class="surface-card rounded-lg px-3 py-2">
         <div class="text-xs text-[var(--muted-foreground)]" data-term="dof" tabindex="0">Total DoF</div>
         <div id="statDoF" class="text-sm font-mono tabular-nums font-semibold mt-0.5">—</div>
@@ -1602,15 +1599,15 @@
         <div class="text-xs text-[var(--muted-foreground)]" data-term="far" tabindex="0">Far Limit</div>
         <div id="statFar" class="text-sm font-mono tabular-nums font-semibold mt-0.5">—</div>
       </div>
-      <div class="surface-card rounded-lg px-3 py-2">
+      <div class="surface-card rounded-lg px-3 py-2 adv-only">
         <div class="text-xs text-[var(--muted-foreground)]" data-term="hyperfocal" tabindex="0">Hyperfocal (H)</div>
         <div id="statHyper" class="text-sm font-mono tabular-nums font-semibold mt-0.5">—</div>
       </div>
-      <div class="surface-card rounded-lg px-3 py-2">
+      <div class="surface-card rounded-lg px-3 py-2 adv-only">
         <div class="text-xs text-[var(--muted-foreground)]" data-term="fov" tabindex="0">Field of View</div>
         <div id="statFOV" class="text-sm font-mono tabular-nums font-semibold mt-0.5">—</div>
       </div>
-      <div class="surface-card rounded-lg px-3 py-2">
+      <div class="surface-card rounded-lg px-3 py-2 adv-only">
         <div class="text-xs text-[var(--muted-foreground)]" data-term="split" tabindex="0">Front / Rear</div>
         <div id="statSplit" class="text-sm font-mono tabular-nums font-semibold mt-0.5">—</div>
       </div>
@@ -5775,6 +5772,8 @@
   function syncControlsFromState() {
     document.getElementById('sensorSelect').value = state.sensorId;
     document.getElementById('sensorSlider').value = getSensorIndex();
+    const _sLbl = document.getElementById('sensorNameLabel');
+    if (_sLbl) _sLbl.textContent = getSensor().name;
     document.getElementById('focalSlider').value = focalToSlider(state.focalMm);
     document.getElementById('apertureSlider').value = state.apIdx;
     document.getElementById('focusSlider').value = distToSlider(state.fdMode === 'focus' ? state.focusM : getElementDist(state.selectedElement));
@@ -5858,6 +5857,8 @@
     const applyUiMode = (mode, save = true) => {
       state.uiMode = (mode === 'adv' || mode === 'study') ? mode : 'base';
       document.body.setAttribute('data-ui-mode', state.uiMode);
+      const _rStrip = document.getElementById('readoutStrip');
+      if (_rStrip) { _rStrip.classList.toggle('lg:grid-cols-6', state.uiMode !== 'base'); _rStrip.classList.toggle('lg:grid-cols-3', state.uiMode === 'base'); }
       document.getElementById('modeBaseBtn').className = `px-2.5 py-1 transition-colors ${state.uiMode === 'base' ? 'btn-active' : 'btn-idle'}`;
       document.getElementById('modeAdvBtn').className = `px-2.5 py-1 transition-colors ${state.uiMode === 'adv' ? 'btn-active' : 'btn-idle'}`;
       document.getElementById('modeStudyBtn').className = `px-2.5 py-1 transition-colors font-semibold ${state.uiMode === 'study' ? 'btn-active' : 'btn-idle'}`;
@@ -5903,8 +5904,7 @@
         if (typeof onToggle === 'function') onToggle(isOpen);
       });
     };
-    wireAdvDrawer('sceneSetupToggleBtn', 'sceneSetupBody', 'sceneSetupCaret');
-    wireAdvDrawer('lensMonToggleBtn', 'lensMonBody', 'lensMonCaret');
+    wireAdvDrawer('sceneCamToggleBtn', 'sceneCamBody', 'sceneCamCaret');
     wireAdvDrawer('presetToggleBtn', 'presetBody', 'presetCaret');
     wireAdvDrawer('diagramsToggleBtn', 'diagramsBody', 'diagramsCaret', (isOpen) => {
       if (isOpen) requestAnimationFrame(() => renderAll());
@@ -6336,10 +6336,9 @@
     const STORAGE_KEY = 'dof_study_state';
     const studyState = {
       tab: 'guide',              // 'guide' | 'reference' | 'practice'
-      difficulty: 'all',         // 'all' | 'foundation' | 'intermediate' | 'advanced'
       topic: 'all',              // 'all' | key of STUDY_TOPICS
-      randomId: null,            // single question ID when in Random Question mode
-      lastRandomId: null,
+      quizIds: [],               // active 3-question questionnaire IDs
+      seenQuizIds: [],           // tracks already-seen IDs before repeating
       studentName: '',
       includeAnswersPdf: true,
       collapsed: false,
@@ -6350,8 +6349,8 @@
       const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
       if (saved && typeof saved === 'object') {
         if (saved.tab === 'practice' || saved.tab === 'reference' || saved.tab === 'guide') studyState.tab = saved.tab;
-        if (['all', 'foundation', 'intermediate', 'advanced'].includes(saved.difficulty)) studyState.difficulty = saved.difficulty;
-        studyState.topic = 'all';
+        if (saved.topic && STUDY_TOPICS[saved.topic]) studyState.topic = saved.topic;
+        if (Array.isArray(saved.seenQuizIds)) studyState.seenQuizIds = saved.seenQuizIds;
         if (typeof saved.studentName === 'string') studyState.studentName = saved.studentName;
         if (typeof saved.includeAnswersPdf === 'boolean') studyState.includeAnswersPdf = saved.includeAnswersPdf;
         if (typeof saved.collapsed === 'boolean') studyState.collapsed = saved.collapsed;
@@ -6363,22 +6362,38 @@
       try { localStorage.setItem(STORAGE_KEY, JSON.stringify(studyState)); } catch {}
     };
 
-    const getMatchingQuestions = (diff = studyState.difficulty, topic = studyState.topic) =>
-      STUDY_QUESTIONS.filter(q =>
-        (diff === 'all' || q.difficulty === diff) &&
-        (topic === 'all' || q.topic === topic)
-      );
+    const getMatchingQuestions = (topic = studyState.topic) =>
+      STUDY_QUESTIONS.filter(q => topic === 'all' || q.topic === topic);
 
-    const drawRandomQuestion = () => {
+    const generateQuestionnaire = () => {
       const pool = getMatchingQuestions();
       if (!pool.length) {
-        showToast('No questions match the current filters.');
+        showToast('No questions match the selected topic.');
         return;
       }
-      const candidates = pool.length > 1 ? pool.filter(q => q.id !== studyState.lastRandomId) : pool;
-      const pick = candidates[Math.floor(Math.random() * candidates.length)];
-      studyState.lastRandomId = pick.id;
-      studyState.randomId = pick.id;
+      const count = Math.min(3, pool.length);
+      const shuffle = (arr) => {
+        const a = [...arr];
+        for (let i = a.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [a[i], a[j]] = [a[j], a[i]];
+        }
+        return a;
+      };
+      const seenSet = new Set(studyState.seenQuizIds || []);
+      let unseen = pool.filter(q => !seenSet.has(q.id));
+      let picked = [];
+      if (unseen.length >= count) {
+        picked = shuffle(unseen).slice(0, count);
+      } else {
+        picked = shuffle(unseen);
+        studyState.seenQuizIds = [];
+        const pickedSet = new Set(picked.map(q => q.id));
+        const remainder = shuffle(pool.filter(q => !pickedSet.has(q.id))).slice(0, count - picked.length);
+        picked = picked.concat(remainder);
+      }
+      studyState.quizIds = picked.map(q => q.id);
+      studyState.seenQuizIds = [...new Set([...(studyState.seenQuizIds || []), ...studyState.quizIds])];
       studyState.collapsed = false;
       persistStudy();
       renderStudyPanel();
@@ -6548,9 +6563,8 @@
     };
 
     const getVisiblePracticeQuestions = () => {
-      if (studyState.randomId) {
-        const single = STUDY_QUESTIONS.find(x => x.id === studyState.randomId);
-        if (single) return [single];
+      if (studyState.quizIds && studyState.quizIds.length) {
+        return studyState.quizIds.map(id => STUDY_QUESTIONS.find(x => x.id === id)).filter(Boolean);
       }
       return getMatchingQuestions();
     };
@@ -6585,13 +6599,7 @@
           </article>`;
       };
 
-      const bodyHtml = studyState.randomId
-        ? questions.map(renderPrintCard).join('')
-        : tiers.map(tier => {
-            const tierQs = questions.filter(q => q.difficulty === tier);
-            if (!tierQs.length) return '';
-            return `<h2 class="pq-diff-title">${escHtml(STUDY_DIFFICULTIES[tier])}</h2>${tierQs.map(renderPrintCard).join('')}`;
-          }).join('');
+      const bodyHtml = questions.map(renderPrintCard).join('');
 
       root.innerHTML = `
         <div class="pq-doc">
@@ -6603,7 +6611,7 @@
             <div class="pq-doc-meta">
               <div><strong>Student:</strong> ${studyState.studentName.trim() ? escHtml(studyState.studentName.trim()) : '_______________________'}</div>
               <div><strong>Date:</strong> ${escHtml(dateStr)}</div>
-              <div><strong>Set:</strong> ${studyState.randomId ? 'Random Prompt' : `${questions.length} prompts · ${escHtml(STUDY_DIFFICULTIES[studyState.difficulty])}`}</div>
+              <div><strong>Set:</strong> ${studyState.quizIds && studyState.quizIds.length ? `Questionnaire (${questions.length})` : `${questions.length} prompts · ${escHtml(STUDY_TOPICS[studyState.topic] || 'All Topics')}`}</div>
             </div>
           </header>
           ${bodyHtml || '<p>No prompts match the active filters.</p>'}
@@ -6683,64 +6691,32 @@
 
       if (!isPractice) return;
 
-      // Render Difficulty filter pills with live counts matching active topic
-      const pillsEl = document.getElementById('studyDiffPills');
-      const pillDefs = [
-        ['all', 'All'],
-        ['foundation', 'Foundation'],
-        ['intermediate', 'Intermediate'],
-        ['advanced', 'Advanced']
-      ];
-      pillsEl.innerHTML = pillDefs.map(([val, lbl]) => {
-        const cnt = getMatchingQuestions(val, studyState.topic).length;
-        const active = studyState.difficulty === val && !studyState.randomId;
-        return `<button type="button" data-sq-diff="${val}" class="px-2.5 py-1 rounded-full border text-xs transition-colors ${active ? 'btn-active' : 'btn-idle'}">${lbl} <span class="font-mono opacity-80">(${cnt})</span></button>`;
-      }).join('');
-      pillsEl.querySelectorAll('[data-sq-diff]').forEach(btn => btn.addEventListener('click', () => {
-        studyState.difficulty = btn.dataset.sqDiff;
-        studyState.randomId = null;
-        persistStudy();
-        renderStudyPanel();
-      }));
+      // Populate topic selector
+      const topicSel = document.getElementById('studyTopicSelect');
+      if (topicSel && !topicSel.options.length) {
+        topicSel.innerHTML = Object.entries(STUDY_TOPICS).map(([k, v]) => `<option value="${k}">${escHtml(v)}</option>`).join('');
+      }
+      if (topicSel) topicSel.value = studyState.topic;
 
-      const randomBtn = document.getElementById('studyRandomBtn');
+      const isQuiz = !!(studyState.quizIds && studyState.quizIds.length);
       const showAllBtn = document.getElementById('studyShowAllBtn');
-      randomBtn.textContent = studyState.randomId ? 'Next Random ↻' : '🎲 Random Prompt';
-      showAllBtn.classList.toggle('hidden', !studyState.randomId);
+      const genBtn = document.getElementById('studyGenQuizBtn');
+      const nextBtn = document.getElementById('studyNextQuizBtn');
+      showAllBtn.className = `px-2.5 py-1.5 rounded-md border text-xs font-semibold ${!isQuiz ? 'btn-active' : 'btn-idle'}`;
+      genBtn.className = `px-3 py-1.5 rounded-md text-xs font-semibold ${isQuiz ? 'btn-active' : 'btn-primary-action'}`;
+      nextBtn.classList.toggle('hidden', !isQuiz);
 
       const list = document.getElementById('studyQuestionsList');
       const visible = getVisiblePracticeQuestions();
       if (!visible.length) {
-        list.innerHTML = `<div class="rounded-lg surface-sub p-4 text-xs text-[var(--muted-foreground)] text-center">No questions match those filters. Try switching to <strong>All</strong> difficulty or <strong>All Topics</strong>.</div>`;
+        list.innerHTML = `<div class="rounded-lg surface-sub p-4 text-xs text-[var(--muted-foreground)] text-center">No questions match this topic. Try switching to <strong>All Topics</strong>.</div>`;
         return;
       }
 
-      if (studyState.randomId) {
-        const q = visible[0];
-        list.innerHTML = `
-          <div class="flex items-center justify-between text-xs px-1 text-[var(--muted-foreground)]">
-            <span>Random problem prompt · <strong>${escHtml(STUDY_DIFFICULTIES[q.difficulty])}</strong></span>
-          </div>
-          ${renderQuestionCard(q, 1)}`;
-      } else {
-        const tiers = ['foundation', 'intermediate', 'advanced'];
-        let qNum = 0;
-        list.innerHTML = tiers.map(tier => {
-          const tierQs = visible.filter(q => q.difficulty === tier);
-          if (!tierQs.length) return '';
-          const notedCount = tierQs.filter(q => !!((studyState.responses[q.id] || {}).value || '').trim()).length;
-          return `
-            <div class="space-y-2">
-              <div class="sg-diff-head flex items-center justify-between pb-1 pt-1">
-                <h3 class="text-xs font-bold uppercase tracking-wider text-[var(--foreground)]">${escHtml(STUDY_DIFFICULTIES[tier])}</h3>
-                <span class="text-xs font-mono text-[var(--muted-foreground)]">${notedCount}/${tierQs.length} noted</span>
-              </div>
-              <div class="space-y-2.5">
-                ${tierQs.map(q => { qNum += 1; return renderQuestionCard(q, qNum); }).join('')}
-              </div>
-            </div>`;
-        }).join('');
-      }
+      const headerNote = isQuiz
+        ? `<div class="flex items-center justify-between text-xs px-1 text-[var(--muted-foreground)]"><span>Generated questionnaire (${visible.length} prompts)</span><span>${(studyState.seenQuizIds || []).length} / ${getMatchingQuestions().length} seen</span></div>`
+        : '';
+      list.innerHTML = headerNote + `<div class="space-y-2.5">${visible.map((q, i) => renderQuestionCard(q, i + 1)).join('')}</div>`;
 
       // Wire dynamic card interactions
       list.querySelectorAll('[data-sq-load]').forEach(b => b.addEventListener('click', () => {
@@ -6856,7 +6832,7 @@
     document.getElementById('studyTabPractice').addEventListener('click', () => openStudyTab('practice'));
     document.getElementById('studyGoRefBtn').addEventListener('click', () => openStudyTab('reference', 'ref-symbols'));
     document.getElementById('studyGoPracticeBtn').addEventListener('click', () => {
-      studyState.randomId = null; openStudyTab('practice');
+      studyState.quizIds = []; openStudyTab('practice');
     });
     document.getElementById('refGoGuideCocBtn').addEventListener('click', () => openStudyTab('guide', 'sg-sec-6'));
     document.querySelectorAll('[data-sg-jump]').forEach(btn => btn.addEventListener('click', () => scrollInside('studyGuideScroll', btn.dataset.sgJump)));
@@ -6883,10 +6859,17 @@
       if (el) el.addEventListener('click', () => { if (backToGuideBtn) backToGuideBtn.classList.add('hidden'); });
     });
 
-    // Wire Practice toolbar controls
-    document.getElementById('studyRandomBtn').addEventListener('click', drawRandomQuestion);
+    // Wire Practice toolbar controls (aligned with main Study Hub)
+    document.getElementById('studyTopicSelect').addEventListener('change', (e) => {
+      studyState.topic = e.target.value;
+      studyState.quizIds = [];
+      persistStudy();
+      renderStudyPanel();
+    });
+    document.getElementById('studyGenQuizBtn').addEventListener('click', generateQuestionnaire);
+    document.getElementById('studyNextQuizBtn').addEventListener('click', generateQuestionnaire);
     document.getElementById('studyShowAllBtn').addEventListener('click', () => {
-      studyState.randomId = null; persistStudy(); renderStudyPanel();
+      studyState.quizIds = []; persistStudy(); renderStudyPanel();
     });
     document.getElementById('studyStudentInput').addEventListener('input', (e) => { studyState.studentName = e.target.value; persistStudy(); });
     document.getElementById('studyPdfAnswersChk').addEventListener('change', (e) => { studyState.includeAnswersPdf = e.target.checked; persistStudy(); });
