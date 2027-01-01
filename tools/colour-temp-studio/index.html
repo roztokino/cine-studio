@@ -1098,17 +1098,16 @@
       </section>
 
       <!-- Base Controls (two clean Kelvin sliders in Base view) -->
-      <section class="base-controls surface-card" aria-label="White balance and key light controls">
+      <section class="base-controls surface-card" aria-label="White balance and ambient light controls">
         <div id="camPanels" class="cam-panels">
           <!-- A-Cam -->
           <div class="cam-box">
             <div class="cam-box-title">
               <span id="camATitle">Camera White Balance</span>
-              <span id="camAModeLabel" class="status-chip" style="font-size:0.74rem;">Digital WB</span>
             </div>
 
             <div class="control-row">
-              <label for="camAKelvin">Camera Kelvin</label>
+              <label for="camAKelvin">Camera Kelvin / Film Stock WB</label>
               <span id="camAKelvinVal" class="control-val">5600K (179 mired)</span>
               <input id="camAKelvin" type="range" min="2000" max="10000" step="100" value="5600" />
             </div>
@@ -1130,6 +1129,24 @@
               </button>
               <button type="button" class="preset-btn btn-idle" data-cam-preset="5600" title="Daylight — 5600K">☀️ 5600K</button>
               <button type="button" class="preset-btn btn-idle" data-cam-preset="7500" title="Shade — 7500K">☁️ 7500K</button>
+              <button type="button" class="preset-btn btn-idle" data-film-preset="3200" title="Tungsten Film Stock — 3200K" style="display:inline-flex;align-items:center;gap:4px;">
+                <svg viewBox="0 0 20 20" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true">
+                  <rect x="4" y="5" width="9" height="12" rx="1.2" fill="currentColor" fill-opacity="0.18" />
+                  <rect x="6" y="2.5" width="5" height="2.5" rx="0.6" />
+                  <path d="M13 8h4v7h-4" />
+                  <line x1="15.2" y1="10" x2="15.2" y2="13" stroke-dasharray="1.2 1.2" />
+                </svg>
+                <span>Tungsten Film 3200K</span>
+              </button>
+              <button type="button" class="preset-btn btn-idle" data-film-preset="5600" title="Daylight Film Stock — 5600K" style="display:inline-flex;align-items:center;gap:4px;">
+                <svg viewBox="0 0 20 20" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true">
+                  <rect x="4" y="5" width="9" height="12" rx="1.2" fill="currentColor" fill-opacity="0.18" />
+                  <rect x="6" y="2.5" width="5" height="2.5" rx="0.6" />
+                  <path d="M13 8h4v7h-4" />
+                  <circle cx="8.5" cy="11" r="1.8" fill="currentColor" />
+                </svg>
+                <span>Daylight Film 5600K</span>
+              </button>
             </div>
 
             <div id="camATintRow" class="control-row adv-only hidden" style="margin-top:10px;">
@@ -1179,15 +1196,14 @@
             </div>
           </div>
 
-          <!-- Key Light Colour Temperature (full width below) -->
+          <!-- Ambient Colour Temperature (full width below) -->
           <div id="keyLightBaseBox" class="cam-box">
             <div class="cam-box-title">
-              <span id="keyLightTitle">Key Light Colour Temperature</span>
-              <span id="keyLightBadge" class="status-chip" style="font-size:0.74rem;">Window Key</span>
+              <span id="keyLightTitle">Ambient Colour Temperature</span>
             </div>
 
             <div class="control-row">
-              <label id="keyLightLabel" for="keyKelvin">Key Light Kelvin</label>
+              <label id="keyLightLabel" for="keyKelvin">Ambient Colour Temperature</label>
               <span id="keyKelvinVal" class="control-val">5600K (179 mired)</span>
               <input id="keyKelvin" type="range" min="2000" max="10000" step="100" value="5600" />
             </div>
@@ -1460,7 +1476,6 @@
         viewSplitBtn: document.getElementById('viewSplitBtn'),
         keyLightBaseBox: document.getElementById('keyLightBaseBox'),
         keyLightTitle: document.getElementById('keyLightTitle'),
-        keyLightBadge: document.getElementById('keyLightBadge'),
         keyLightLabel: document.getElementById('keyLightLabel'),
         modelSelect: document.getElementById('modelSelect'),
         pickWbBtn: document.getElementById('pickWbBtn'),
@@ -1484,7 +1499,6 @@
 
         camPanels: document.getElementById('camPanels'),
         camATitle: document.getElementById('camATitle'),
-        camAModeLabel: document.getElementById('camAModeLabel'),
         camAKelvin: document.getElementById('camAKelvin'),
         camAKelvinVal: document.getElementById('camAKelvinVal'),
         camATint: document.getElementById('camATint'),
@@ -1769,35 +1783,64 @@
       }
 
       function drawNeutralProps(c, keyGain, mixGain, isExt) {
-        // 18% Grey Card
-        const gx = isExt ? 248 : 196;
-        const gy = isExt ? 416 : 418;
-        c.fillStyle = tintHex('#808080', keyGain);
-        c.fillRect(gx, gy, 108, 86);
-        c.strokeStyle = tintHex('#dcdcdc', keyGain);
-        c.lineWidth = 2;
-        c.strokeRect(gx, gy, 108, 86);
-        c.fillStyle = tintHex('#eaeaea', keyGain);
-        c.font = 'bold 11px ui-sans-serif, system-ui, sans-serif';
-        c.textAlign = 'center';
-        c.fillText('18% GREY', gx + 54, gy + 76);
+        // 1. Large 3-strip Grey Card: 0% Black, 18% Grey, 90% White
+        const gx = 32;
+        const gy = 374;
+        const gw = 192;
+        const gh = 134;
+        const sw = gw / 3;
+        const strips = [
+          { hex: '#000000', label: '0%', textHex: '#d4d4d4' },
+          { hex: '#808080', label: '18%', textHex: '#f0f0f0' },
+          { hex: '#e6e6e6', label: '90%', textHex: '#1e1e1e' }
+        ];
 
-        // 6-patch mini colour checker
-        const swatches = ['#735244', '#c29682', '#627a9d', '#576c43', '#af363c', '#383d96'];
-        const cx = isExt ? 604 : 624;
-        const cy = isExt ? 418 : 420;
-        c.fillStyle = tintHex('#1f1f1f', mixGain);
-        c.fillRect(cx, cy, 126, 86);
-        swatches.forEach((hex, idx) => {
-          const col = idx % 3;
-          const row = Math.floor(idx / 3);
+        c.fillStyle = tintHex('#1a1a1a', keyGain);
+        c.fillRect(gx - 4, gy - 4, gw + 8, gh + 8);
+        strips.forEach((s, i) => {
+          c.fillStyle = tintHex(s.hex, keyGain);
+          c.fillRect(gx + i * sw, gy, sw, gh);
+          c.fillStyle = tintHex(s.textHex, keyGain);
+          c.font = 'bold 13px ui-sans-serif, system-ui, sans-serif';
+          c.textAlign = 'center';
+          c.fillText(s.label, gx + i * sw + sw / 2, gy + gh - 12);
+        });
+        c.strokeStyle = tintHex('#2c2c2c', keyGain);
+        c.lineWidth = 1.5;
+        c.strokeRect(gx, gy, gw, gh);
+
+        // 2. Large X-Rite ColorChecker Classic (24 patches, 6x4)
+        const xrite = [
+          '#735244', '#c29682', '#627a9d', '#576c43', '#8580b1', '#67bdaa',
+          '#d67e2c', '#505ba6', '#c15a63', '#5e3c6c', '#9dbc40', '#e0a32e',
+          '#383d96', '#469449', '#af363c', '#e7c71f', '#bb5695', '#0885a1',
+          '#f3f3f2', '#c8c8c8', '#a0a0a0', '#7a7a79', '#555555', '#343434'
+        ];
+        const cx = 712;
+        const cy = 356;
+        const pad = 7;
+        const gap = 3;
+        const pSize = 31;
+        const boardW = pad * 2 + 6 * pSize + 5 * gap; // 215
+        const boardH = pad * 2 + 4 * pSize + 3 * gap + 12; // 159
+
+        c.fillStyle = tintHex('#1a1a1a', mixGain);
+        c.fillRect(cx, cy, boardW, boardH);
+        c.fillStyle = tintHex('#b8b8b8', mixGain);
+        c.font = 'bold 9px ui-sans-serif, system-ui, sans-serif';
+        c.textAlign = 'left';
+        c.fillText('ColorChecker', cx + pad, cy + 12);
+
+        xrite.forEach((hex, idx) => {
+          const col = idx % 6;
+          const row = Math.floor(idx / 6);
           c.fillStyle = tintHex(hex, mixGain);
-          c.fillRect(cx + 8 + col * 38, cy + 8 + row * 37, 32, 31);
+          c.fillRect(cx + pad + col * (pSize + gap), cy + 17 + row * (pSize + gap), pSize, pSize);
         });
       }
 
-      // Reusable offscreen buffer for the true 3D normal-shaded lighting sphere
-      const sphereSize = 276;
+      // Reusable offscreen buffer for the true 3D normal-shaded lighting sphere (~80% height)
+      const sphereSize = 460;
       const sphereBuf = document.createElement('canvas');
       sphereBuf.width = sphereSize;
       sphereBuf.height = sphereSize;
@@ -1882,7 +1925,7 @@
       function drawVectorCharacters(c, keyGain, mixGain, pracGain, pracW) {
         const isExt = state.scene.location === 'ext';
         if (state.scene.model === 'sphere') {
-          drawLightingSphere3D(c, 480, 266, 128, keyGain, pracGain, pracW, isExt);
+          drawLightingSphere3D(c, 472, 264, 216, keyGain, pracGain, pracW, isExt);
         } else if (state.scene.model === 'dual') {
           drawPortraitModel(c, 370, 238, 1.05, SKIN_PALETTES.deep, keyGain, mixGain, pracGain, pracW);
           drawPortraitModel(c, 590, 238, 1.05, SKIN_PALETTES.light, keyGain, mixGain, pracGain, pracW);
@@ -2146,7 +2189,7 @@
         // Draw true 3D normal-shaded lighting sphere AFTER 2D plate grading
         // so both sources wrap independently around the neutral grey ball
         if (state.scene.model === 'sphere') {
-          drawLightingSphere3D(photoBufCtx, 480, 266, 128, keyGain, fillGain, fillW, isExt);
+          drawLightingSphere3D(photoBufCtx, 472, 264, 216, keyGain, fillGain, fillW, isExt);
         }
 
         targetCtx.drawImage(photoBuffer, 0, 0, w, h);
@@ -2323,19 +2366,26 @@
 
         const isExt = state.scene.location === 'ext';
         els.metaCamA.innerHTML = `<strong>A-Cam:</strong> ${camAK}K · Tint ${state.camA.tint}`;
-        els.metaSrc.innerHTML = `<strong>${isExt ? 'Sun / Key' : 'Key'}:</strong> ${srcK}K (${kelvinToMired(srcK)} mired)`;
+        els.metaSrc.innerHTML = `<strong>Ambient:</strong> ${srcK}K (${kelvinToMired(srcK)} mired)`;
         els.metaGrey.innerHTML = `<strong>Grey Card RGB:</strong> ${greyRgb[0]}, ${greyRgb[1]}, ${greyRgb[2]}`;
 
         // Controls labels
         const isFilmA = state.camA.stock !== 'digital';
         els.camAKelvin.disabled = isFilmA;
-        els.camAModeLabel.textContent = isFilmA ? `Film ${state.camA.stock}K` : 'Digital WB';
+        if (els.camAModeLabel) els.camAModeLabel.textContent = isFilmA ? `Film ${state.camA.stock}K` : 'Digital WB';
         els.camAKelvinVal.textContent = `${state.camA.stock === 'digital' ? state.camA.kelvin : state.camA.stock}K (${kelvinToMired(Number(state.camA.stock === 'digital' ? state.camA.kelvin : state.camA.stock))} mired)`;
         els.camATintVal.textContent = state.camA.tint > 0 ? `+${state.camA.tint} G` : state.camA.tint < 0 ? `${state.camA.tint} M` : '0';
 
+        // Highlight active film preset buttons
+        document.querySelectorAll('[data-film-preset]').forEach((btn) => {
+          const active = state.camA.stock === btn.getAttribute('data-film-preset');
+          btn.classList.toggle('btn-active', active);
+          btn.classList.toggle('btn-idle', !active);
+        });
+
         const isFilmB = state.camB.stock !== 'digital';
         els.camBKelvin.disabled = isFilmB;
-        els.camBModeLabel.textContent = isFilmB ? `Film ${state.camB.stock}K` : 'Digital WB';
+        if (els.camBModeLabel) els.camBModeLabel.textContent = isFilmB ? `Film ${state.camB.stock}K` : 'Digital WB';
         els.camBKelvinVal.textContent = `${state.camB.stock === 'digital' ? state.camB.kelvin : state.camB.stock}K (${kelvinToMired(Number(state.camB.stock === 'digital' ? state.camB.kelvin : state.camB.stock))} mired)`;
         els.camBTintVal.textContent = state.camB.tint > 0 ? `+${state.camB.tint} G` : state.camB.tint < 0 ? `${state.camB.tint} M` : '0';
 
@@ -2348,8 +2398,8 @@
 
         const gelLabel = els.keyGelSelect.options[els.keyGelSelect.selectedIndex].text.split('(')[0].trim();
         els.drawerSceneSummary.textContent = isExt
-          ? `Sun ${srcK}K · Sky Fill ${state.scene.skyKelvin}K · ${gelLabel}`
-          : `Key ${srcK}K · Practical ${state.scene.pracKelvin}K · ${gelLabel}`;
+          ? `Ambient ${srcK}K · Sky Fill ${state.scene.skyKelvin}K · ${gelLabel}`
+          : `Ambient ${srcK}K · Practical ${state.scene.pracKelvin}K · ${gelLabel}`;
         const fLabel = state.camA.filterMired === 131 ? '85B' : state.camA.filterMired === -131 ? '80A' : 'No filter';
         els.drawerCamSummary.textContent = `${isFilmA ? `Film ${state.camA.stock}K` : 'Digital WB'} · ${fLabel}`;
 
@@ -2358,7 +2408,7 @@
         els.srcMarker.style.left = pct(srcK);
         els.camMarker.style.left = pct(camAK);
         els.miredSummary.innerHTML =
-          `<strong>${isExt ? 'Sun / Key' : 'Key'} (amber marker):</strong> ${srcK}K (${kelvinToMired(srcK)} mired) · ` +
+          `<strong>Ambient (amber marker):</strong> ${srcK}K (${kelvinToMired(srcK)} mired) · ` +
           `<strong>A-Cam (blue marker):</strong> ${camAK}K (${kelvinToMired(camAK)} mired) · ` +
           `<strong>Difference:</strong> ${diffMired >= 0 ? '+' : ''}${diffMired} mired.`;
       }
@@ -2602,12 +2652,11 @@
         els.locExtBtn.classList.toggle('btn-idle', isInt);
         els.locExtBtn.setAttribute('aria-pressed', String(!isInt));
 
-        // Swap INT vs EXT lighting options
+        // Swap INT vs EXT secondary source options
         els.intPracWrap.classList.toggle('hidden', !isInt);
         els.extSkyWrap.classList.toggle('hidden', isInt);
-        els.keyLightTitle.textContent = isInt ? 'Key Light Colour Temperature' : 'Sun / Key Light Colour Temperature';
-        els.keyLightBadge.textContent = isInt ? 'Window Key' : 'Direct Sun';
-        els.keyLightLabel.textContent = isInt ? 'Key Light Kelvin' : 'Sun / Key Kelvin';
+        els.keyLightTitle.textContent = 'Ambient Colour Temperature';
+        els.keyLightLabel.textContent = 'Ambient Colour Temperature';
 
         renderAll();
       }
@@ -2741,6 +2790,17 @@
         btn.addEventListener('click', () => {
           state.camA.stock = 'digital';
           state.camA.kelvin = Number(btn.getAttribute('data-cam-preset'));
+          syncInputsFromState();
+          renderAll();
+        });
+      });
+
+      document.querySelectorAll('[data-film-preset]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const k = btn.getAttribute('data-film-preset');
+          state.camA.stock = k;
+          state.camA.kelvin = Number(k);
+          state.camA.filterMired = 0;
           syncInputsFromState();
           renderAll();
         });
