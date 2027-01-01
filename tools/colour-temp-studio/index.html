@@ -566,6 +566,32 @@
       border-top: 1px solid var(--border);
     }
 
+    .drawer-two-col {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+    }
+
+    @media (min-width: 680px) {
+      .drawer-two-col {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    .sub-pill-block {
+      margin-top: 10px;
+      padding-top: 8px;
+      border-top: 1px solid var(--border);
+    }
+
+    .sub-pill-label {
+      display: block;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--muted-foreground);
+      margin-bottom: 5px;
+    }
+
     .drawer-grid {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
@@ -1150,10 +1176,26 @@
               </button>
             </div>
 
-            <div id="camATintRow" class="control-row adv-only hidden" style="margin-top:10px;">
-              <label for="camATint">Tint (Magenta ← → Green)</label>
-              <span id="camATintVal" class="control-val">0</span>
-              <input id="camATint" type="range" min="-50" max="50" step="1" value="0" />
+            <div class="sub-pill-block">
+              <div class="preset-row" style="margin-top:0;">
+                <button type="button" class="preset-btn btn-idle int-only" data-match-wb="camA:key">Match Camera WB to Key Light CT</button>
+                <button type="button" class="preset-btn btn-idle int-only" data-match-wb="camA:fill">Match Camera WB to Fill Light CT</button>
+                <button type="button" class="preset-btn btn-idle ext-only hidden" data-match-wb="camA:key">Match Camera WB to Ambient CT</button>
+              </div>
+            </div>
+
+            <div class="sub-pill-block adv-only hidden" aria-label="A-Cam Lens Filters">
+              <span class="sub-pill-label">Lens Filter (Kodak / Wratten)</span>
+              <div class="preset-row" style="margin-top:0;">
+                <button type="button" class="preset-btn btn-active" data-cama-filter="0" title="No filter (0 mired)">None</button>
+                <button type="button" class="preset-btn btn-idle" data-cama-filter="131" title="Wratten 85B Warming (+131 mired, Tungsten stock in Daylight)">85B</button>
+                <button type="button" class="preset-btn btn-idle" data-cama-filter="112" title="Wratten 85 Warming (+112 mired)">85</button>
+                <button type="button" class="preset-btn btn-idle" data-cama-filter="52" title="Wratten 81EF Warming (+52 mired)">81EF</button>
+                <button type="button" class="preset-btn btn-idle" data-cama-filter="18" title="Wratten 81A Slight Warm (+18 mired)">81A</button>
+                <button type="button" class="preset-btn btn-idle" data-cama-filter="-18" title="Wratten 82A Slight Cool (−18 mired)">82A</button>
+                <button type="button" class="preset-btn btn-idle" data-cama-filter="-112" title="Wratten 80B Cooling (−112 mired)">80B</button>
+                <button type="button" class="preset-btn btn-idle" data-cama-filter="-131" title="Wratten 80A Cooling (−131 mired, Daylight stock under Tungsten)">80A</button>
+              </div>
             </div>
           </div>
 
@@ -1207,10 +1249,26 @@
               </button>
             </div>
 
-            <div class="control-row adv-only hidden" style="margin-top:10px;">
-              <label for="camBTint">B-Cam Tint</label>
-              <span id="camBTintVal" class="control-val">0</span>
-              <input id="camBTint" type="range" min="-50" max="50" step="1" value="0" />
+            <div class="sub-pill-block">
+              <div class="preset-row" style="margin-top:0;">
+                <button type="button" class="preset-btn btn-idle int-only" data-match-wb="camB:key">Match Camera WB to Key Light CT</button>
+                <button type="button" class="preset-btn btn-idle int-only" data-match-wb="camB:fill">Match Camera WB to Fill Light CT</button>
+                <button type="button" class="preset-btn btn-idle ext-only hidden" data-match-wb="camB:key">Match Camera WB to Ambient CT</button>
+              </div>
+            </div>
+
+            <div class="sub-pill-block adv-only hidden" aria-label="B-Cam Lens Filters">
+              <span class="sub-pill-label">Lens Filter (Kodak / Wratten)</span>
+              <div class="preset-row" style="margin-top:0;">
+                <button type="button" class="preset-btn btn-active" data-camb-filter="0" title="No filter (0 mired)">None</button>
+                <button type="button" class="preset-btn btn-idle" data-camb-filter="131" title="Wratten 85B Warming (+131 mired, Tungsten stock in Daylight)">85B</button>
+                <button type="button" class="preset-btn btn-idle" data-camb-filter="112" title="Wratten 85 Warming (+112 mired)">85</button>
+                <button type="button" class="preset-btn btn-idle" data-camb-filter="52" title="Wratten 81EF Warming (+52 mired)">81EF</button>
+                <button type="button" class="preset-btn btn-idle" data-camb-filter="18" title="Wratten 81A Slight Warm (+18 mired)">81A</button>
+                <button type="button" class="preset-btn btn-idle" data-camb-filter="-18" title="Wratten 82A Slight Cool (−18 mired)">82A</button>
+                <button type="button" class="preset-btn btn-idle" data-camb-filter="-112" title="Wratten 80B Cooling (−112 mired)">80B</button>
+                <button type="button" class="preset-btn btn-idle" data-camb-filter="-131" title="Wratten 80A Cooling (−131 mired, Daylight stock under Tungsten)">80A</button>
+              </div>
             </div>
           </div>
 
@@ -1244,113 +1302,37 @@
 
       <!-- Collapsible Drawers (ALL collapsed by default) -->
       <div class="drawers-stack">
-        <!-- Scene Setup -->
+        <!-- WB & Filter Options (merged Scene Setup + Camera & Lens, Advanced only) -->
         <section class="drawer surface-card adv-only hidden">
-          <button type="button" id="drawerSceneBtn" class="drawer-toggle" aria-expanded="false" aria-controls="drawerSceneBody">
-            <span>Scene Setup</span>
-            <span id="drawerSceneSummary" class="drawer-meta">Key 5600K · Practical 3200K · No gel</span>
-            <span id="drawerSceneCaret" aria-hidden="true">▸</span>
+          <button type="button" id="drawerOptionsBtn" class="drawer-toggle" aria-expanded="false" aria-controls="drawerOptionsBody">
+            <span>WB &amp; Filter Options</span>
+            <span id="drawerOptionsSummary" class="drawer-meta">Key 5600K · Fill 3200K · No filter</span>
+            <span id="drawerOptionsCaret" aria-hidden="true">▸</span>
           </button>
-          <div id="drawerSceneBody" class="drawer-body hidden">
-            <div class="drawer-grid">
+          <div id="drawerOptionsBody" class="drawer-body hidden">
+            <div id="intPracWrap" class="drawer-two-col">
               <div class="field-block">
-                <label for="keyTint">Key Source Tint (G/M spike): <span id="keyTintVal">0</span></label>
-                <input id="keyTint" type="range" min="-40" max="40" step="1" value="0" />
-                <span class="field-hint">Positive shifts toward fluorescent green; negative toward magenta.</span>
-              </div>
-
-              <div class="field-block">
-                <label for="keyGelSelect">Key Light Gel (CTO / CTB)</label>
-                <select id="keyGelSelect" class="select-input">
-                  <option value="0">None (0 mired)</option>
-                  <option value="131">Full CTO (+131 mired)</option>
-                  <option value="81">1/2 CTO (+81 mired)</option>
-                  <option value="42">1/4 CTO (+42 mired)</option>
-                  <option value="-131">Full CTB (−131 mired)</option>
-                  <option value="-68">1/2 CTB (−68 mired)</option>
-                  <option value="-35">1/4 CTB (−35 mired)</option>
-                </select>
-                <span class="field-hint">Shifts the source along the orange/blue Kelvin axis.</span>
-              </div>
-
-              <div class="field-block">
-                <label for="keyCcGelSelect">Key Colour Comp Gel (Plus / Minus Green)</label>
-                <select id="keyCcGelSelect" class="select-input">
-                  <option value="0">None (0 CC)</option>
-                  <option value="32">Full Plus Green (+32 G)</option>
-                  <option value="18">1/2 Plus Green (+18 G)</option>
-                  <option value="10">1/4 Plus Green (+10 G)</option>
-                  <option value="-10">1/4 Minus Green (−10 M)</option>
-                  <option value="-18">1/2 Minus Green (−18 M)</option>
-                  <option value="-32">Full Minus Green (−32 M)</option>
-                </select>
-                <span class="field-hint">Matches or cancels fluorescent/LED green &amp; magenta spikes.</span>
-              </div>
-
-              <div id="intPracWrap" class="field-block">
                 <label for="pracKelvin">Practical Lamp Kelvin: <span id="pracKelvinVal">3200K</span></label>
                 <input id="pracKelvin" type="range" min="2000" max="7500" step="100" value="3200" />
-                <label for="pracMix" style="margin-top:4px;">Practical Mix Amount: <span id="pracMixVal">35%</span></label>
-                <input id="pracMix" type="range" min="0" max="100" step="5" value="35" />
-                <span class="field-hint">Controls the table lamp shade and warm/cool spill on the right.</span>
+                <span class="field-hint">Controls the table lamp shade colour temperature on the right.</span>
               </div>
-
-              <div id="extSkyWrap" class="field-block hidden">
-                <label for="skyKelvin">Sky / Shade Fill Kelvin: <span id="skyKelvinVal">7500K</span></label>
-                <input id="skyKelvin" type="range" min="5000" max="10000" step="100" value="7500" />
-                <label for="skyMix" style="margin-top:4px;">Sky Fill Strength: <span id="skyMixVal">35%</span></label>
-                <input id="skyMix" type="range" min="0" max="100" step="5" value="35" />
-                <span class="field-hint">Models cool blue sky or open-shade fill wrapping into exterior shadows.</span>
+              <div class="field-block">
+                <label for="pracMix">Practical Mix Amount: <span id="pracMixVal">35%</span></label>
+                <input id="pracMix" type="range" min="0" max="100" step="5" value="35" />
+                <span class="field-hint">Blends the practical spill and right-side wrap into the frame.</span>
               </div>
             </div>
-          </div>
-        </section>
 
-        <!-- Camera & Lens (Digital vs Film Stock & Conversion Filters) -->
-        <section class="drawer surface-card adv-only hidden">
-          <button type="button" id="drawerCamBtn" class="drawer-toggle" aria-expanded="false" aria-controls="drawerCamBody">
-            <span>Camera &amp; Lens</span>
-            <span id="drawerCamSummary" class="drawer-meta">Digital WB · No filter</span>
-            <span id="drawerCamCaret" aria-hidden="true">▸</span>
-          </button>
-          <div id="drawerCamBody" class="drawer-body hidden">
-            <div class="drawer-grid">
+            <div id="extSkyWrap" class="drawer-two-col hidden">
               <div class="field-block">
-                <label for="camAStockSelect">A-Cam Sensor / Film Stock</label>
-                <select id="camAStockSelect" class="select-input">
-                  <option value="digital">Digital (Variable WB)</option>
-                  <option value="5600">Film: Daylight Stock (5600K)</option>
-                  <option value="3200">Film: Tungsten Stock (3200K)</option>
-                </select>
-                <span class="field-hint">Film locks base Kelvin; correct mismatches with on-lens filters.</span>
+                <label for="skyKelvin">Sky / Shade Fill Kelvin: <span id="skyKelvinVal">7500K</span></label>
+                <input id="skyKelvin" type="range" min="5000" max="10000" step="100" value="7500" />
+                <span class="field-hint">Sets the blue sky / open-shade fill temperature.</span>
               </div>
-
               <div class="field-block">
-                <label for="camAFilterSelect">A-Cam Lens Filter</label>
-                <select id="camAFilterSelect" class="select-input">
-                  <option value="0">None (0 mired)</option>
-                  <option value="131">85B Warming (+131 mired, −2/3 stop)</option>
-                  <option value="-131">80A Cooling (−131 mired, −2 stops)</option>
-                </select>
-                <span class="field-hint">An 85B warms daylight for tungsten stock; an 80A cools tungsten for daylight stock.</span>
-              </div>
-
-              <div class="field-block">
-                <label for="camBStockSelect">B-Cam Sensor / Film Stock</label>
-                <select id="camBStockSelect" class="select-input">
-                  <option value="digital">Digital (Variable WB)</option>
-                  <option value="5600">Film: Daylight Stock (5600K)</option>
-                  <option value="3200">Film: Tungsten Stock (3200K)</option>
-                </select>
-              </div>
-
-              <div class="field-block">
-                <label for="camBFilterSelect">B-Cam Lens Filter</label>
-                <select id="camBFilterSelect" class="select-input">
-                  <option value="0">None (0 mired)</option>
-                  <option value="131">85B Warming (+131 mired)</option>
-                  <option value="-131">80A Cooling (−131 mired)</option>
-                </select>
+                <label for="skyMix">Sky Fill Strength: <span id="skyMixVal">35%</span></label>
+                <input id="skyMix" type="range" min="0" max="100" step="5" value="35" />
+                <span class="field-hint">Controls how strongly cool sky fill wraps into exterior shadows.</span>
               </div>
             </div>
           </div>
@@ -1532,27 +1514,18 @@
         camATitle: document.getElementById('camATitle'),
         camAKelvin: document.getElementById('camAKelvin'),
         camAKelvinVal: document.getElementById('camAKelvinVal'),
-        camATint: document.getElementById('camATint'),
-        camATintVal: document.getElementById('camATintVal'),
 
         camBBox: document.getElementById('camBBox'),
         camBModeLabel: document.getElementById('camBModeLabel'),
         camBKelvin: document.getElementById('camBKelvin'),
         camBKelvinVal: document.getElementById('camBKelvinVal'),
-        camBTint: document.getElementById('camBTint'),
-        camBTintVal: document.getElementById('camBTintVal'),
 
-        drawerSceneSummary: document.getElementById('drawerSceneSummary'),
-        drawerCamSummary: document.getElementById('drawerCamSummary'),
+        drawerOptionsSummary: document.getElementById('drawerOptionsSummary'),
         keyKelvin: document.getElementById('keyKelvin'),
         keyKelvinVal: document.getElementById('keyKelvinVal'),
         fillLightBaseBox: document.getElementById('fillLightBaseBox'),
         fillKelvinBase: document.getElementById('fillKelvinBase'),
         fillKelvinBaseVal: document.getElementById('fillKelvinBaseVal'),
-        keyTint: document.getElementById('keyTint'),
-        keyTintVal: document.getElementById('keyTintVal'),
-        keyGelSelect: document.getElementById('keyGelSelect'),
-        keyCcGelSelect: document.getElementById('keyCcGelSelect'),
         intPracWrap: document.getElementById('intPracWrap'),
         pracKelvin: document.getElementById('pracKelvin'),
         pracKelvinVal: document.getElementById('pracKelvinVal'),
@@ -1563,11 +1536,6 @@
         skyKelvinVal: document.getElementById('skyKelvinVal'),
         skyMix: document.getElementById('skyMix'),
         skyMixVal: document.getElementById('skyMixVal'),
-
-        camAStockSelect: document.getElementById('camAStockSelect'),
-        camAFilterSelect: document.getElementById('camAFilterSelect'),
-        camBStockSelect: document.getElementById('camBStockSelect'),
-        camBFilterSelect: document.getElementById('camBFilterSelect'),
 
         srcMarker: document.getElementById('srcMarker'),
         camMarker: document.getElementById('camMarker'),
@@ -2398,7 +2366,7 @@
         const diffMired = kelvinToMired(camAK) - kelvinToMired(srcK);
 
         const isExt = state.scene.location === 'ext';
-        els.metaCamA.innerHTML = `<strong>A-Cam:</strong> ${camAK}K · Tint ${state.camA.tint}`;
+        els.metaCamA.innerHTML = `<strong>A-Cam:</strong> ${camAK}K`;
         els.metaSrc.innerHTML = `<strong>${isExt ? 'Ambient' : 'Key'}:</strong> ${srcK}K (${kelvinToMired(srcK)} mired)`;
         els.metaGrey.innerHTML = `<strong>Grey Card RGB:</strong> ${greyRgb[0]}, ${greyRgb[1]}, ${greyRgb[2]}`;
 
@@ -2407,11 +2375,15 @@
         els.camAKelvin.disabled = isFilmA;
         if (els.camAModeLabel) els.camAModeLabel.textContent = isFilmA ? `Film ${state.camA.stock}K` : 'Digital WB';
         els.camAKelvinVal.textContent = `${state.camA.stock === 'digital' ? state.camA.kelvin : state.camA.stock}K (${kelvinToMired(Number(state.camA.stock === 'digital' ? state.camA.kelvin : state.camA.stock))} mired)`;
-        els.camATintVal.textContent = state.camA.tint > 0 ? `+${state.camA.tint} G` : state.camA.tint < 0 ? `${state.camA.tint} M` : '0';
 
-        // Highlight active film preset buttons
+        // Highlight active film preset & lens filter buttons
         document.querySelectorAll('[data-film-preset]').forEach((btn) => {
           const active = state.camA.stock === btn.getAttribute('data-film-preset');
+          btn.classList.toggle('btn-active', active);
+          btn.classList.toggle('btn-idle', !active);
+        });
+        document.querySelectorAll('[data-cama-filter]').forEach((btn) => {
+          const active = state.camA.filterMired === Number(btn.getAttribute('data-cama-filter'));
           btn.classList.toggle('btn-active', active);
           btn.classList.toggle('btn-idle', !active);
         });
@@ -2420,28 +2392,30 @@
         els.camBKelvin.disabled = isFilmB;
         if (els.camBModeLabel) els.camBModeLabel.textContent = isFilmB ? `Film ${state.camB.stock}K` : 'Digital WB';
         els.camBKelvinVal.textContent = `${state.camB.stock === 'digital' ? state.camB.kelvin : state.camB.stock}K (${kelvinToMired(Number(state.camB.stock === 'digital' ? state.camB.kelvin : state.camB.stock))} mired)`;
-        els.camBTintVal.textContent = state.camB.tint > 0 ? `+${state.camB.tint} G` : state.camB.tint < 0 ? `${state.camB.tint} M` : '0';
 
         document.querySelectorAll('[data-camb-film-preset]').forEach((btn) => {
           const active = state.camB.stock === btn.getAttribute('data-camb-film-preset');
           btn.classList.toggle('btn-active', active);
           btn.classList.toggle('btn-idle', !active);
         });
+        document.querySelectorAll('[data-camb-filter]').forEach((btn) => {
+          const active = state.camB.filterMired === Number(btn.getAttribute('data-camb-filter'));
+          btn.classList.toggle('btn-active', active);
+          btn.classList.toggle('btn-idle', !active);
+        });
 
         els.keyKelvinVal.textContent = `${state.scene.keyKelvin}K (${kelvinToMired(state.scene.keyKelvin)} mired)`;
         els.fillKelvinBaseVal.textContent = `${state.scene.pracKelvin}K (${kelvinToMired(state.scene.pracKelvin)} mired)`;
-        els.keyTintVal.textContent = state.scene.keyTint > 0 ? `+${state.scene.keyTint} G` : state.scene.keyTint < 0 ? `${state.scene.keyTint} M` : '0';
         els.pracKelvinVal.textContent = `${state.scene.pracKelvin}K`;
         els.pracMixVal.textContent = `${Math.round(state.scene.pracMix * 100)}%`;
         els.skyKelvinVal.textContent = `${state.scene.skyKelvin}K`;
         els.skyMixVal.textContent = `${Math.round(state.scene.skyMix * 100)}%`;
 
-        const gelLabel = els.keyGelSelect.options[els.keyGelSelect.selectedIndex].text.split('(')[0].trim();
-        els.drawerSceneSummary.textContent = isExt
-          ? `Ambient ${srcK}K · Sky Fill ${state.scene.skyKelvin}K · ${gelLabel}`
-          : `Key ${srcK}K · Fill ${state.scene.pracKelvin}K · ${gelLabel}`;
-        const fLabel = state.camA.filterMired === 131 ? '85B' : state.camA.filterMired === -131 ? '80A' : 'No filter';
-        els.drawerCamSummary.textContent = `${isFilmA ? `Film ${state.camA.stock}K` : 'Digital WB'} · ${fLabel}`;
+        const FILTER_LABELS = { 0: 'No filter', 131: '85B', 112: '85', 52: '81EF', 18: '81A', '-18': '82A', '-112': '80B', '-131': '80A' };
+        const fLabel = FILTER_LABELS[String(state.camA.filterMired)] || 'No filter';
+        els.drawerOptionsSummary.textContent = isExt
+          ? `Ambient ${srcK}K · Sky Fill ${state.scene.skyKelvin}K · ${fLabel}`
+          : `Key ${srcK}K · Fill ${state.scene.pracKelvin}K · ${fLabel}`;
 
         // Diagrams Kelvin markers
         const pct = (k) => `${clamp((k - 2000) / 8000, 0, 1) * 100}%`;
@@ -2511,19 +2485,10 @@
       function syncInputsFromState() {
         els.modelSelect.value = state.scene.model;
         els.camAKelvin.value = state.camA.kelvin;
-        els.camATint.value = state.camA.tint;
-        els.camAStockSelect.value = state.camA.stock;
-        els.camAFilterSelect.value = String(state.camA.filterMired);
 
         els.camBKelvin.value = state.camB.kelvin;
-        els.camBTint.value = state.camB.tint;
-        els.camBStockSelect.value = state.camB.stock;
-        els.camBFilterSelect.value = String(state.camB.filterMired);
 
         els.keyKelvin.value = state.scene.keyKelvin;
-        els.keyTint.value = state.scene.keyTint;
-        els.keyGelSelect.value = String(state.scene.keyGelMired);
-        els.keyCcGelSelect.value = String(state.scene.keyCcGel);
         els.pracKelvin.value = state.scene.pracKelvin;
         els.fillKelvinBase.value = state.scene.pracKelvin;
         els.pracMix.value = Math.round(state.scene.pracMix * 100);
@@ -2664,8 +2629,7 @@
       // ----- Wire Events -----
       window.CineStudioShell.initThemes();
       window.CineStudioShell.initHints('hintsToggleBtn', 'hintsDot', 'hintsLabel', CT_GLOSSARY);
-      window.CineStudioShell.wireDrawer('drawerSceneBtn', 'drawerSceneBody', 'drawerSceneCaret');
-      window.CineStudioShell.wireDrawer('drawerCamBtn', 'drawerCamBody', 'drawerCamCaret');
+      window.CineStudioShell.wireDrawer('drawerOptionsBtn', 'drawerOptionsBody', 'drawerOptionsCaret');
       window.CineStudioShell.wireDrawer('drawerPresetsBtn', 'drawerPresetsBody', 'drawerPresetsCaret');
       window.CineStudioShell.wireDrawer('drawerDiagramsBtn', 'drawerDiagramsBody', 'drawerDiagramsCaret', (open) => {
         if (open) { renderParade(); renderVectorscope(); }
@@ -2693,10 +2657,12 @@
         els.locExtBtn.classList.toggle('btn-idle', isInt);
         els.locExtBtn.setAttribute('aria-pressed', String(!isInt));
 
-        // Swap INT vs EXT Base & Advanced lighting controls
+        // Swap INT vs EXT Base & Advanced lighting controls and Match WB pills
         els.intPracWrap.classList.toggle('hidden', !isInt);
         els.extSkyWrap.classList.toggle('hidden', isInt);
         els.fillLightBaseBox.classList.toggle('hidden', !isInt);
+        document.querySelectorAll('.int-only').forEach((el) => el.classList.toggle('hidden', !isInt));
+        document.querySelectorAll('.ext-only').forEach((el) => el.classList.toggle('hidden', isInt));
         els.keyLightTitle.textContent = isInt ? 'Key Light Colour Temperature' : 'Ambient Colour Temperature';
         els.keyLightLabel.textContent = isInt ? 'Key Light Colour Temperature' : 'Ambient Colour Temperature';
 
@@ -2789,33 +2755,40 @@
 
       // Camera A controls
       els.camAKelvin.addEventListener('input', (e) => { state.camA.kelvin = Number(e.target.value); renderAll(); });
-      els.camATint.addEventListener('input', (e) => { state.camA.tint = Number(e.target.value); renderAll(); });
-      els.camAStockSelect.addEventListener('change', (e) => {
-        state.camA.stock = e.target.value;
-        renderAll();
-      });
-      els.camAFilterSelect.addEventListener('change', (e) => {
-        state.camA.filterMired = Number(e.target.value);
-        renderAll();
-      });
 
       // Camera B controls
       els.camBKelvin.addEventListener('input', (e) => { state.camB.kelvin = Number(e.target.value); renderAll(); });
-      els.camBTint.addEventListener('input', (e) => { state.camB.tint = Number(e.target.value); renderAll(); });
-      els.camBStockSelect.addEventListener('change', (e) => {
-        state.camB.stock = e.target.value;
-        renderAll();
+
+      // Match Camera WB pills (INT Key/Fill CT, EXT Ambient CT)
+      document.querySelectorAll('[data-match-wb]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const [camKey, target] = btn.getAttribute('data-match-wb').split(':');
+          const cam = camKey === 'camB' ? state.camB : state.camA;
+          cam.stock = 'digital';
+          cam.filterMired = 0;
+          cam.tint = 0;
+          cam.kelvin = target === 'fill' ? state.scene.pracKelvin : effectiveSourceKelvin();
+          syncInputsFromState();
+          renderAll();
+        });
       });
-      els.camBFilterSelect.addEventListener('change', (e) => {
-        state.camB.filterMired = Number(e.target.value);
-        renderAll();
+
+      // Wratten / Kodak Lens Filter pills
+      document.querySelectorAll('[data-cama-filter]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.camA.filterMired = Number(btn.getAttribute('data-cama-filter'));
+          renderAll();
+        });
+      });
+      document.querySelectorAll('[data-camb-filter]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.camB.filterMired = Number(btn.getAttribute('data-camb-filter'));
+          renderAll();
+        });
       });
 
       // Scene controls
       els.keyKelvin.addEventListener('input', (e) => { state.scene.keyKelvin = Number(e.target.value); renderAll(); });
-      els.keyTint.addEventListener('input', (e) => { state.scene.keyTint = Number(e.target.value); renderAll(); });
-      els.keyGelSelect.addEventListener('change', (e) => { state.scene.keyGelMired = Number(e.target.value); renderAll(); });
-      els.keyCcGelSelect.addEventListener('change', (e) => { state.scene.keyCcGel = Number(e.target.value); renderAll(); });
       els.pracKelvin.addEventListener('input', (e) => {
         state.scene.pracKelvin = Number(e.target.value);
         els.fillKelvinBase.value = e.target.value;
