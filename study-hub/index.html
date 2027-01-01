@@ -1,0 +1,752 @@
+<!doctype html>
+<html lang="en" data-theme="dyslexia">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#f6f1e4" />
+  <title>Study Hub — Cine Studio</title>
+  <link rel="stylesheet" href="../shared/kit.css" />
+  <style>
+    :root {
+      --radius: 12px;
+      --radius-sm: 8px;
+    }
+
+    body { min-height: 100vh; }
+
+    .wrap {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 20px 16px 52px;
+    }
+
+    header.topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-bottom: 14px;
+      margin-bottom: 18px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .brand-row {
+      display: flex;
+      align-items: baseline;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .crumb {
+      font-size: 0.82rem;
+      color: var(--muted-foreground);
+      text-decoration: none;
+    }
+
+    .crumb:hover { text-decoration: underline; }
+
+    h1 { margin: 0; font-size: 1.45rem; }
+    .sub { margin: 3px 0 0; font-size: 0.88rem; color: var(--muted-foreground); }
+
+    .topbar-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .seg-group {
+      display: inline-flex;
+      border-radius: var(--radius-sm);
+      overflow: hidden;
+      border: 1px solid var(--border);
+    }
+
+    .seg-group button {
+      border: 0;
+      border-right: 1px solid var(--border);
+      padding: 6px 12px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      font-family: inherit;
+      white-space: nowrap;
+    }
+
+    .seg-group button:last-child { border-right: 0; }
+
+    .tab-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .btn {
+      padding: 6px 12px;
+      border-radius: var(--radius-sm);
+      font-size: 0.82rem;
+      font-weight: 600;
+      font-family: inherit;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    /* Modules Grid */
+    .modules-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+      gap: 14px;
+    }
+
+    .module-card {
+      border-radius: var(--radius);
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .module-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .module-card h2 { margin: 0; font-size: 1.12rem; }
+    .module-card p { margin: 0; font-size: 0.9rem; color: var(--muted-foreground); }
+
+    .badge {
+      display: inline-block;
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--sub);
+      color: var(--foreground);
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      white-space: nowrap;
+    }
+
+    .module-stats {
+      font-size: 0.8rem;
+      color: var(--muted-foreground);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px 14px;
+    }
+
+    .module-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: auto;
+      padding-top: 6px;
+    }
+
+    details.module-guide {
+      border: 1px solid var(--border);
+      background: var(--sub);
+      border-radius: var(--radius-sm);
+      padding: 8px 12px;
+      font-size: 0.86rem;
+    }
+
+    details.module-guide summary {
+      cursor: pointer;
+      font-weight: 600;
+    }
+
+    details.module-guide ul {
+      margin: 8px 0 4px;
+      padding-left: 18px;
+    }
+
+    /* Filter Toolbar */
+    .filter-card {
+      border-radius: var(--radius);
+      padding: 14px 16px;
+      margin-bottom: 14px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px 14px;
+    }
+
+    .filter-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .select-input, .text-input {
+      padding: 6px 10px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--foreground);
+      font-family: inherit;
+      font-size: 0.82rem;
+    }
+
+    /* Practice Cards */
+    .prompt-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .prompt-card {
+      border-radius: var(--radius);
+      padding: 16px;
+    }
+
+    .prompt-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+
+    .prompt-badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .prompt-card h3 {
+      margin: 0;
+      font-size: 1rem;
+    }
+
+    .prompt-text {
+      margin: 6px 0 10px;
+      font-size: 0.92rem;
+      max-width: 78ch;
+    }
+
+    .prompt-notes {
+      width: 100%;
+      min-height: 76px;
+      padding: 8px 10px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--foreground);
+      font-family: inherit;
+      font-size: 0.88rem;
+      resize: vertical;
+      margin-bottom: 8px;
+    }
+
+    .prompt-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .prompt-answer {
+      margin-top: 10px;
+      padding: 10px 12px;
+      border-left: 3px solid var(--accent);
+      background: var(--sub);
+      border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+      font-size: 0.88rem;
+    }
+
+    /* References */
+    .jump-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 14px;
+    }
+
+    .jump-pill {
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      text-decoration: none;
+    }
+
+    .ref-card {
+      border-radius: var(--radius);
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+
+    .ref-card h2 {
+      margin: 0 0 8px;
+      font-size: 1.08rem;
+    }
+
+    .ref-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.86rem;
+    }
+
+    .ref-table th, .ref-table td {
+      border: 1px solid var(--border);
+      padding: 8px 10px;
+      text-align: left;
+      vertical-align: top;
+    }
+
+    .ref-table th { background: var(--sub); font-weight: 700; }
+
+    /* Print Header */
+    .print-only { display: none; }
+
+    footer.site-footer {
+      margin-top: 32px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border);
+      color: var(--muted-foreground);
+      font-size: 0.82rem;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .footer-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 8px 16px;
+    }
+
+    footer a {
+      color: var(--accent);
+      text-decoration: none;
+    }
+    footer a:hover { text-decoration: underline; }
+
+    button:focus-visible, select:focus-visible, input:focus-visible, textarea:focus-visible, a:focus-visible, summary:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    @media print {
+      .topbar-controls, .tab-bar, .filter-card, .module-actions, .prompt-actions .no-print {
+        display: none !important;
+      }
+      .print-only { display: block; margin-bottom: 12px; }
+      .prompt-card { break-inside: avoid; border: 1px solid #444; }
+      .prompt-notes { border: 1px solid #444; background: #fff; color: #000; }
+      body.print-include-answers .prompt-answer { display: block !important; }
+      body:not(.print-include-answers) .prompt-answer { display: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="topbar">
+      <div>
+        <div class="brand-row">
+          <a class="crumb" href="../index.html">← Cine Studio</a>
+          <h1>Study Hub</h1>
+        </div>
+        <p class="sub">Standalone guides, references, and a combined printable Practice workbook across all Cine Studio tools.</p>
+      </div>
+
+      <div class="topbar-controls">
+        <div class="seg-group" role="group" aria-label="Display theme">
+          <button type="button" data-theme-btn="dyslexia" class="btn-active" aria-pressed="true">Dyslexia-Friendly</button>
+          <button type="button" data-theme-btn="dark" class="btn-idle" aria-pressed="false">Dark</button>
+          <button type="button" data-theme-btn="vga" class="btn-idle" aria-pressed="false">VGA</button>
+        </div>
+      </div>
+    </header>
+
+    <div class="print-only">
+      <h2 style="margin:0 0 4px;">Cine Studio — Practice Workbook</h2>
+      <p id="printStudentLine" style="margin:0;font-size:0.9rem;"></p>
+    </div>
+
+    <div class="tab-bar">
+      <div class="seg-group" role="tablist" aria-label="Study Hub sections">
+        <button type="button" id="tabModulesBtn" role="tab" aria-selected="true" class="btn-active">Modules</button>
+        <button type="button" id="tabPracticeBtn" role="tab" aria-selected="false" class="btn-idle">Combined Practice</button>
+        <button type="button" id="tabRefsBtn" role="tab" aria-selected="false" class="btn-idle">References</button>
+      </div>
+
+      <div class="filter-row">
+        <input id="studentNameInput" type="text" class="text-input" placeholder="Student name (for PDF)" aria-label="Student name for printed worksheet" />
+        <label style="font-size:0.8rem;display:inline-flex;align-items:center;gap:5px;cursor:pointer;">
+          <input id="printAnswersChk" type="checkbox" checked />
+          Print hints &amp; answers
+        </label>
+        <button type="button" id="printBtn" class="btn btn-primary-action">Print / Save PDF</button>
+      </div>
+    </div>
+
+    <!-- MODULES TAB -->
+    <section id="panelModules" role="tabpanel" aria-labelledby="tabModulesBtn">
+      <div id="modulesGrid" class="modules-grid"></div>
+    </section>
+
+    <!-- COMBINED PRACTICE TAB -->
+    <section id="panelPractice" class="hidden" role="tabpanel" aria-labelledby="tabPracticeBtn">
+      <div class="filter-card surface-card">
+        <div class="filter-row">
+          <label style="font-size:0.82rem;font-weight:600;" for="topicFilter">Topic:</label>
+          <select id="topicFilter" class="select-input">
+            <option value="all">All Topics</option>
+          </select>
+
+          <label style="font-size:0.82rem;font-weight:600;margin-left:6px;" for="diffFilter">Level:</label>
+          <select id="diffFilter" class="select-input">
+            <option value="all">All Levels</option>
+            <option value="foundation">Foundation</option>
+            <option value="intermediate">Intermediate</option>
+            <option value="advanced">Advanced</option>
+          </select>
+        </div>
+
+        <div class="filter-row">
+          <span id="promptCountLabel" style="font-size:0.82rem;color:var(--muted-foreground);"></span>
+          <button type="button" id="randomPromptBtn" class="btn btn-idle">Random Prompt</button>
+          <button type="button" id="showAllPromptsBtn" class="btn btn-idle hidden">Show All Matching</button>
+        </div>
+      </div>
+
+      <div id="promptList" class="prompt-list"></div>
+    </section>
+
+    <!-- REFERENCES TAB -->
+    <section id="panelRefs" class="hidden" role="tabpanel" aria-labelledby="tabRefsBtn">
+      <div id="refJumpPills" class="jump-pills"></div>
+      <div id="refsContainer"></div>
+    </section>
+
+    <footer class="site-footer">
+      <div class="footer-row">
+        <span><strong>György László</strong> (MA, FHEA — Senior Lecturer, Cinematography, BA (Hons) Film Production, BFS, AUB)</span>
+        <span>
+          <a href="https://instagram.com/theghostofaub" target="_blank" rel="noopener noreferrer">Instagram</a> ·
+          <a href="https://linktr.ee/gyorgylaszlo" target="_blank" rel="noopener noreferrer">LinkTree</a>
+        </span>
+      </div>
+      <div class="footer-row">
+        <span>Dual Licence: Content, text &amp; diagrams <strong>CC BY-NC-SA 4.0</strong> · Source code <strong>MIT License</strong></span>
+        <span>Cine Studio Study Hub · Offline-ready curriculum workbook</span>
+      </div>
+    </footer>
+  </div>
+
+  <script src="../shared/shell.js"></script>
+  <script src="./data/curriculum.js"></script>
+  <script>
+    (() => {
+      const curriculum = window.CINE_CURRICULUM || { modules: [] };
+      const allModules = curriculum.modules || [];
+      const NOTES_KEY = 'cine_studio_hub_notes_v1';
+
+      const state = {
+        tab: 'modules',        // 'modules' | 'practice' | 'refs'
+        topic: 'all',
+        difficulty: 'all',
+        randomId: null,
+        notes: {}
+      };
+
+      try {
+        const saved = localStorage.getItem(NOTES_KEY);
+        if (saved) state.notes = JSON.parse(saved) || {};
+      } catch (_) {}
+
+      const els = {
+        tabModulesBtn: document.getElementById('tabModulesBtn'),
+        tabPracticeBtn: document.getElementById('tabPracticeBtn'),
+        tabRefsBtn: document.getElementById('tabRefsBtn'),
+        panelModules: document.getElementById('panelModules'),
+        panelPractice: document.getElementById('panelPractice'),
+        panelRefs: document.getElementById('panelRefs'),
+        modulesGrid: document.getElementById('modulesGrid'),
+        topicFilter: document.getElementById('topicFilter'),
+        diffFilter: document.getElementById('diffFilter'),
+        promptCountLabel: document.getElementById('promptCountLabel'),
+        randomPromptBtn: document.getElementById('randomPromptBtn'),
+        showAllPromptsBtn: document.getElementById('showAllPromptsBtn'),
+        promptList: document.getElementById('promptList'),
+        refJumpPills: document.getElementById('refJumpPills'),
+        refsContainer: document.getElementById('refsContainer'),
+        studentNameInput: document.getElementById('studentNameInput'),
+        printAnswersChk: document.getElementById('printAnswersChk'),
+        printBtn: document.getElementById('printBtn'),
+        printStudentLine: document.getElementById('printStudentLine')
+      };
+
+      function esc(str) {
+        return String(str ?? '').replace(/[&<>"']/g, (c) => ({
+          '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+        }[c]));
+      }
+
+      function saveNotes() {
+        try { localStorage.setItem(NOTES_KEY, JSON.stringify(state.notes)); } catch (_) {}
+      }
+
+      function setTab(tab) {
+        state.tab = tab;
+        const map = [
+          ['modules', els.tabModulesBtn, els.panelModules],
+          ['practice', els.tabPracticeBtn, els.panelPractice],
+          ['refs', els.tabRefsBtn, els.panelRefs]
+        ];
+        map.forEach(([k, btn, panel]) => {
+          const active = k === tab;
+          btn.classList.toggle('btn-active', active);
+          btn.classList.toggle('btn-idle', !active);
+          btn.setAttribute('aria-selected', String(active));
+          panel.classList.toggle('hidden', !active);
+        });
+      }
+
+      function populateTopicFilter() {
+        allModules.forEach((mod) => {
+          const opt = document.createElement('option');
+          opt.value = mod.id;
+          opt.textContent = mod.shortTitle;
+          els.topicFilter.appendChild(opt);
+        });
+      }
+
+      function renderModules() {
+        const cards = allModules.map((mod) => {
+          const fCount = mod.prompts.filter((p) => p.difficulty === 'foundation').length;
+          const iCount = mod.prompts.filter((p) => p.difficulty === 'intermediate').length;
+          const aCount = mod.prompts.filter((p) => p.difficulty === 'advanced').length;
+          const guideItems = mod.guideSummary.map((line) => `<li>${esc(line)}</li>`).join('');
+
+          return `
+            <article class="module-card surface-card">
+              <div class="module-head">
+                <h2>${esc(mod.title)}</h2>
+                <span class="badge">${esc(mod.status)}</span>
+              </div>
+              <p>${esc(mod.description)}</p>
+              <div class="module-stats">
+                <span>${mod.prompts.length} prompts (${fCount}F · ${iCount}I · ${aCount}A)</span>
+                <span>${mod.references.length} formula refs</span>
+              </div>
+              <details class="module-guide">
+                <summary>Key Guide Takeaways</summary>
+                <ul>${guideItems}</ul>
+              </details>
+              <div class="module-actions">
+                <a class="btn btn-primary-action" href="${esc(mod.toolUrl)}">Open Visualiser →</a>
+                <button type="button" class="btn btn-idle" data-open-practice="${esc(mod.id)}">Practice (${mod.prompts.length})</button>
+                <button type="button" class="btn btn-idle" data-open-ref="ref-${esc(mod.id)}">References</button>
+              </div>
+            </article>
+          `;
+        }).join('');
+
+        const plannedCard = `
+          <article class="module-card surface-card" style="opacity:0.85;">
+            <div class="module-head">
+              <h2>Future Modules</h2>
+              <span class="badge">Planned</span>
+            </div>
+            <p>New visualisers (such as Split Diopter, Exposure &amp; Latitude, or Lighting Ratios) plug straight into <code>study-hub/data/curriculum.js</code> and appear here automatically.</p>
+          </article>
+        `;
+
+        els.modulesGrid.innerHTML = cards + plannedCard;
+
+        els.modulesGrid.querySelectorAll('[data-open-practice]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            state.topic = btn.getAttribute('data-open-practice');
+            state.randomId = null;
+            els.topicFilter.value = state.topic;
+            renderPractice();
+            setTab('practice');
+          });
+        });
+
+        els.modulesGrid.querySelectorAll('[data-open-ref]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const anchor = btn.getAttribute('data-open-ref');
+            setTab('refs');
+            setTimeout(() => {
+              document.getElementById(anchor)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }, 40);
+          });
+        });
+      }
+
+      function getFilteredPrompts() {
+        const list = [];
+        allModules.forEach((mod) => {
+          if (state.topic !== 'all' && mod.id !== state.topic) return;
+          mod.prompts.forEach((p) => {
+            if (state.difficulty !== 'all' && p.difficulty !== state.difficulty) return;
+            list.push({ ...p, moduleId: mod.id, moduleTitle: mod.shortTitle, toolUrl: mod.toolUrl });
+          });
+        });
+        return list;
+      }
+
+      function renderPractice() {
+        const matching = getFilteredPrompts();
+        const shown = state.randomId
+          ? matching.filter((p) => p.id === state.randomId)
+          : matching;
+
+        els.showAllPromptsBtn.classList.toggle('hidden', !state.randomId);
+        els.promptCountLabel.textContent = `${shown.length} of ${matching.length} matching prompts`;
+
+        if (!shown.length) {
+          els.promptList.innerHTML = '<div class="prompt-card surface-card">No prompts match the selected filters.</div>';
+          return;
+        }
+
+        els.promptList.innerHTML = shown.map((p) => {
+          const noteVal = state.notes[p.id] || '';
+          const ansId = `ans-${p.id}`;
+          return `
+            <article class="prompt-card surface-card">
+              <div class="prompt-head">
+                <h3>${esc(p.title)}</h3>
+                <div class="prompt-badges">
+                  <span class="badge">${esc(p.moduleTitle)}</span>
+                  <span class="badge">${esc(p.difficulty)}</span>
+                </div>
+              </div>
+              <p class="prompt-text">${esc(p.prompt)}</p>
+              <textarea class="prompt-notes" data-note-id="${esc(p.id)}" placeholder="Write your observations or working notes here (auto-saved & printable)...">${esc(noteVal)}</textarea>
+              <div class="prompt-actions">
+                <button type="button" class="btn btn-idle no-print" data-toggle-ans="${esc(ansId)}" aria-expanded="false">Show Hint &amp; Potential Answer</button>
+                <a class="btn btn-idle no-print" href="${esc(p.toolUrl)}">Open ${esc(p.moduleTitle)} →</a>
+              </div>
+              <div id="${esc(ansId)}" class="prompt-answer hidden">
+                <strong>Hint:</strong> ${esc(p.hint)}<br />
+                <strong>Potential Answer:</strong> ${esc(p.answer)}
+              </div>
+            </article>
+          `;
+        }).join('');
+
+        els.promptList.querySelectorAll('[data-note-id]').forEach((ta) => {
+          ta.addEventListener('input', (e) => {
+            state.notes[e.target.getAttribute('data-note-id')] = e.target.value;
+            saveNotes();
+          });
+        });
+
+        els.promptList.querySelectorAll('[data-toggle-ans]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const box = document.getElementById(btn.getAttribute('data-toggle-ans'));
+            if (!box) return;
+            const open = box.classList.toggle('hidden') === false;
+            btn.setAttribute('aria-expanded', String(open));
+            btn.textContent = open ? 'Hide Hint & Potential Answer' : 'Show Hint & Potential Answer';
+          });
+        });
+      }
+
+      function renderReferences() {
+        els.refJumpPills.innerHTML = allModules.map((mod) =>
+          `<a class="jump-pill btn-idle" href="#ref-${esc(mod.id)}">${esc(mod.shortTitle)}</a>`
+        ).join('');
+
+        els.refsContainer.innerHTML = allModules.map((mod) => {
+          const rows = mod.references.map((r) => `
+            <tr>
+              <td><strong>${esc(r.term)}</strong></td>
+              <td><code>${esc(r.formula)}</code></td>
+              <td>${esc(r.note)}</td>
+            </tr>
+          `).join('');
+
+          return `
+            <article id="ref-${esc(mod.id)}" class="ref-card surface-card">
+              <h2>${esc(mod.title)} — Key Formulas &amp; References</h2>
+              <table class="ref-table">
+                <thead>
+                  <tr><th>Term / Concept</th><th>Formula / Value</th><th>Quick Note</th></tr>
+                </thead>
+                <tbody>${rows}</tbody>
+              </table>
+            </article>
+          `;
+        }).join('');
+      }
+
+      // Wire events
+      window.CineStudioShell.initThemes();
+
+      els.tabModulesBtn.addEventListener('click', () => setTab('modules'));
+      els.tabPracticeBtn.addEventListener('click', () => setTab('practice'));
+      els.tabRefsBtn.addEventListener('click', () => setTab('refs'));
+
+      els.topicFilter.addEventListener('change', (e) => {
+        state.topic = e.target.value;
+        state.randomId = null;
+        renderPractice();
+      });
+
+      els.diffFilter.addEventListener('change', (e) => {
+        state.difficulty = e.target.value;
+        state.randomId = null;
+        renderPractice();
+      });
+
+      els.randomPromptBtn.addEventListener('click', () => {
+        const list = getFilteredPrompts();
+        if (!list.length) return;
+        const pick = list[Math.floor(Math.random() * list.length)];
+        state.randomId = pick.id;
+        renderPractice();
+      });
+
+      els.showAllPromptsBtn.addEventListener('click', () => {
+        state.randomId = null;
+        renderPractice();
+      });
+
+      function syncPrintBodyClass() {
+        document.body.classList.toggle('print-include-answers', els.printAnswersChk.checked);
+        const name = els.studentNameInput.value.trim();
+        els.printStudentLine.textContent = name ? `Student: ${name}` : 'Self-guided study notes';
+      }
+
+      els.printAnswersChk.addEventListener('change', syncPrintBodyClass);
+      els.studentNameInput.addEventListener('input', syncPrintBodyClass);
+      els.printBtn.addEventListener('click', () => {
+        syncPrintBodyClass();
+        setTab('practice');
+        window.print();
+      });
+
+      // Init
+      populateTopicFilter();
+      renderModules();
+      renderPractice();
+      renderReferences();
+      syncPrintBodyClass();
+
+      if ('serviceWorker' in navigator) {
+        window.addEventListener('load', () => {
+          navigator.serviceWorker.register('./sw.js').catch(() => {});
+        });
+      }
+    })();
+  </script>
+</body>
+</html>
