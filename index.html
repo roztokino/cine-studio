@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en" data-theme="dyslexia">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Cine Studio — Interactive Cinematography Tools</title>
+  <link rel="stylesheet" href="./shared/kit.css" />
+  <style>
+    .wrap { max-width: 960px; margin: 0 auto; padding: 24px 16px 48px; }
+    header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 24px; }
+    h1 { margin: 0; font-size: 1.5rem; }
+    .sub { margin: 4px 0 0; color: var(--muted-foreground); font-size: 0.92rem; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; }
+    .card { border-radius: 12px; padding: 18px; display: flex; flex-direction: column; gap: 10px; }
+    .card h2 { margin: 0; font-size: 1.1rem; }
+    .card p { margin: 0; color: var(--muted-foreground); font-size: 0.9rem; flex: 1; }
+    .themes { display: inline-flex; border-radius: 8px; overflow: hidden; border: 1px solid var(--border); }
+    .themes button { border: 0; padding: 6px 10px; font-size: 0.8rem; font-weight: 600; }
+    .link-btn { display: inline-block; text-decoration: none; text-align: center; padding: 8px 12px; border-radius: 8px; font-size: 0.88rem; font-weight: 600; }
+    footer { margin-top: 36px; padding-top: 14px; border-top: 1px solid var(--border); color: var(--muted-foreground); font-size: 0.82rem; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div>
+        <h1>Cine Studio</h1>
+        <p class="sub">Interactive visualisers for cinematography and photography teaching.</p>
+      </div>
+      <div class="themes" role="group" aria-label="View mode">
+        <button type="button" data-theme-btn="dyslexia" class="btn-active">Dyslexia-Friendly</button>
+        <button type="button" data-theme-btn="dark" class="btn-idle">Dark</button>
+        <button type="button" data-theme-btn="vga" class="btn-idle">VGA</button>
+      </div>
+    </header>
+
+    <main class="grid">
+      <article class="card surface-card">
+        <h2>Depth of Field Studio</h2>
+        <p>Explore aperture, focal length, distance, sensor size, and Depth of Field with a Study Hub and practice prompts.</p>
+        <a class="link-btn btn-primary-action" href="https://roztokino.github.io/dof-studio/">Open DOF Studio →</a>
+      </article>
+
+      <article class="card surface-card">
+        <h2>Next Tool (Coming Soon)</h2>
+        <p>Future visualisers (such as Split Diopter) will live inside <code>tools/</code> and share this exact layout and theme system.</p>
+        <span class="link-btn btn-idle" style="opacity:0.65;cursor:default;">Planned</span>
+      </article>
+    </main>
+
+    <footer>
+      <span>© 2027 György László</span>
+      <span>Content: CC BY-NC-SA 4.0 · Code: MIT License</span>
+    </footer>
+  </div>
+
+  <script src="./shared/shell.js"></script>
+  <script>window.CineStudioShell.initThemes();</script>
+</body>
+</html>
