@@ -562,6 +562,7 @@
     <header class="flex flex-wrap items-center justify-between gap-2.5 pb-2.5 border-b border-[var(--border)]">
       <div class="min-w-0">
         <div class="flex items-center gap-2 flex-wrap">
+          <a href="../../index.html" class="text-xs text-[var(--muted-foreground)] hover:underline whitespace-nowrap">← Cine Studio</a>
           <svg class="w-5 h-5 text-[#2563eb] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <circle cx="12" cy="12" r="9"/><path d="M12 3v5M12 16v5M3 12h5M16 12h5"/><circle cx="12" cy="12" r="3"/>
           </svg>
@@ -5880,7 +5881,7 @@
       document.getElementById('themeDyslexiaBtn').className = `px-2.5 py-1 transition-colors ${state.uiTheme === 'dyslexia' ? 'btn-active' : 'btn-idle'}`;
       document.getElementById('themeDarkBtn').className = `px-2.5 py-1 transition-colors ${state.uiTheme === 'dark' ? 'btn-active' : 'btn-idle'}`;
       document.getElementById('themeVgaBtn').className = `px-2.5 py-1 transition-colors ${state.uiTheme === 'vga' ? 'btn-active' : 'btn-idle'}`;
-      if (save) { try { localStorage.setItem('dof_ui_theme', state.uiTheme); } catch {} }
+      if (save) { try { localStorage.setItem('cine_studio_theme', state.uiTheme); localStorage.setItem('dof_ui_theme', state.uiTheme); } catch {} }
       renderAll();
     };
     document.getElementById('themeDyslexiaBtn').addEventListener('click', () => applyUiTheme('dyslexia'));
@@ -6257,7 +6258,7 @@
 
     let savedTheme = 'dyslexia', savedMode = 'base';
     try {
-      savedTheme = localStorage.getItem('dof_ui_theme') || 'dyslexia';
+      savedTheme = localStorage.getItem('cine_studio_theme') || localStorage.getItem('dof_ui_theme') || 'dyslexia';
       savedMode = localStorage.getItem('dof_ui_mode') || 'base';
     } catch {}
     // Conflict-free keyboard shortcuts (automatically paused inside inputs, selects, sliders & textareas)
@@ -6656,9 +6657,12 @@
           <p class="text-xs sm:text-sm leading-relaxed">${escHtml(q.prompt)}</p>
           <textarea rows="3" data-sq-text="${escHtml(q.id)}" placeholder="Write your thoughts, observations, or scene notes here (saved automatically &amp; included in Print / Save PDF)…" class="w-full rounded-md px-2.5 py-1.5 text-xs">${escHtml(r.value)}</textarea>
           ${r.setupNote ? `<div class="text-[11px] font-mono text-[var(--muted-foreground)]">Recorded setup: ${escHtml(r.setupNote)}</div>` : ''}
-          <div class="flex flex-wrap items-center gap-1.5 pt-0.5">
-            ${q.preset ? `<button type="button" data-sq-load="${escHtml(q.id)}" class="px-2.5 py-1 rounded border text-xs btn-idle font-semibold">Show in Window ↓</button>` : ''}
-            <button type="button" data-sq-hint="${escHtml(q.id)}" class="px-2.5 py-1 rounded border text-xs btn-idle font-semibold">${r.showHint ? 'Hide Hint &amp; Answer' : 'Show Hint &amp; Potential Answer'}</button>
+          <div class="flex flex-wrap items-center justify-between gap-1.5 pt-0.5">
+            <div class="flex flex-wrap items-center gap-1.5">
+              ${q.preset ? `<button type="button" data-sq-load="${escHtml(q.id)}" class="px-2.5 py-1 rounded border text-xs btn-idle font-semibold">Show in Window ↓</button>` : ''}
+              <button type="button" data-sq-hint="${escHtml(q.id)}" class="px-2.5 py-1 rounded border text-xs btn-idle font-semibold">${r.showHint ? 'Hide Hint &amp; Answer' : 'Show Hint &amp; Potential Answer'}</button>
+            </div>
+            <span data-sq-saved="${escHtml(q.id)}" class="text-[11px] font-semibold text-[var(--muted-foreground)] transition-opacity ${(r.value || '').trim() ? 'opacity-100' : 'opacity-0'}">✓ Saved</span>
           </div>
           ${hintHtml}
         </article>`;
@@ -6727,9 +6731,20 @@
         const r = ensureResp(b.dataset.sqHint); r.showHint = !r.showHint; persistStudy(); renderStudyPanel();
       }));
       list.querySelectorAll('[data-sq-faq]').forEach(b => b.addEventListener('click', () => openStudyHub('reference', b.dataset.sqFaq)));
-      list.querySelectorAll('[data-sq-text]').forEach(inp => inp.addEventListener('input', (e) => {
-        const r = ensureResp(e.target.dataset.sqText); r.value = e.target.value; recordSetupNote(r); persistStudy();
-      }));
+      list.querySelectorAll('[data-sq-text]').forEach(inp => {
+        let saveT = null;
+        inp.addEventListener('input', (e) => {
+          const id = e.target.dataset.sqText;
+          const r = ensureResp(id); r.value = e.target.value; recordSetupNote(r);
+          clearTimeout(saveT);
+          saveT = setTimeout(() => {
+            persistStudy();
+            const badge = list.querySelector(`[data-sq-saved="${id}"]`);
+            if (badge) badge.classList.toggle('opacity-100', e.target.value.trim().length > 0);
+            if (badge) badge.classList.toggle('opacity-0', e.target.value.trim().length === 0);
+          }, 250);
+        });
+      });
     };
 
     const scrollInside = (boxId, anchorId) => {

@@ -785,6 +785,10 @@
         border: 1px solid #333;
       }
     }
+    .practice-toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 10px; border: 1px solid var(--border); background: var(--sub); border-radius: var(--radius-sm); margin-bottom: 12px; font-size: 0.82rem; }
+    .saved-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 4px; font-size: 0.76rem; color: var(--muted-foreground); }
+    .saved-indicator { font-weight: 600; opacity: 0; transition: opacity 0.2s ease; }
+    .saved-indicator.visible { opacity: 1; }
   </style>
 </head>
 <body>
@@ -925,75 +929,14 @@
       <!-- PRACTICE TAB -->
       <div id="panelPractice" class="study-panel hidden" role="tabpanel" aria-labelledby="tabPracticeBtn">
         <h2>Practice Workbook</h2>
-        <p>Use these self-guided prompts to test your eye in the viewfinder and record brief production notes; there is no score or timer.</p>
+        <p>Use these self-guided prompts to test your eye in the viewfinder and record brief production notes; your notes save automatically in this browser.</p>
 
-        <article class="practice-card">
-          <div class="practice-head">
-            <strong>Prompt 1 — Neutralising a Tungsten Interior</strong>
-            <span class="level-badge">Foundation</span>
-          </div>
-          <p>Load the tungsten-on-daylight preset below. Look at the 18% grey card and the subject's skin tone, then dial the camera Kelvin—or click <strong>Pick WB</strong> and tap the grey card—until the grey card reads close to equal R, G, and B values. Note what Kelvin worked and why.</p>
-          <div class="demo-row">
-            <button type="button" class="btn-demo btn-idle" data-demo="orange-cast" data-from="practice">Show in Window: Load Prompt 1 ↓</button>
-          </div>
-          <textarea class="practice-notes" placeholder="Write your observations here (prints cleanly with this page)..."></textarea>
-          <button type="button" class="meta-btn btn-idle" data-toggle-answer="ans1" aria-expanded="false">Show Hint &amp; Potential Answer</button>
-          <div id="ans1" class="practice-answer hidden">
-            <strong>Hint:</strong> When the image looks too orange, the camera expects cooler light than the lamp provides. Lower the camera Kelvin to match the lamp.<br />
-            <strong>Potential Answer:</strong> At 3200K camera WB under a 3200K tungsten key, the grey card settles near neutral grey and the shirt reads white again. Setting WB higher than 3200K leaves a warm cast; setting it lower adds blue.
-          </div>
-        </article>
+        <div class="practice-toolbar no-print">
+          <span style="color:var(--muted-foreground);">Notes auto-save locally on this device.</span>
+          <button type="button" id="ctPrintPracticeBtn" class="meta-btn btn-idle">Print / PDF Workbook</button>
+        </div>
 
-        <article class="practice-card">
-          <div class="practice-head">
-            <strong>Prompt 2 — Shooting Tungsten Film Outside</strong>
-            <span class="level-badge">Intermediate</span>
-          </div>
-          <p>Switch to Compare Mode and inspect tungsten film stock (3200K) shooting a 5600K daylight exterior without a filter on A-Cam, versus adding an 85B filter on B-Cam. Explain why productions accept the light loss of an 85B filter.</p>
-          <div class="demo-row">
-            <button type="button" class="btn-demo btn-idle" data-demo="compare-85b" data-from="practice">Show in Window: Compare Unfiltered vs. 85B ↓</button>
-          </div>
-          <textarea class="practice-notes" placeholder="Write your observations here..."></textarea>
-          <button type="button" class="meta-btn btn-idle" data-toggle-answer="ans2" aria-expanded="false">Show Hint &amp; Potential Answer</button>
-          <div id="ans2" class="practice-answer hidden">
-            <strong>Hint:</strong> Check the mired difference between 5600K daylight (~179 mired) and 3200K tungsten stock (~313 mired).<br />
-            <strong>Potential Answer:</strong> An 85B adds +131 mireds, shifting daylight right onto the stock's 3200K balance. Even though it costs about 2/3 stop of exposure, correcting on set keeps skin tones natural and preserves shadow colour separation in the negative rather than forcing heavy lab timing later.
-          </div>
-        </article>
-
-        <article class="practice-card">
-          <div class="practice-head">
-            <strong>Prompt 3 — Solving Mixed Daylight &amp; Practical Light</strong>
-            <span class="level-badge">Advanced</span>
-          </div>
-          <p>Load the mixed interior scene (5600K window on the left, 3200K practical lamp on the right). Decide whether you would balance the camera to 5600K, 3200K, or split the difference at 4300K for a night-feel or natural day-interior look. Justify your choice.</p>
-          <div class="demo-row">
-            <button type="button" class="btn-demo btn-idle" data-demo="mixed-interior" data-from="practice">Show in Window: Load Mixed Interior ↓</button>
-          </div>
-          <textarea class="practice-notes" placeholder="Write your observations here..."></textarea>
-          <button type="button" class="meta-btn btn-idle" data-toggle-answer="ans3" aria-expanded="false">Show Hint &amp; Potential Answer</button>
-          <div id="ans3" class="practice-answer hidden">
-            <strong>Hint:</strong> Notice how balancing to one source pushes the other source into complementary warmth or coolness.<br />
-            <strong>Potential Answer:</strong> For a natural day interior, balancing to 5600K keeps the window crisp and lets the tungsten practical read softly warm. For a moody night look, balancing to 3200K makes the practical neutral and turns the window fill deep blue. Splitting around 4300K keeps both casts subtle when neither source should dominate.
-          </div>
-        </article>
-
-        <article class="practice-card">
-          <div class="practice-head">
-            <strong>Prompt 4 — Green Spikes &amp; Dual Skin Tones</strong>
-            <span class="level-badge">Advanced</span>
-          </div>
-          <p>Load the Dual Skin Tones scenario with a fluorescent green spike. Open <strong>Diagrams &amp; Tables</strong> to inspect the Vectorscope, then use camera Tint (or a Minus Green gel in <strong>Scene Setup</strong>) to pull both subjects' skin hues back onto the skin-tone line. Describe how the cast affected each model differently before correction.</p>
-          <div class="demo-row">
-            <button type="button" class="btn-demo btn-idle" data-demo="skin-tone-dual" data-from="practice">Show in Window: Dual Skin Tones + Green Spike ↓</button>
-          </div>
-          <textarea class="practice-notes" placeholder="Write your observations here..."></textarea>
-          <button type="button" class="meta-btn btn-idle" data-toggle-answer="ans4" aria-expanded="false">Show Hint &amp; Potential Answer</button>
-          <div id="ans4" class="practice-answer hidden">
-            <strong>Hint:</strong> A green spike shifts both skin tones away from the dashed I-line toward green-yellow. Adding negative (magenta) Tint restores neutrality.<br />
-            <strong>Potential Answer:</strong> Before correction, light skin shows a sickly pale-green cast across broad highlights while deep skin loses warmth and turns muted olive/grey in midtones. Applying Minus Green (or matching camera Tint) aligns the Vectorscope trace along the I-line and restores natural undertones on both models at once.
-          </div>
-        </article>
+        <div id="ctPracticeList"></div>
       </div>
 
       <!-- REFERENCES TAB -->
@@ -1081,6 +1024,7 @@
               </svg>
               <span>WB Picker</span>
             </button>
+            <button type="button" id="resetBtn" class="meta-btn btn-idle" title="Reset scene and cameras to default neutral 5600K setup">↺ Reset</button>
           </div>
         </div>
 
@@ -1321,6 +1265,7 @@
   <div id="toastMsg" class="toast-msg" role="status" aria-live="polite"></div>
 
   <script src="../../shared/shell.js"></script>
+  <script src="./data/study-data.js"></script>
   <script>
     (() => {
       // ----- State -----
@@ -2714,6 +2659,78 @@
       els.pracMix.addEventListener('input', (e) => { state.scene.pracMix = Number(e.target.value) / 100; renderAll(); });
       els.skyKelvin.addEventListener('input', (e) => { state.scene.skyKelvin = Number(e.target.value); renderAll(); });
       els.skyMix.addEventListener('input', (e) => { state.scene.skyMix = Number(e.target.value) / 100; renderAll(); });
+
+      // Reset to clean neutral baseline
+      const resetBtn = document.getElementById('resetBtn');
+      if (resetBtn) {
+        resetBtn.addEventListener('click', () => {
+          Object.assign(state.scene, { style: 'photo', location: 'int', model: 'sphere', keyKelvin: 5600, pracKelvin: 3200, pracMix: 0.35, skyKelvin: 7500, skyMix: 0.35 });
+          Object.assign(state.camA, { stock: 'digital', kelvin: 5600, filterMired: 0 });
+          Object.assign(state.camB, { stock: 'digital', kelvin: 3200, filterMired: 0 });
+          setPickWb(false);
+          setViewMode('single');
+          setSceneStyle('photo');
+          setSceneLocation('int');
+          syncInputsFromState();
+          renderAll();
+          window.CineStudioShell.showToast('Reset to neutral 5600K baseline');
+        });
+      }
+
+      // Render Practice cards from single source of truth (data/study-data.js) with auto-save + Saved indicator
+      const CT_NOTES_KEY = 'ct_study_notes_v1';
+      let ctNotes = {};
+      try { ctNotes = JSON.parse(localStorage.getItem(CT_NOTES_KEY) || '{}') || {}; } catch (_) {}
+      const escCt = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+      const practiceList = document.getElementById('ctPracticeList');
+      const ctQuestions = (window.CT_DATA && window.CT_DATA.STUDY_QUESTIONS) || [];
+      if (practiceList && ctQuestions.length) {
+        practiceList.innerHTML = ctQuestions.map((q, i) => {
+          const level = q.difficulty ? q.difficulty.charAt(0).toUpperCase() + q.difficulty.slice(1) : 'Prompt';
+          const savedVal = ctNotes[q.id] || '';
+          const ansId = `ctAns-${q.id}`;
+          return `
+            <article class="practice-card">
+              <div class="practice-head">
+                <strong>Prompt ${i + 1} — ${escCt(q.title)}</strong>
+                <span class="level-badge">${escCt(level)}</span>
+              </div>
+              <p>${escCt(q.prompt)}</p>
+              ${q.demo ? `<div class="demo-row"><button type="button" class="btn-demo btn-idle" data-demo="${escCt(q.demo)}" data-from="practice">${escCt(q.demoLabel || 'Show in Window ↓')}</button></div>` : ''}
+              <textarea class="practice-notes" data-ct-note="${escCt(q.id)}" placeholder="Write your observations here (auto-saves &amp; prints cleanly)...">${escCt(savedVal)}</textarea>
+              <div class="saved-row">
+                <button type="button" class="meta-btn btn-idle" data-toggle-answer="${ansId}" aria-expanded="false">Show Hint &amp; Potential Answer</button>
+                <span class="saved-indicator${savedVal.trim() ? ' visible' : ''}" data-ct-saved="${escCt(q.id)}">✓ Saved</span>
+              </div>
+              <div id="${ansId}" class="practice-answer hidden">
+                <strong>Hint:</strong> ${escCt(q.hint)}<br />
+                <strong>Potential Answer:</strong> ${escCt(q.modelAnswer)}
+              </div>
+            </article>`;
+        }).join('');
+
+        practiceList.querySelectorAll('[data-ct-note]').forEach((ta) => {
+          let timer = null;
+          ta.addEventListener('input', () => {
+            const id = ta.getAttribute('data-ct-note');
+            const badge = practiceList.querySelector(`[data-ct-saved="${id}"]`);
+            ctNotes[id] = ta.value;
+            clearTimeout(timer);
+            timer = setTimeout(() => {
+              try { localStorage.setItem(CT_NOTES_KEY, JSON.stringify(ctNotes)); } catch (_) {}
+              if (badge) {
+                badge.textContent = '✓ Saved';
+                badge.classList.toggle('visible', ta.value.trim().length > 0);
+              }
+            }, 250);
+          });
+        });
+      }
+
+      const ctPrintBtn = document.getElementById('ctPrintPracticeBtn');
+      if (ctPrintBtn) {
+        ctPrintBtn.addEventListener('click', () => window.print());
+      }
 
       document.querySelectorAll('[data-demo]').forEach((btn) => {
         btn.addEventListener('click', () => {

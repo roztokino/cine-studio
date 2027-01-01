@@ -1,7 +1,8 @@
-const CACHE_VERSION = 'colour-temp-studio-v13';
+const CACHE_VERSION = 'colour-temp-studio-v14';
 const ASSETS = [
   './',
   './index.html',
+  './data/study-data.js',
   './assets/int_studio_5600k.jpg',
   './assets/ext_meadow_5600k.jpg',
   '../../shared/assets/characters/hero_female.webp',
