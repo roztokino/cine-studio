@@ -123,5 +123,92 @@ window.CineStudioShell = (() => {
     });
   }
 
-  return { applyTheme, initThemes, wireDrawer, showToast, initFooter, registerSW };
+  function initHints(toggleBtnId, dotId, labelId, glossary = {}) {
+    const HINTS_KEY = 'cine_studio_hints_on';
+    let hintsOn = true;
+    try {
+      const saved = localStorage.getItem(HINTS_KEY);
+      if (saved !== null) hintsOn = saved === 'true';
+    } catch (_) {}
+
+    const btn = document.getElementById(toggleBtnId);
+    const dot = document.getElementById(dotId);
+    const label = document.getElementById(labelId);
+
+    let pop = document.getElementById('csHintPopover');
+    if (!pop) {
+      pop = document.createElement('div');
+      pop.id = 'csHintPopover';
+      pop.className = 'cs-hint-popover hidden';
+      pop.setAttribute('role', 'tooltip');
+      pop.innerHTML =
+        '<div class="cs-hint-head">' +
+          '<strong id="csHintTitle"></strong>' +
+          '<button id="csHintClose" type="button" class="cs-hint-close" aria-label="Close hint">×</button>' +
+        '</div>' +
+        '<div id="csHintBody"></div>' +
+        '<div id="csHintFormula" class="cs-hint-formula hidden"></div>';
+      document.body.appendChild(pop);
+    }
+
+    const titleEl = document.getElementById('csHintTitle');
+    const bodyEl = document.getElementById('csHintBody');
+    const formulaEl = document.getElementById('csHintFormula');
+    const closeEl = document.getElementById('csHintClose');
+
+    const hidePop = () => pop.classList.add('hidden');
+    if (closeEl) closeEl.addEventListener('click', hidePop);
+
+    const syncBtn = () => {
+      if (btn) btn.setAttribute('aria-pressed', String(hintsOn));
+      if (dot) dot.classList.toggle('off', !hintsOn);
+      if (label) label.textContent = hintsOn ? 'Hints: On' : 'Hints: Off';
+      if (!hintsOn) hidePop();
+    };
+    syncBtn();
+
+    if (btn) {
+      btn.addEventListener('click', () => {
+        hintsOn = !hintsOn;
+        try { localStorage.setItem(HINTS_KEY, String(hintsOn)); } catch (_) {}
+        syncBtn();
+      });
+    }
+
+    const showFor = (el) => {
+      if (!hintsOn) return;
+      const key = el.getAttribute('data-term');
+      const entry = glossary[key];
+      if (!entry) return;
+      titleEl.textContent = entry.title || key;
+      bodyEl.textContent = entry.plain || '';
+      if (entry.formula) {
+        formulaEl.textContent = entry.formula;
+        formulaEl.classList.remove('hidden');
+      } else {
+        formulaEl.classList.add('hidden');
+      }
+      pop.classList.remove('hidden');
+      const rect = el.getBoundingClientRect();
+      const top = Math.min(window.innerHeight - pop.offsetHeight - 12, Math.max(12, rect.bottom + 8));
+      const left = Math.min(window.innerWidth - pop.offsetWidth - 12, Math.max(12, rect.left));
+      pop.style.top = `${top}px`;
+      pop.style.left = `${left}px`;
+    };
+
+    document.querySelectorAll('[data-term]').forEach((el) => {
+      el.addEventListener('mouseenter', () => showFor(el));
+      el.addEventListener('focus', () => showFor(el));
+      el.addEventListener('mouseleave', hidePop);
+      el.addEventListener('blur', hidePop);
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') hidePop();
+    });
+
+    return { isOn: () => hintsOn, hide: hidePop };
+  }
+
+  return { applyTheme, initThemes, wireDrawer, showToast, initFooter, registerSW, initHints };
 })();

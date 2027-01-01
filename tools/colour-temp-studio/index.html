@@ -780,6 +780,11 @@
           <button type="button" data-theme-btn="dark" class="btn-idle" aria-pressed="false">Dark</button>
           <button type="button" data-theme-btn="vga" class="btn-idle" aria-pressed="false">VGA</button>
         </div>
+
+        <button type="button" id="hintsToggleBtn" class="cs-hints-btn btn-idle" data-term="hintsHelp" aria-pressed="true">
+          <span id="hintsDot" class="cs-hints-dot"></span>
+          <span id="hintsLabel">Hints: On</span>
+        </button>
       </div>
     </header>
 
@@ -1030,26 +1035,27 @@
           </div>
 
           <div class="meta-readouts">
-            <label style="font-size:0.8rem;display:inline-flex;align-items:center;gap:5px;">
+            <label style="font-size:0.8rem;display:inline-flex;align-items:center;gap:5px;" data-term="modelSelect">
               <span>Model:</span>
               <select id="modelSelect" class="select-input" style="width:auto;padding:3px 7px;font-size:0.79rem;">
-                <option value="dual" selected>Dual (Light + Deep)</option>
-                <option value="light">Light Skin Tone</option>
-                <option value="medium">Medium Skin Tone</option>
-                <option value="deep">Deep Skin Tone</option>
+                <option value="female" selected>Female</option>
+                <option value="male">Male</option>
+                <option value="dual">Dual</option>
               </select>
             </label>
-            <button type="button" id="pickWbBtn" class="meta-btn btn-idle" aria-pressed="false" title="Click on the 18% grey card or a neutral area in the scene to sample White Balance">Pick WB</button>
-            <span id="statusBadge" class="status-chip">WB Match: Neutral</span>
-            <label style="font-size:0.8rem;display:inline-flex;align-items:center;gap:5px;cursor:pointer;">
-              <input type="checkbox" id="hudToggle" checked />
-              HUD marks
-            </label>
+            <button type="button" id="pickWbBtn" class="meta-btn btn-idle" data-term="wbPicker" aria-pressed="false" style="display:inline-flex;align-items:center;gap:5px;" title="Click on the 18% grey card or a neutral area in the scene to sample White Balance">
+              <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="m14 7 3 3" />
+                <path d="M5 19 3 21l2-2 1-3 7.5-7.5 2 2L8 18l-3 1Z" />
+                <path d="M13.5 6.5 16 4a2.83 2.83 0 0 1 4 4l-2.5 2.5" />
+              </svg>
+              <span>WB Picker</span>
+            </button>
           </div>
         </div>
 
         <div id="canvasStage" class="canvas-stage">
-          <canvas id="sceneCanvas" width="960" height="540" aria-label="Interactive white balance studio scene"></canvas>
+          <canvas id="sceneCanvas" width="960" height="540" aria-label="Interactive white balance scene"></canvas>
           <div id="splitHandle" class="split-handle hidden" role="slider" aria-label="Split view divider" aria-valuemin="5" aria-valuemax="95" aria-valuenow="50" tabindex="0">
             <div class="split-line"></div>
             <div class="split-knob">⇄</div>
@@ -1059,6 +1065,14 @@
         <!-- Image Meta Bar -->
         <div class="meta-bar">
           <div class="meta-readouts">
+            <div class="seg-group" role="group" aria-label="Scene style" data-term="sceneStyle">
+              <button type="button" id="styleVectorBtn" class="btn-idle" aria-pressed="false">Vector</button>
+              <button type="button" id="stylePhotoBtn" class="btn-active" aria-pressed="true">Photo</button>
+            </div>
+            <div class="seg-group" role="group" aria-label="Scene location" data-term="sceneLocation">
+              <button type="button" id="locIntBtn" class="btn-active" aria-pressed="true">INT</button>
+              <button type="button" id="locExtBtn" class="btn-idle" aria-pressed="false">EXT</button>
+            </div>
             <span id="metaCamA"><strong>A-Cam:</strong> 5600K · Tint 0</span>
             <span id="metaSrc"><strong>Key:</strong> 5600K (179 mired)</span>
             <span id="metaGrey"><strong>Grey Card RGB:</strong> 128, 128, 128</span>
@@ -1342,12 +1356,13 @@
         studyTab: 'guide',   // 'guide' | 'practice' | 'refs'
         viewMode: 'single',  // 'single' | 'compare' | 'split'
         splitPos: 0.5,
-        showHud: true,
         pickWbActive: false,
         returnTarget: null,  // 'guide' | 'practice' | null
 
         scene: {
-          model: 'dual',     // 'dual' | 'light' | 'medium' | 'deep'
+          style: 'photo',    // 'vector' | 'photo'
+          location: 'int',   // 'int' | 'ext'
+          model: 'female',   // 'female' | 'male' | 'dual'
           keyKelvin: 5600,
           keyTint: 0,
           keyGelMired: 0,
@@ -1371,6 +1386,15 @@
         }
       };
 
+      // ----- Shared & Tool Assets (neutral 5600K plates + DOF Studio cutouts) -----
+      const PHOTO_ASSETS = {
+        intBg: new Image(),
+        extBg: new Image(),
+        female: new Image(),
+        male: new Image(),
+        loaded: { intBg: false, extBg: false, female: false, male: false }
+      };
+
       // ----- DOM refs -----
       const els = {
         modeBaseBtn: document.getElementById('modeBaseBtn'),
@@ -1391,8 +1415,10 @@
         viewSplitBtn: document.getElementById('viewSplitBtn'),
         modelSelect: document.getElementById('modelSelect'),
         pickWbBtn: document.getElementById('pickWbBtn'),
-        hudToggle: document.getElementById('hudToggle'),
-        statusBadge: document.getElementById('statusBadge'),
+        styleVectorBtn: document.getElementById('styleVectorBtn'),
+        stylePhotoBtn: document.getElementById('stylePhotoBtn'),
+        locIntBtn: document.getElementById('locIntBtn'),
+        locExtBtn: document.getElementById('locExtBtn'),
         canvasStage: document.getElementById('canvasStage'),
         sceneCanvas: document.getElementById('sceneCanvas'),
         splitHandle: document.getElementById('splitHandle'),
@@ -1667,12 +1693,285 @@
         targetCtx.restore();
       }
 
-      // ----- Scene Renderer -----
-      function drawStudioScene(targetCtx, w, h, cam, labelText = null) {
+      // Offscreen buffer for real-time diagonal RGB white balance grading in Photo mode
+      const photoBuffer = document.createElement('canvas');
+      photoBuffer.width = 960;
+      photoBuffer.height = 540;
+      const photoBufCtx = photoBuffer.getContext('2d', { willReadFrequently: true });
+
+      function drawCover(c, img, w, h) {
+        const ir = img.naturalWidth / Math.max(1, img.naturalHeight);
+        const cr = w / h;
+        let dw = w, dh = h, dx = 0, dy = 0;
+        if (ir > cr) {
+          dw = h * ir;
+          dx = (w - dw) / 2;
+        } else {
+          dh = w / ir;
+          dy = (h - dh) / 2;
+        }
+        c.drawImage(img, dx, dy, dw, dh);
+      }
+
+      function drawNeutralProps(c, keyGain, mixGain, isExt) {
+        // 18% Grey Card
+        const gx = isExt ? 248 : 196;
+        const gy = isExt ? 416 : 418;
+        c.fillStyle = tintHex('#808080', keyGain);
+        c.fillRect(gx, gy, 108, 86);
+        c.strokeStyle = tintHex('#dcdcdc', keyGain);
+        c.lineWidth = 2;
+        c.strokeRect(gx, gy, 108, 86);
+        c.fillStyle = tintHex('#eaeaea', keyGain);
+        c.font = 'bold 11px ui-sans-serif, system-ui, sans-serif';
+        c.textAlign = 'center';
+        c.fillText('18% GREY', gx + 54, gy + 76);
+
+        // 6-patch mini colour checker
+        const swatches = ['#735244', '#c29682', '#627a9d', '#576c43', '#af363c', '#383d96'];
+        const cx = isExt ? 604 : 624;
+        const cy = isExt ? 418 : 420;
+        c.fillStyle = tintHex('#1f1f1f', mixGain);
+        c.fillRect(cx, cy, 126, 86);
+        swatches.forEach((hex, idx) => {
+          const col = idx % 3;
+          const row = Math.floor(idx / 3);
+          c.fillStyle = tintHex(hex, mixGain);
+          c.fillRect(cx + 8 + col * 38, cy + 8 + row * 37, 32, 31);
+        });
+      }
+
+      function drawVectorCharacters(c, keyGain, mixGain, pracGain, pracW) {
+        if (state.scene.model === 'dual') {
+          drawPortraitModel(c, 392, 236, 0.76, SKIN_PALETTES.deep, keyGain, mixGain, pracGain, pracW);
+          drawPortraitModel(c, 568, 236, 0.76, SKIN_PALETTES.light, keyGain, mixGain, pracGain, pracW);
+        } else if (state.scene.model === 'male') {
+          drawPortraitModel(c, 480, 214, 0.96, SKIN_PALETTES.light, keyGain, mixGain, pracGain, pracW);
+        } else {
+          drawPortraitModel(c, 480, 214, 0.96, SKIN_PALETTES.deep, keyGain, mixGain, pracGain, pracW);
+        }
+      }
+
+      function drawIntVectorSet(c, keyGain, mixGain, pracGain, pracW) {
+        // Studio plaster wall
+        const wallGrad = c.createLinearGradient(0, 0, 960, 0);
+        wallGrad.addColorStop(0, tintHex('#99968e', keyGain));
+        wallGrad.addColorStop(0.55, tintHex('#a7a399', keyGain));
+        wallGrad.addColorStop(1, tintHex('#928c83', mixGain));
+        c.fillStyle = wallGrad;
+        c.fillRect(0, 0, 960, 395);
+
+        // Tall daylight window on left
+        c.fillStyle = tintHex('#3b3c39', keyGain);
+        c.fillRect(0, 28, 178, 355);
+        const skyGrad = c.createLinearGradient(0, 40, 0, 360);
+        skyGrad.addColorStop(0, tintHex('#e4eef8', keyGain));
+        skyGrad.addColorStop(1, tintHex('#f6f8fa', keyGain));
+        c.fillStyle = skyGrad;
+        c.fillRect(8, 38, 158, 332);
+        // Mullions
+        c.fillStyle = tintHex('#474945', keyGain);
+        c.fillRect(82, 36, 6, 336);
+        c.fillRect(6, 138, 162, 6);
+        c.fillRect(6, 250, 162, 6);
+
+        // Soft key spill cone from window
+        const keyCone = c.createRadialGradient(140, 195, 20, 360, 235, 430);
+        keyCone.addColorStop(0, `rgba(${Math.round(clamp(255 * keyGain[0], 0, 255))},${Math.round(clamp(250 * keyGain[1], 0, 255))},${Math.round(clamp(242 * keyGain[2], 0, 255))},0.28)`);
+        keyCone.addColorStop(1, 'rgba(0,0,0,0)');
+        c.fillStyle = keyCone;
+        c.fillRect(0, 0, 760, 540);
+
+        // Wooden foreground table
+        const deskGrad = c.createLinearGradient(0, 392, 0, 540);
+        deskGrad.addColorStop(0, tintHex('#8c6b4d', mixGain));
+        deskGrad.addColorStop(1, tintHex('#5e4630', mixGain));
+        c.fillStyle = deskGrad;
+        c.fillRect(0, 392, 960, 148);
+        c.fillStyle = tintHex('#ab8765', keyGain);
+        c.fillRect(0, 392, 960, 5);
+
+        // Practical lamp on right
+        const lampX = 812;
+        if (pracW > 0.02) {
+          const glow = c.createRadialGradient(lampX, 268, 12, lampX, 274, 260);
+          glow.addColorStop(0, `rgba(${Math.round(clamp(255 * pracGain[0], 0, 255))},${Math.round(clamp(238 * pracGain[1], 0, 255))},${Math.round(clamp(212 * pracGain[2], 0, 255))},${0.58 * pracW})`);
+          glow.addColorStop(0.5, `rgba(${Math.round(clamp(240 * pracGain[0], 0, 255))},${Math.round(clamp(206 * pracGain[1], 0, 255))},${Math.round(clamp(172 * pracGain[2], 0, 255))},${0.22 * pracW})`);
+          glow.addColorStop(1, 'rgba(0,0,0,0)');
+          c.fillStyle = glow;
+          c.fillRect(500, 0, 460, 540);
+        }
+        // Lamp base & shade
+        c.fillStyle = tintHex('#4d463f', mixGain);
+        c.beginPath();
+        c.ellipse(lampX, 372, 34, 46, 0, 0, Math.PI * 2);
+        c.fill();
+        c.fillRect(lampX - 7, 305, 14, 34);
+        c.beginPath();
+        c.moveTo(lampX - 48, 224);
+        c.lineTo(lampX + 48, 224);
+        c.lineTo(lampX + 64, 306);
+        c.lineTo(lampX - 64, 306);
+        c.closePath();
+        c.fillStyle = pracW > 0.05 ? tintHex('#f6e6c8', pracGain) : tintHex('#d8d2c6', keyGain);
+        c.fill();
+        c.strokeStyle = tintHex('#8c8376', mixGain);
+        c.lineWidth = 2;
+        c.stroke();
+
+        drawVectorCharacters(c, keyGain, mixGain, pracGain, pracW);
+        drawNeutralProps(c, keyGain, mixGain, false);
+      }
+
+      function drawExtVectorSet(c, keyGain, mixGain, pracGain, pracW) {
+        // Sky
+        const sky = c.createLinearGradient(0, 0, 0, 270);
+        sky.addColorStop(0, tintHex('#7faed9', keyGain));
+        sky.addColorStop(1, tintHex('#cfe2f2', keyGain));
+        c.fillStyle = sky;
+        c.fillRect(0, 0, 960, 270);
+
+        // Soft cumulus clouds
+        c.fillStyle = tintHex('#f5f7fa', keyGain);
+        [[150, 88, 42], [190, 80, 52], [238, 90, 38], [560, 74, 36], [602, 66, 48], [648, 76, 38], [810, 96, 34], [848, 90, 42]].forEach(([x, y, r]) => {
+          c.beginPath();
+          c.arc(x, y, r, 0, Math.PI * 2);
+          c.fill();
+        });
+
+        // Distant rolling hills
+        c.fillStyle = tintHex('#789d65', keyGain);
+        c.beginPath();
+        c.moveTo(0, 265);
+        c.quadraticCurveTo(210, 185, 470, 232);
+        c.quadraticCurveTo(720, 175, 960, 224);
+        c.lineTo(960, 310);
+        c.lineTo(0, 310);
+        c.closePath();
+        c.fill();
+
+        // Midground meadow
+        const grass = c.createLinearGradient(0, 250, 0, 540);
+        grass.addColorStop(0, tintHex('#84a657', keyGain));
+        grass.addColorStop(1, tintHex('#59793a', keyGain));
+        c.fillStyle = grass;
+        c.fillRect(0, 250, 960, 290);
+
+        // Winding river
+        c.fillStyle = tintHex('#7ea8c2', keyGain);
+        c.beginPath();
+        c.moveTo(525, 252);
+        c.bezierCurveTo(430, 290, 260, 305, 285, 345);
+        c.bezierCurveTo(320, 395, 760, 390, 960, 455);
+        c.lineTo(960, 385);
+        c.bezierCurveTo(740, 340, 390, 360, 385, 322);
+        c.bezierCurveTo(380, 295, 500, 275, 560, 252);
+        c.closePath();
+        c.fill();
+
+        // Background trees
+        [[86, 254, 34], [142, 260, 26], [285, 248, 30], [685, 248, 28], [765, 242, 36], [855, 252, 32], [912, 256, 24]].forEach(([x, y, r]) => {
+          c.fillStyle = tintHex('#514031', keyGain);
+          c.fillRect(x - 4, y, 8, 26);
+          c.fillStyle = tintHex('#4d7337', keyGain);
+          c.beginPath();
+          c.arc(x, y - 10, r, 0, Math.PI * 2);
+          c.fill();
+        });
+
+        drawVectorCharacters(c, keyGain, keyGain, pracGain, 0);
+
+        // Neutral wooden bench base for reference cards
+        c.fillStyle = tintHex('#8d7c66', keyGain);
+        c.fillRect(220, 466, 520, 14);
+        c.fillStyle = tintHex('#5c5042', keyGain);
+        c.fillRect(256, 480, 18, 38);
+        c.fillRect(686, 480, 18, 38);
+
+        drawNeutralProps(c, keyGain, keyGain, true);
+      }
+
+      function drawCutoutModel(c, img, cx, bottomY, targetH) {
+        if (!img || !img.naturalWidth) return;
+        const aspect = img.naturalWidth / img.naturalHeight;
+        const dh = targetH;
+        const dw = dh * aspect;
+        c.drawImage(img, cx - dw / 2, bottomY - dh, dw, dh);
+      }
+
+      function drawPhotoScene(targetCtx, w, h, cam) {
         const srcK = effectiveSourceKelvin();
         const keyGain = computeGain(srcK, effectiveSourceTint(), cam);
         const pracGain = computeGain(state.scene.pracKelvin, 0, cam);
-        const pracW = state.scene.pracMix;
+        const pracW = state.scene.location === 'int' ? state.scene.pracMix : 0;
+        const isExt = state.scene.location === 'ext';
+        const bgKey = isExt ? 'extBg' : 'intBg';
+        const bgImg = PHOTO_ASSETS[bgKey];
+
+        if (!PHOTO_ASSETS.loaded[bgKey]) {
+          // Graceful fallback while image loads
+          targetCtx.save();
+          targetCtx.scale(w / 960, h / 540);
+          if (isExt) drawExtVectorSet(targetCtx, keyGain, keyGain, pracGain, 0);
+          else drawIntVectorSet(targetCtx, keyGain, keyGain, pracGain, pracW);
+          targetCtx.restore();
+          return;
+        }
+
+        // Composite neutral 5600K plate + DOF Studio character cutout(s) onto offscreen buffer
+        photoBufCtx.clearRect(0, 0, 960, 540);
+        drawCover(photoBufCtx, bgImg, 960, 540);
+
+        if (state.scene.model === 'dual') {
+          if (PHOTO_ASSETS.loaded.female) drawCutoutModel(photoBufCtx, PHOTO_ASSETS.female, 392, 505, 420);
+          if (PHOTO_ASSETS.loaded.male) drawCutoutModel(photoBufCtx, PHOTO_ASSETS.male, 568, 505, 420);
+        } else if (state.scene.model === 'male') {
+          if (PHOTO_ASSETS.loaded.male) drawCutoutModel(photoBufCtx, PHOTO_ASSETS.male, 480, 520, 455);
+        } else {
+          if (PHOTO_ASSETS.loaded.female) drawCutoutModel(photoBufCtx, PHOTO_ASSETS.female, 480, 520, 455);
+        }
+
+        // Draw neutral ungraded 18% grey card & mini colour checker BEFORE pixel gain so they grade identically to the 5600K plate
+        drawNeutralProps(photoBufCtx, [1, 1, 1], [1, 1, 1], isExt);
+
+        // Apply diagonal RGB white balance gain across the full 5600K composite
+        const imgData = photoBufCtx.getImageData(0, 0, 960, 540);
+        const d = imgData.data;
+        const gR = keyGain[0], gG = keyGain[1], gB = keyGain[2];
+        for (let i = 0; i < d.length; i += 4) {
+          d[i] = Math.min(255, d[i] * gR);
+          d[i + 1] = Math.min(255, d[i + 1] * gG);
+          d[i + 2] = Math.min(255, d[i + 2] * gB);
+        }
+        photoBufCtx.putImageData(imgData, 0, 0);
+
+        // Practical lamp glow on right in INT mode (reacts live to practical Kelvin & mix)
+        if (!isExt && pracW > 0.02) {
+          const glow = photoBufCtx.createRadialGradient(858, 285, 16, 845, 290, 320);
+          glow.addColorStop(0, `rgba(${Math.round(clamp(255 * pracGain[0], 0, 255))},${Math.round(clamp(238 * pracGain[1], 0, 255))},${Math.round(clamp(212 * pracGain[2], 0, 255))},${0.54 * pracW})`);
+          glow.addColorStop(0.5, `rgba(${Math.round(clamp(245 * pracGain[0], 0, 255))},${Math.round(clamp(210 * pracGain[1], 0, 255))},${Math.round(clamp(170 * pracGain[2], 0, 255))},${0.22 * pracW})`);
+          glow.addColorStop(1, 'rgba(0,0,0,0)');
+          photoBufCtx.save();
+          photoBufCtx.globalCompositeOperation = 'screen';
+          photoBufCtx.fillStyle = glow;
+          photoBufCtx.fillRect(460, 0, 500, 540);
+          photoBufCtx.restore();
+        }
+
+        targetCtx.drawImage(photoBuffer, 0, 0, w, h);
+      }
+
+      // ----- Scene Renderer -----
+      function drawStudioScene(targetCtx, w, h, cam) {
+        if (state.scene.style === 'photo') {
+          drawPhotoScene(targetCtx, w, h, cam);
+          return;
+        }
+
+        const srcK = effectiveSourceKelvin();
+        const keyGain = computeGain(srcK, effectiveSourceTint(), cam);
+        const pracGain = computeGain(state.scene.pracKelvin, 0, cam);
+        const pracW = state.scene.location === 'int' ? state.scene.pracMix : 0;
 
         const mixGain = [
           keyGain[0] * (1 - pracW * 0.45) + pracGain[0] * (pracW * 0.45),
@@ -1680,160 +1979,13 @@
           keyGain[2] * (1 - pracW * 0.45) + pracGain[2] * (pracW * 0.45)
         ];
 
-        const sx = w / 960;
-        const sy = h / 540;
-
         targetCtx.save();
-        targetCtx.scale(sx, sy);
-
-        // Background studio wall
-        const wallGrad = targetCtx.createLinearGradient(0, 0, 960, 0);
-        wallGrad.addColorStop(0, tintHex('#5a6575', keyGain));
-        wallGrad.addColorStop(0.55, tintHex('#4d535c', keyGain));
-        wallGrad.addColorStop(1, tintHex('#454348', mixGain));
-        targetCtx.fillStyle = wallGrad;
-        targetCtx.fillRect(0, 0, 960, 390);
-
-        // Subtle wall wainscoting / studio panel line
-        targetCtx.fillStyle = tintHex('#393d45', mixGain);
-        targetCtx.fillRect(0, 315, 960, 75);
-        targetCtx.fillStyle = tintHex('#69707a', keyGain);
-        targetCtx.fillRect(0, 313, 960, 4);
-
-        // Daylight window on left
-        targetCtx.fillStyle = tintHex('#2c3036', keyGain);
-        targetCtx.fillRect(46, 48, 224, 240);
-        const skyGrad = targetCtx.createLinearGradient(0, 56, 0, 280);
-        skyGrad.addColorStop(0, tintHex('#dce9f7', keyGain));
-        skyGrad.addColorStop(1, tintHex('#f0f4f8', keyGain));
-        targetCtx.fillStyle = skyGrad;
-        targetCtx.fillRect(58, 60, 200, 216);
-        // Window mullions
-        targetCtx.fillStyle = tintHex('#32373e', keyGain);
-        targetCtx.fillRect(154, 58, 8, 220);
-        targetCtx.fillRect(56, 162, 204, 8);
-
-        // Soft key spill cone from window
-        const keyCone = targetCtx.createRadialGradient(170, 175, 20, 380, 230, 430);
-        keyCone.addColorStop(0, `rgba(${Math.round(clamp(255 * keyGain[0], 0, 255))},${Math.round(clamp(250 * keyGain[1], 0, 255))},${Math.round(clamp(242 * keyGain[2], 0, 255))},0.28)`);
-        keyCone.addColorStop(1, 'rgba(0,0,0,0)');
-        targetCtx.fillStyle = keyCone;
-        targetCtx.fillRect(0, 0, 780, 540);
-
-        // Floor / foreground table
-        const deskGrad = targetCtx.createLinearGradient(0, 385, 0, 540);
-        deskGrad.addColorStop(0, tintHex('#5e5347', mixGain));
-        deskGrad.addColorStop(1, tintHex('#3a332b', mixGain));
-        targetCtx.fillStyle = deskGrad;
-        targetCtx.fillRect(0, 385, 960, 155);
-        targetCtx.fillStyle = tintHex('#7c6e5e', keyGain);
-        targetCtx.fillRect(0, 385, 960, 5);
-
-        // Practical lamp on right
-        const lampX = 770;
-        const lampY = 232;
-        if (pracW > 0.02) {
-          const glow = targetCtx.createRadialGradient(lampX, lampY + 18, 12, lampX, lampY + 25, 260);
-          glow.addColorStop(0, `rgba(${Math.round(clamp(255 * pracGain[0], 0, 255))},${Math.round(clamp(240 * pracGain[1], 0, 255))},${Math.round(clamp(220 * pracGain[2], 0, 255))},${0.58 * pracW})`);
-          glow.addColorStop(0.5, `rgba(${Math.round(clamp(240 * pracGain[0], 0, 255))},${Math.round(clamp(210 * pracGain[1], 0, 255))},${Math.round(clamp(180 * pracGain[2], 0, 255))},${0.22 * pracW})`);
-          glow.addColorStop(1, 'rgba(0,0,0,0)');
-          targetCtx.fillStyle = glow;
-          targetCtx.fillRect(460, 0, 500, 540);
-        }
-        // Lamp base & stem
-        targetCtx.fillStyle = tintHex('#2f2a26', mixGain);
-        targetCtx.fillRect(lampX - 42, 375, 84, 14);
-        targetCtx.fillRect(lampX - 6, 250, 12, 126);
-        // Lamp shade
-        targetCtx.beginPath();
-        targetCtx.moveTo(lampX - 46, 178);
-        targetCtx.lineTo(lampX + 46, 178);
-        targetCtx.lineTo(lampX + 70, 254);
-        targetCtx.lineTo(lampX - 70, 254);
-        targetCtx.closePath();
-        targetCtx.fillStyle = pracW > 0.05 ? tintHex('#f4e2c2', pracGain) : tintHex('#9a958d', keyGain);
-        targetCtx.fill();
-        targetCtx.strokeStyle = tintHex('#5c5247', mixGain);
-        targetCtx.lineWidth = 2;
-        targetCtx.stroke();
-
-        // Background neutral framed print
-        targetCtx.fillStyle = tintHex('#2b2f36', mixGain);
-        targetCtx.fillRect(604, 88, 92, 118);
-        targetCtx.fillStyle = tintHex('#dcdad5', mixGain);
-        targetCtx.fillRect(612, 96, 76, 102);
-        targetCtx.fillStyle = tintHex('#7c8794', mixGain);
-        targetCtx.fillRect(622, 108, 56, 78);
-
-        // Subject(s) — single skin-tone model or dual Light + Deep side-by-side
-        if (state.scene.model === 'dual') {
-          drawPortraitModel(targetCtx, 382, 224, 0.78, SKIN_PALETTES.light, keyGain, mixGain, pracGain, pracW);
-          drawPortraitModel(targetCtx, 568, 224, 0.78, SKIN_PALETTES.deep, keyGain, mixGain, pracGain, pracW);
+        targetCtx.scale(w / 960, h / 540);
+        if (state.scene.location === 'ext') {
+          drawExtVectorSet(targetCtx, keyGain, keyGain, pracGain, 0);
         } else {
-          const pal = SKIN_PALETTES[state.scene.model] || SKIN_PALETTES.light;
-          drawPortraitModel(targetCtx, 475, 208, 1.0, pal, keyGain, mixGain, pracGain, pracW);
+          drawIntVectorSet(targetCtx, keyGain, mixGain, pracGain, pracW);
         }
-
-        // 18% Grey Card on foreground table (left of centre)
-        targetCtx.fillStyle = tintHex('#808080', keyGain);
-        targetCtx.fillRect(184, 412, 118, 96);
-        targetCtx.strokeStyle = tintHex('#dcdcdc', keyGain);
-        targetCtx.lineWidth = 2;
-        targetCtx.strokeRect(184, 412, 118, 96);
-        targetCtx.fillStyle = tintHex('#e5e5e5', keyGain);
-        targetCtx.font = 'bold 12px ui-sans-serif, system-ui, sans-serif';
-        targetCtx.textAlign = 'center';
-        targetCtx.fillText('18% GREY', 243, 498);
-
-        // Mini Colour Checker Chart (right of centre)
-        const swatches = [
-          '#735244', '#c29682', '#627a9d',
-          '#576c43', '#af363c', '#383d96'
-        ];
-        targetCtx.fillStyle = tintHex('#1f1f1f', mixGain);
-        targetCtx.fillRect(622, 414, 134, 94);
-        swatches.forEach((hex, idx) => {
-          const col = idx % 3;
-          const row = Math.floor(idx / 3);
-          targetCtx.fillStyle = tintHex(hex, mixGain);
-          targetCtx.fillRect(630 + col * 40, 422 + row * 40, 34, 34);
-        });
-
-        // White mug
-        targetCtx.fillStyle = tintHex('#e9e9e9', mixGain);
-        targetCtx.fillRect(344, 456, 36, 44);
-        targetCtx.strokeStyle = tintHex('#cfcfcf', mixGain);
-        targetCtx.lineWidth = 5;
-        targetCtx.beginPath();
-        targetCtx.arc(380, 478, 11, -Math.PI / 2, Math.PI / 2);
-        targetCtx.stroke();
-
-        // Viewfinder corner marks & optional badge
-        if (state.showHud) {
-          targetCtx.strokeStyle = 'rgba(255,255,255,0.65)';
-          targetCtx.lineWidth = 2;
-          const m = 18, len = 24;
-          targetCtx.beginPath();
-          // TL
-          targetCtx.moveTo(m, m + len); targetCtx.lineTo(m, m); targetCtx.lineTo(m + len, m);
-          // TR
-          targetCtx.moveTo(960 - m - len, m); targetCtx.lineTo(960 - m, m); targetCtx.lineTo(960 - m, m + len);
-          // BL
-          targetCtx.moveTo(m, 540 - m - len); targetCtx.lineTo(m, 540 - m); targetCtx.lineTo(m + len, 540 - m);
-          // BR
-          targetCtx.moveTo(960 - m - len, 540 - m); targetCtx.lineTo(960 - m, 540 - m); targetCtx.lineTo(960 - m, 540 - m - len);
-          targetCtx.stroke();
-
-          if (labelText) {
-            targetCtx.fillStyle = 'rgba(15, 20, 29, 0.78)';
-            targetCtx.fillRect(30, 28, Math.min(340, 22 + labelText.length * 7.8), 28);
-            targetCtx.fillStyle = '#fff';
-            targetCtx.font = 'bold 13px ui-sans-serif, system-ui, sans-serif';
-            targetCtx.textAlign = 'left';
-            targetCtx.fillText(labelText, 40, 47);
-          }
-        }
-
         targetCtx.restore();
       }
 
@@ -1939,7 +2091,7 @@
         ctx.clearRect(0, 0, w, h);
 
         if (state.viewMode === 'single') {
-          drawStudioScene(ctx, w, h, state.camA, camBadgeText('A-Cam', state.camA));
+          drawStudioScene(ctx, w, h, state.camA);
           els.splitHandle.classList.add('hidden');
         } else if (state.viewMode === 'compare') {
           const half = w / 2;
@@ -1947,28 +2099,18 @@
           ctx.beginPath();
           ctx.rect(0, 0, half, h);
           ctx.clip();
-          drawStudioScene(ctx, w, h, state.camA, camBadgeText('A-Cam', state.camA));
+          drawStudioScene(ctx, w, h, state.camA);
           ctx.restore();
 
           ctx.save();
           ctx.beginPath();
           ctx.rect(half, 0, half, h);
           ctx.clip();
-          drawStudioScene(ctx, w, h, state.camB, null);
+          drawStudioScene(ctx, w, h, state.camB);
           ctx.restore();
 
-          // Divider & B-Cam label
           ctx.fillStyle = '#fff';
           ctx.fillRect(half - 1, 0, 2, h);
-          if (state.showHud) {
-            const bLabel = camBadgeText('B-Cam', state.camB);
-            ctx.fillStyle = 'rgba(15, 20, 29, 0.78)';
-            ctx.fillRect(half + 16, 28, Math.min(360, 22 + bLabel.length * 7.8), 28);
-            ctx.fillStyle = '#fff';
-            ctx.font = 'bold 13px ui-sans-serif, system-ui, sans-serif';
-            ctx.textAlign = 'left';
-            ctx.fillText(bLabel, half + 26, 47);
-          }
           els.splitHandle.classList.add('hidden');
         } else {
           const splitX = Math.round(w * state.splitPos);
@@ -1976,26 +2118,15 @@
           ctx.beginPath();
           ctx.rect(0, 0, splitX, h);
           ctx.clip();
-          drawStudioScene(ctx, w, h, state.camA, camBadgeText('A-Cam', state.camA));
+          drawStudioScene(ctx, w, h, state.camA);
           ctx.restore();
 
           ctx.save();
           ctx.beginPath();
           ctx.rect(splitX, 0, w - splitX, h);
           ctx.clip();
-          drawStudioScene(ctx, w, h, state.camB, null);
+          drawStudioScene(ctx, w, h, state.camB);
           ctx.restore();
-
-          if (state.showHud) {
-            const bLabel = camBadgeText('B-Cam', state.camB);
-            const boxW = Math.min(340, 22 + bLabel.length * 7.8);
-            ctx.fillStyle = 'rgba(15, 20, 29, 0.78)';
-            ctx.fillRect(w - 28 - boxW, 28, boxW, 28);
-            ctx.fillStyle = '#fff';
-            ctx.font = 'bold 13px ui-sans-serif, system-ui, sans-serif';
-            ctx.textAlign = 'left';
-            ctx.fillText(bLabel, w - 18 - boxW, 47);
-          }
 
           els.splitHandle.classList.remove('hidden');
           els.splitHandle.style.left = `${state.splitPos * 100}%`;
@@ -2013,20 +2144,8 @@
         const camAK = effectiveCamKelvin(state.camA);
         const keyGain = computeGain(srcK, srcT, state.camA);
         const greyRgb = applyGainToGrey(128, keyGain);
-
         const diffMired = kelvinToMired(camAK) - kelvinToMired(srcK);
-        let matchText = 'WB Match: Neutral';
-        if (Math.abs(diffMired) <= 18 && Math.abs(state.camA.tint - state.scene.keyTint) <= 6) {
-          matchText = 'WB Match: Neutral';
-        } else if (diffMired < -18) {
-          matchText = `Warm Cast (${Math.abs(diffMired)} mired)`;
-        } else if (diffMired > 18) {
-          matchText = `Cool Cast (+${diffMired} mired)`;
-        } else {
-          matchText = 'Tint Cast (G/M)';
-        }
 
-        els.statusBadge.textContent = matchText;
         els.metaCamA.innerHTML = `<strong>A-Cam:</strong> ${camAK}K · Tint ${state.camA.tint}`;
         els.metaSrc.innerHTML = `<strong>Key:</strong> ${srcK}K (${kelvinToMired(srcK)} mired)`;
         els.metaGrey.innerHTML = `<strong>Grey Card RGB:</strong> ${greyRgb[0]}, ${greyRgb[1]}, ${greyRgb[2]}`;
@@ -2212,32 +2331,28 @@
         off.width = widthPx;
         off.height = heightPx;
         const offCtx = off.getContext('2d');
-        const prevHud = state.showHud;
-        state.showHud = true;
-
         if (state.viewMode === 'single') {
-          drawStudioScene(offCtx, widthPx, heightPx, state.camA, camBadgeText('A-Cam', state.camA));
+          drawStudioScene(offCtx, widthPx, heightPx, state.camA);
         } else {
           const splitX = state.viewMode === 'compare' ? widthPx / 2 : Math.round(widthPx * state.splitPos);
           offCtx.save();
           offCtx.beginPath();
           offCtx.rect(0, 0, splitX, heightPx);
           offCtx.clip();
-          drawStudioScene(offCtx, widthPx, heightPx, state.camA, camBadgeText('A-Cam', state.camA));
+          drawStudioScene(offCtx, widthPx, heightPx, state.camA);
           offCtx.restore();
 
           offCtx.save();
           offCtx.beginPath();
           offCtx.rect(splitX, 0, widthPx - splitX, heightPx);
           offCtx.clip();
-          drawStudioScene(offCtx, widthPx, heightPx, state.camB, null);
+          drawStudioScene(offCtx, widthPx, heightPx, state.camB);
           offCtx.restore();
 
           offCtx.fillStyle = '#fff';
           offCtx.fillRect(splitX - Math.max(1, widthPx / 960), 0, Math.max(2, widthPx / 480), heightPx);
         }
 
-        state.showHud = prevHud;
         const a = document.createElement('a');
         a.download = `colour-temp-studio-${widthPx}px.png`;
         a.href = off.toDataURL('image/png');
@@ -2247,13 +2362,81 @@
         window.CineStudioShell.showToast(`Exported ${widthPx}px PNG`);
       }
 
+      // ----- Shared Hints Glossary -----
+      const CT_GLOSSARY = {
+        hintsHelp: {
+          title: 'Hints: On / Off',
+          plain: 'Hover or focus controls to read quick plain-language explanations and formulas. Toggle this off for a distraction-free workspace.'
+        },
+        modelSelect: {
+          title: 'Model',
+          plain: 'Switch between the Female figure, Male figure, or both side-by-side (Dual) to compare how Kelvin and Tint casts affect different skin tones.'
+        },
+        wbPicker: {
+          title: 'WB Picker',
+          plain: 'Click this eyedropper, then tap the 18% grey card (or any neutral area in the frame) to estimate and apply matching camera Kelvin and Tint.'
+        },
+        sceneStyle: {
+          title: 'Scene Style: Vector | Photo',
+          plain: 'Toggle between crisp procedural vector scenes and photorealistic 5600K plates composited with the DOF Studio character cutouts.'
+        },
+        sceneLocation: {
+          title: 'Location: INT | EXT',
+          plain: 'Switch between an interior set (daylight window left, practical lamp right) and an exterior meadow with river, hills, trees, and clouds.'
+        }
+      };
+
       // ----- Wire Events -----
       window.CineStudioShell.initThemes();
+      window.CineStudioShell.initHints('hintsToggleBtn', 'hintsDot', 'hintsLabel', CT_GLOSSARY);
       window.CineStudioShell.wireDrawer('drawerSceneBtn', 'drawerSceneBody', 'drawerSceneCaret');
       window.CineStudioShell.wireDrawer('drawerCamBtn', 'drawerCamBody', 'drawerCamCaret');
       window.CineStudioShell.wireDrawer('drawerPresetsBtn', 'drawerPresetsBody', 'drawerPresetsCaret');
       window.CineStudioShell.wireDrawer('drawerDiagramsBtn', 'drawerDiagramsBody', 'drawerDiagramsCaret', (open) => {
         if (open) { renderParade(); renderVectorscope(); }
+      });
+
+      function setSceneStyle(style) {
+        state.scene.style = style === 'vector' ? 'vector' : 'photo';
+        const isPhoto = state.scene.style === 'photo';
+        els.stylePhotoBtn.classList.toggle('btn-active', isPhoto);
+        els.stylePhotoBtn.classList.toggle('btn-idle', !isPhoto);
+        els.stylePhotoBtn.setAttribute('aria-pressed', String(isPhoto));
+        els.styleVectorBtn.classList.toggle('btn-active', !isPhoto);
+        els.styleVectorBtn.classList.toggle('btn-idle', isPhoto);
+        els.styleVectorBtn.setAttribute('aria-pressed', String(!isPhoto));
+        renderAll();
+      }
+
+      function setSceneLocation(loc) {
+        state.scene.location = loc === 'ext' ? 'ext' : 'int';
+        const isInt = state.scene.location === 'int';
+        els.locIntBtn.classList.toggle('btn-active', isInt);
+        els.locIntBtn.classList.toggle('btn-idle', !isInt);
+        els.locIntBtn.setAttribute('aria-pressed', String(isInt));
+        els.locExtBtn.classList.toggle('btn-active', !isInt);
+        els.locExtBtn.classList.toggle('btn-idle', isInt);
+        els.locExtBtn.setAttribute('aria-pressed', String(!isInt));
+        renderAll();
+      }
+
+      els.styleVectorBtn.addEventListener('click', () => setSceneStyle('vector'));
+      els.stylePhotoBtn.addEventListener('click', () => setSceneStyle('photo'));
+      els.locIntBtn.addEventListener('click', () => setSceneLocation('int'));
+      els.locExtBtn.addEventListener('click', () => setSceneLocation('ext'));
+
+      // Load neutral 5600K plates and DOF Studio character cutouts
+      [
+        ['intBg', './assets/int_studio_5600k.jpg'],
+        ['extBg', './assets/ext_meadow_5600k.jpg'],
+        ['female', '../dof-studio/assets/hero_female.webp'],
+        ['male', '../dof-studio/assets/hero_male.webp']
+      ].forEach(([key, src]) => {
+        PHOTO_ASSETS[key].onload = () => {
+          PHOTO_ASSETS.loaded[key] = true;
+          renderAll();
+        };
+        PHOTO_ASSETS[key].src = src;
       });
 
       els.modeBaseBtn.addEventListener('click', () => setMode('base'));
@@ -2308,8 +2491,7 @@
         const nextMired = clamp(curMired + rbRatio * 135, 100, 500);
         const targetK = Math.round(clamp(1000000 / nextMired, 2000, 10000) / 100) * 100;
 
-        // If pixel leans green relative to average R/B, shift tint negative? Wait:
-        // In computeGain, matching cam.tint = srcTint neutralises green spike.
+        // If pixel leans green relative to average R/B, shift tint to compensate.
         const avgRB = (r + b) / 2;
         const gBias = (g - avgRB) / Math.max(20, avgRB);
         const nextTint = Math.round(clamp(state.camA.tint + gBias * 55, -50, 50));
@@ -2321,11 +2503,6 @@
         syncInputsFromState();
         renderAll();
         window.CineStudioShell.showToast(`Sampled WB → ${targetK}K · Tint ${nextTint}`);
-      });
-
-      els.hudToggle.addEventListener('change', (e) => {
-        state.showHud = e.target.checked;
-        renderAll();
       });
 
       // Camera A controls

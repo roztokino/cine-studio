@@ -183,3 +183,69 @@ body {
 
 .cs-author-license p { margin: 0; }
 
+/* Shared Hints Toggle & Popover (for all Cine Studio tools) */
+.cs-hints-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 10px;
+  border-radius: 8px;
+  font-family: inherit;
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.cs-hints-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #10b981;
+  display: inline-block;
+}
+
+.cs-hints-dot.off {
+  background: #9ca3af;
+}
+
+.cs-hint-popover {
+  position: fixed;
+  width: min(320px, calc(100vw - 24px));
+  background: var(--card);
+  color: var(--foreground);
+  border: 2px solid var(--accent);
+  border-radius: 12px;
+  padding: 12px 14px;
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.28);
+  font-size: 0.8rem;
+  line-height: 1.45;
+  z-index: 65;
+}
+
+.cs-hint-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+
+.cs-hint-close {
+  border: 0;
+  background: transparent;
+  color: var(--foreground);
+  font-size: 1.1rem;
+  line-height: 1;
+  cursor: pointer;
+  padding: 0 4px;
+}
+
+.cs-hint-formula {
+  margin-top: 6px;
+  padding: 5px 8px;
+  border-radius: 6px;
+  background: var(--sub);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.76rem;
+}
+
+
