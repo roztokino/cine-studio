@@ -1,0 +1,2459 @@
+<!doctype html>
+<html lang="en" data-theme="dyslexia">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#f6f1e4" />
+  <title>Colour Temp Studio — Cine Studio</title>
+  <link rel="stylesheet" href="../../shared/kit.css" />
+  <style>
+    :root {
+      --radius: 12px;
+      --radius-sm: 8px;
+      --danger: #b91c1c;
+      --ok: #15803d;
+      --warn: #b45309;
+      --pulse: #d97706;
+    }
+
+    html[data-theme="dark"] {
+      --danger: #f87171;
+      --ok: #4ade80;
+      --warn: #fbbf24;
+      --pulse: #fbbf24;
+    }
+
+    html[data-theme="vga"] {
+      --danger: #ff5555;
+      --ok: #55ff55;
+      --warn: #ffff55;
+      --pulse: #ff55ff;
+    }
+
+    body {
+      min-height: 100vh;
+    }
+
+    .page-wrap {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 16px 16px 48px;
+    }
+
+    /* Top bar */
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .brand {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .brand-row {
+      display: flex;
+      align-items: baseline;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 1.35rem;
+      letter-spacing: 0.01em;
+    }
+
+    .crumb {
+      font-size: 0.8rem;
+      color: var(--muted-foreground);
+      text-decoration: none;
+    }
+
+    .crumb:hover {
+      text-decoration: underline;
+    }
+
+    .brand-sub {
+      margin: 0;
+      font-size: 0.84rem;
+      color: var(--muted-foreground);
+    }
+
+    .topbar-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .seg-group {
+      display: inline-flex;
+      border-radius: var(--radius-sm);
+      overflow: hidden;
+      border: 1px solid var(--border);
+    }
+
+    .seg-group button {
+      border: 0;
+      border-right: 1px solid var(--border);
+      padding: 6px 11px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      font-family: inherit;
+      white-space: nowrap;
+    }
+
+    .seg-group button:last-child {
+      border-right: 0;
+    }
+
+    .seg-group button:focus-visible,
+    button:focus-visible,
+    select:focus-visible,
+    input:focus-visible,
+    textarea:focus-visible,
+    summary:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    /* Study Hub */
+    .study-hub {
+      border-radius: var(--radius);
+      padding: 16px 18px;
+      margin-bottom: 16px;
+    }
+
+    .study-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .study-panel h2 {
+      margin: 0 0 8px;
+      font-size: 1.12rem;
+    }
+
+    .study-panel h3 {
+      margin: 16px 0 6px;
+      font-size: 0.98rem;
+    }
+
+    .study-panel p,
+    .study-panel li {
+      font-size: 0.92rem;
+      max-width: 74ch;
+    }
+
+    .study-panel ul {
+      padding-left: 20px;
+      margin: 6px 0 10px;
+    }
+
+    .demo-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin: 10px 0 12px;
+    }
+
+    .btn-demo {
+      padding: 6px 11px;
+      border-radius: var(--radius-sm);
+      font-size: 0.82rem;
+      font-weight: 600;
+      font-family: inherit;
+    }
+
+    details.deep-dive {
+      border: 1px solid var(--border);
+      background: var(--sub);
+      border-radius: var(--radius-sm);
+      padding: 10px 14px;
+      margin: 12px 0;
+    }
+
+    details.deep-dive summary {
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 0.9rem;
+      user-select: none;
+    }
+
+    details.deep-dive[open] summary {
+      margin-bottom: 8px;
+    }
+
+    /* Practice workbook */
+    .practice-card {
+      border: 1px solid var(--border);
+      background: var(--sub);
+      border-radius: var(--radius-sm);
+      padding: 14px;
+      margin: 12px 0;
+    }
+
+    .practice-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+
+    .level-badge {
+      display: inline-block;
+      font-size: 0.74rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--foreground);
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+    }
+
+    .practice-notes {
+      width: 100%;
+      min-height: 70px;
+      margin: 8px 0;
+      padding: 8px 10px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--foreground);
+      font-family: inherit;
+      font-size: 0.88rem;
+      resize: vertical;
+    }
+
+    .practice-answer {
+      margin-top: 8px;
+      padding: 10px 12px;
+      border-left: 3px solid var(--accent);
+      background: var(--card);
+      border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+      font-size: 0.88rem;
+    }
+
+    /* References jump pills */
+    .jump-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin: 8px 0 14px;
+    }
+
+    .jump-pill {
+      text-decoration: none;
+      font-size: 0.8rem;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+
+    .ref-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.85rem;
+      margin: 8px 0 16px;
+    }
+
+    .ref-table th,
+    .ref-table td {
+      border: 1px solid var(--border);
+      padding: 7px 10px;
+      text-align: left;
+      vertical-align: top;
+    }
+
+    .ref-table th {
+      background: var(--sub);
+      font-weight: 700;
+    }
+
+    /* Main visualiser workspace */
+    .workspace-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+    }
+
+    .viewfinder-card {
+      border-radius: var(--radius);
+      padding: 12px;
+      transition: box-shadow 0.25s ease, border-color 0.25s ease;
+    }
+
+    .viewfinder-card.pulse-highlight {
+      box-shadow: 0 0 0 4px var(--pulse);
+      border-color: var(--pulse);
+    }
+
+    .view-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .status-chip {
+      font-size: 0.8rem;
+      font-weight: 600;
+      padding: 4px 9px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--sub);
+    }
+
+    .canvas-stage {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      background: #111;
+      border-radius: var(--radius-sm);
+      overflow: hidden;
+      border: 1px solid var(--border);
+      touch-action: none;
+    }
+
+    .canvas-stage canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    .canvas-stage.pick-active,
+    .canvas-stage.pick-active canvas {
+      cursor: crosshair;
+    }
+
+    .split-handle {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      width: 28px;
+      margin-left: -14px;
+      cursor: ew-resize;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 4;
+    }
+
+    .split-line {
+      width: 2px;
+      height: 100%;
+      background: #fff;
+      box-shadow: 0 0 6px rgba(0, 0, 0, 0.8);
+    }
+
+    .split-knob {
+      position: absolute;
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: var(--card);
+      color: var(--foreground);
+      border: 2px solid var(--accent);
+      font-size: 0.72rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.4);
+    }
+
+    /* Image Meta Bar */
+    .meta-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+      font-size: 0.82rem;
+    }
+
+    .meta-readouts {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px 14px;
+    }
+
+    .meta-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .meta-btn {
+      padding: 5px 10px;
+      border-radius: var(--radius-sm);
+      font-size: 0.8rem;
+      font-weight: 600;
+      font-family: inherit;
+    }
+
+    .return-pill {
+      padding: 5px 11px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      font-family: inherit;
+    }
+
+    /* Quick base controls */
+    .base-controls {
+      border-radius: var(--radius);
+      padding: 14px 16px;
+    }
+
+    .cam-panels {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+    }
+
+    @media (min-width: 820px) {
+      .cam-panels.two-col {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    .cam-box {
+      border: 1px solid var(--border);
+      background: var(--sub);
+      border-radius: var(--radius-sm);
+      padding: 12px 14px;
+    }
+
+    .cam-box-title {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+      font-size: 0.92rem;
+      font-weight: 700;
+    }
+
+    .control-row {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 6px 12px;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+
+    .control-row:last-child {
+      margin-bottom: 0;
+    }
+
+    .control-row label {
+      font-size: 0.84rem;
+      font-weight: 600;
+    }
+
+    .control-val {
+      font-size: 0.84rem;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .control-row input[type="range"] {
+      grid-column: 1 / -1;
+      width: 100%;
+      accent-color: var(--accent);
+    }
+
+    .preset-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 8px;
+    }
+
+    .preset-btn {
+      padding: 4px 9px;
+      border-radius: var(--radius-sm);
+      font-size: 0.78rem;
+      font-weight: 600;
+      font-family: inherit;
+    }
+
+    .select-input {
+      width: 100%;
+      padding: 6px 9px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--foreground);
+      font-family: inherit;
+      font-size: 0.84rem;
+    }
+
+    /* Collapsible drawers */
+    .drawers-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .drawer {
+      border-radius: var(--radius);
+      overflow: hidden;
+    }
+
+    .drawer-toggle {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 12px 16px;
+      background: transparent;
+      border: 0;
+      color: var(--foreground);
+      font-family: inherit;
+      font-size: 0.94rem;
+      font-weight: 700;
+      cursor: pointer;
+      text-align: left;
+    }
+
+    .drawer-toggle:hover {
+      background: var(--sub);
+    }
+
+    .drawer-meta {
+      font-size: 0.78rem;
+      font-weight: 500;
+      color: var(--muted-foreground);
+      margin-left: auto;
+      margin-right: 8px;
+    }
+
+    .drawer-body {
+      padding: 12px 16px 16px;
+      border-top: 1px solid var(--border);
+    }
+
+    .drawer-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 12px;
+    }
+
+    .field-block {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .field-block label {
+      font-size: 0.83rem;
+      font-weight: 600;
+    }
+
+    .field-hint {
+      font-size: 0.78rem;
+      color: var(--muted-foreground);
+    }
+
+    /* Diagrams inside drawer */
+    .diagram-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+    }
+
+    @media (min-width: 820px) {
+      .diagram-grid {
+        grid-template-columns: 1.15fr 0.85fr;
+      }
+    }
+
+    .scope-box {
+      border: 1px solid var(--border);
+      background: var(--sub);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+    }
+
+    .scope-box h4 {
+      margin: 0 0 8px;
+      font-size: 0.86rem;
+    }
+
+    .parade-canvas {
+      width: 100%;
+      height: 150px;
+      display: block;
+      border-radius: 6px;
+      background: #0d1117;
+      border: 1px solid var(--border);
+    }
+
+    .kelvin-bar {
+      height: 18px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: linear-gradient(
+        to right,
+        #ff6b1a 0%,
+        #ffa657 18%,
+        #ffe3bf 34%,
+        #fffdf9 48%,
+        #d8e8ff 66%,
+        #9bc4ff 84%,
+        #6ca4ff 100%
+      );
+      position: relative;
+      margin: 12px 0 6px;
+    }
+
+    .kelvin-marker {
+      position: absolute;
+      top: -5px;
+      width: 4px;
+      height: 26px;
+      border-radius: 2px;
+      transform: translateX(-50%);
+      border: 1px solid #111;
+    }
+
+    .kelvin-marker.src-marker {
+      background: #f59e0b;
+    }
+
+    .kelvin-marker.cam-marker {
+      background: #2563eb;
+    }
+
+    /* Footer */
+    footer.site-footer {
+      margin-top: 28px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border);
+      color: var(--muted-foreground);
+      font-size: 0.82rem;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .footer-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 8px 16px;
+    }
+
+    footer a {
+      color: var(--accent);
+      text-decoration: none;
+    }
+
+    footer a:hover {
+      text-decoration: underline;
+    }
+
+    /* Toast */
+    .toast-msg {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%) translateY(16px);
+      background: var(--foreground);
+      color: var(--bg);
+      padding: 8px 16px;
+      border-radius: 999px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      z-index: 50;
+    }
+
+    .toast-msg.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* Export dropdown */
+    .export-wrap {
+      position: relative;
+      display: inline-block;
+    }
+
+    .export-menu {
+      position: absolute;
+      right: 0;
+      bottom: calc(100% + 6px);
+      min-width: 170px;
+      border-radius: var(--radius-sm);
+      padding: 4px;
+      z-index: 20;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);
+    }
+
+    .export-menu button {
+      width: 100%;
+      text-align: left;
+      padding: 7px 10px;
+      border: 0;
+      border-radius: 6px;
+      font-family: inherit;
+      font-size: 0.82rem;
+      font-weight: 600;
+      background: transparent;
+      color: var(--foreground);
+      cursor: pointer;
+    }
+
+    .export-menu button:hover {
+      background: var(--sub);
+    }
+
+    @media print {
+      .topbar-controls,
+      .meta-actions,
+      .drawers-stack,
+      .btn-demo,
+      .split-handle {
+        display: none !important;
+      }
+      .study-hub {
+        display: block !important;
+      }
+      .practice-notes {
+        border: 1px solid #333;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="page-wrap">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-row">
+          <a class="crumb" href="../../index.html">← Cine Studio</a>
+          <h1>Colour Temp Studio</h1>
+        </div>
+        <p class="brand-sub">Explore Kelvin, white balance, mixed lighting, and daylight vs. tungsten film stocks.</p>
+      </div>
+
+      <div class="topbar-controls">
+        <div class="seg-group" role="group" aria-label="Workspace mode">
+          <button type="button" id="modeBaseBtn" class="btn-active" aria-pressed="true">Base</button>
+          <button type="button" id="modeAdvBtn" class="btn-idle" aria-pressed="false">Advanced</button>
+          <button type="button" id="modeStudyBtn" class="btn-idle" aria-pressed="false">Study Hub</button>
+        </div>
+
+        <div class="seg-group" role="group" aria-label="Display theme">
+          <button type="button" data-theme-btn="dyslexia" class="btn-active" aria-pressed="true">Dyslexia-Friendly</button>
+          <button type="button" data-theme-btn="dark" class="btn-idle" aria-pressed="false">Dark</button>
+          <button type="button" data-theme-btn="vga" class="btn-idle" aria-pressed="false">VGA</button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Study Hub (hidden by default; shown when Study Hub mode is selected) -->
+    <section id="studyHub" class="study-hub surface-card hidden" aria-label="Study Hub">
+      <div class="study-tabs">
+        <div class="seg-group" role="tablist" aria-label="Study Hub sections">
+          <button type="button" id="tabGuideBtn" role="tab" aria-selected="true" class="btn-active">Guide</button>
+          <button type="button" id="tabPracticeBtn" role="tab" aria-selected="false" class="btn-idle">Practice</button>
+          <button type="button" id="tabRefsBtn" role="tab" aria-selected="false" class="btn-idle">References</button>
+        </div>
+        <button type="button" id="closeStudyBtn" class="meta-btn btn-idle">Hide Study Hub</button>
+      </div>
+
+      <!-- GUIDE TAB -->
+      <div id="panelGuide" class="study-panel" role="tabpanel" aria-labelledby="tabGuideBtn">
+        <h2>Guide: Matching White Balance to the Light</h2>
+        <p>
+          Every light source emits a slightly different balance of red, green, and blue energy. In cinematography we describe that warm-to-cool bias as <strong>colour temperature</strong>, measured in <strong>Kelvin</strong> (K). Lower values such as 2000K candlelight look orange, while higher values such as 7500K open shade look blue.
+        </p>
+        <p>
+          Your camera does not automatically know which light should look neutral white. Setting <strong>white balance</strong> tells the camera the colour temperature of your key light so that an <strong>18% grey card</strong> and neutral whites record without an unwanted colour cast.
+        </p>
+
+        <div class="demo-row">
+          <button type="button" class="btn-demo btn-primary-action" data-demo="matched-tungsten" data-from="guide">Show in Window: Matched 3200K ↓</button>
+          <button type="button" class="btn-demo btn-idle" data-demo="orange-cast" data-from="guide">Show in Window: Tungsten on Daylight WB ↓</button>
+          <button type="button" class="btn-demo btn-idle" data-demo="blue-cast" data-from="guide">Show in Window: Daylight on Tungsten WB ↓</button>
+        </div>
+
+        <h3>The Core Rule: Camera vs. Source</h3>
+        <ul>
+          <li>If the camera Kelvin matches the light source Kelvin, the neutral grey card renders neutral.</li>
+          <li>If the camera is set higher than the source (for example 5600K camera under a 3200K lamp), the image shifts warm and orange.</li>
+          <li>If the camera is set lower than the source (for example 3200K camera in 5600K daylight), the image shifts cool and blue.</li>
+        </ul>
+
+        <details class="deep-dive">
+          <summary>Deep Dive: Why lower Kelvin looks warm when higher physics energy looks blue</summary>
+          <p>
+            The Kelvin scale comes from a theoretical <strong>blackbody radiator</strong> (such as a heated block of iron). As it gets hotter it glows red, then orange, then white, and eventually blue-white. That is why a 3200K tungsten filament is physically cooler than the 5600K daylight sky, even though artists call orange "warm" and blue "cool".
+          </p>
+          <svg viewBox="0 0 600 72" width="100%" style="max-width:600px;display:block;margin:8px 0;" role="img" aria-label="Kelvin scale from 2000K candle to 8000K blue sky">
+            <defs>
+              <linearGradient id="kGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                <stop offset="0%" stop-color="#ff6b1a" />
+                <stop offset="22%" stop-color="#ffb066" />
+                <stop offset="48%" stop-color="#fffdf8" />
+                <stop offset="76%" stop-color="#a8ceff" />
+                <stop offset="100%" stop-color="#6fa3ff" />
+              </linearGradient>
+            </defs>
+            <rect x="10" y="14" width="580" height="22" rx="6" fill="url(#kGrad)" stroke="currentColor" stroke-opacity="0.35" />
+            <g font-size="11" fill="currentColor" text-anchor="middle" font-family="ui-sans-serif, system-ui, sans-serif">
+              <text x="26" y="54">2000K</text><text x="26" y="67" opacity="0.75">Candle</text>
+              <text x="150" y="54">3200K</text><text x="150" y="67" opacity="0.75">Tungsten</text>
+              <text x="296" y="54">5600K</text><text x="296" y="67" opacity="0.75">Daylight</text>
+              <text x="442" y="54">7500K</text><text x="442" y="67" opacity="0.75">Shade</text>
+              <text x="568" y="54">10000K</text><text x="568" y="67" opacity="0.75">Blue Sky</text>
+            </g>
+          </svg>
+        </details>
+
+        <h3>Why Daylight Film Stock and Tungsten Film Stock Differ</h3>
+        <p>
+          Digital cameras change white balance electronically inside the image processor. Motion-picture film cannot change its native chemistry mid-roll, so manufacturers balance emulsion layers for two standards: <strong>daylight stock</strong> (5600K) and <strong>tungsten stock</strong> (3200K).
+        </p>
+        <p>
+          When a stock does not match the scene light, cinematographers place an optical conversion filter in front of the lens: an <strong>85B filter</strong> warms 5600K daylight down to 3200K for tungsten stock, while an <strong>80A filter</strong> cools 3200K tungsten up to 5600K for daylight stock.
+        </p>
+
+        <div class="demo-row">
+          <button type="button" class="btn-demo btn-idle" data-demo="film-tungsten-uncorrected" data-from="guide">Show in Window: Tungsten Stock in Daylight ↓</button>
+          <button type="button" class="btn-demo btn-idle" data-demo="film-85b" data-from="guide">Show in Window: Add 85B Filter ↓</button>
+        </div>
+
+        <details class="deep-dive">
+          <summary>Deep Dive: Mired shift and why gels feel stronger at low Kelvin</summary>
+          <p>
+            A 500K jump from 2500K to 3000K looks much more dramatic than a 500K jump from 6500K to 7000K. To make filter math linear, cinematographers use <strong>mireds</strong> (micro reciprocal degrees): divide 1,000,000 by the Kelvin value. Full <strong>CTO</strong> (orange) shifts light by roughly +131 mireds; full <strong>CTB</strong> (blue) shifts it by roughly −131 mireds.
+          </p>
+        </details>
+
+        <h3>Green and Magenta: The Second Axis</h3>
+        <p>
+          Some sources, especially older fluorescent tubes and budget LEDs, deviate from the smooth blackbody curve and emit extra green or magenta energy. The <strong>tint</strong> control corrects that perpendicular axis (often called <strong>CC</strong>, colour compensation). Open the <strong>Scene Setup</strong> drawer to apply <strong>Plus Green</strong> or <strong>Minus Green</strong> gels and balance the spike.
+        </p>
+
+        <h3>Creative Colour Bias: Golden Hour &amp; Blue Hour</h3>
+        <p>
+          Neutral white balance is a starting point, not a rule. Setting a cooler light with a higher camera Kelvin adds deliberate warmth for golden-hour nostalgia; lowering camera Kelvin beneath daylight adds a cool blue-hour mood while practical lamps pop amber.
+        </p>
+        <div class="demo-row">
+          <button type="button" class="btn-demo btn-idle" data-demo="golden-hour" data-from="guide">Show in Window: Golden Hour Bias ↓</button>
+          <button type="button" class="btn-demo btn-idle" data-demo="blue-hour" data-from="guide">Show in Window: Blue Hour Bias ↓</button>
+          <button type="button" class="btn-demo btn-idle" data-demo="fluorescent-green" data-from="guide">Show in Window: Green Fluorescent Spike ↓</button>
+        </div>
+
+        <h3>Evaluating Different Skin Tones</h3>
+        <p>
+          Mismatched white balance and green spikes do not read identically on every complexion. Switch the <strong>Model</strong> selector above the viewfinder to <strong>Dual (Light + Deep)</strong> to see how the same cast affects highlights and midtones on both light and deep skin tones, and check the <strong>Vectorscope</strong> skin-tone line inside <strong>Diagrams &amp; Tables</strong>.
+        </p>
+        <div class="demo-row">
+          <button type="button" class="btn-demo btn-idle" data-demo="skin-tone-dual" data-from="guide">Show in Window: Dual Skin Tones under Cast ↓</button>
+        </div>
+      </div>
+
+      <!-- PRACTICE TAB -->
+      <div id="panelPractice" class="study-panel hidden" role="tabpanel" aria-labelledby="tabPracticeBtn">
+        <h2>Practice Workbook</h2>
+        <p>Use these self-guided prompts to test your eye in the viewfinder and record brief production notes; there is no score or timer.</p>
+
+        <article class="practice-card">
+          <div class="practice-head">
+            <strong>Prompt 1 — Neutralising a Tungsten Interior</strong>
+            <span class="level-badge">Foundation</span>
+          </div>
+          <p>Load the tungsten-on-daylight preset below. Look at the 18% grey card and the subject's skin tone, then dial the camera Kelvin—or click <strong>Pick WB</strong> and tap the grey card—until the grey card reads close to equal R, G, and B values. Note what Kelvin worked and why.</p>
+          <div class="demo-row">
+            <button type="button" class="btn-demo btn-idle" data-demo="orange-cast" data-from="practice">Show in Window: Load Prompt 1 ↓</button>
+          </div>
+          <textarea class="practice-notes" placeholder="Write your observations here (prints cleanly with this page)..."></textarea>
+          <button type="button" class="meta-btn btn-idle" data-toggle-answer="ans1" aria-expanded="false">Show Hint &amp; Potential Answer</button>
+          <div id="ans1" class="practice-answer hidden">
+            <strong>Hint:</strong> When the image looks too orange, the camera expects cooler light than the lamp provides. Lower the camera Kelvin to match the lamp.<br />
+            <strong>Potential Answer:</strong> At 3200K camera WB under a 3200K tungsten key, the grey card settles near neutral grey and the shirt reads white again. Setting WB higher than 3200K leaves a warm cast; setting it lower adds blue.
+          </div>
+        </article>
+
+        <article class="practice-card">
+          <div class="practice-head">
+            <strong>Prompt 2 — Shooting Tungsten Film Outside</strong>
+            <span class="level-badge">Intermediate</span>
+          </div>
+          <p>Switch to Compare Mode and inspect tungsten film stock (3200K) shooting a 5600K daylight exterior without a filter on A-Cam, versus adding an 85B filter on B-Cam. Explain why productions accept the light loss of an 85B filter.</p>
+          <div class="demo-row">
+            <button type="button" class="btn-demo btn-idle" data-demo="compare-85b" data-from="practice">Show in Window: Compare Unfiltered vs. 85B ↓</button>
+          </div>
+          <textarea class="practice-notes" placeholder="Write your observations here..."></textarea>
+          <button type="button" class="meta-btn btn-idle" data-toggle-answer="ans2" aria-expanded="false">Show Hint &amp; Potential Answer</button>
+          <div id="ans2" class="practice-answer hidden">
+            <strong>Hint:</strong> Check the mired difference between 5600K daylight (~179 mired) and 3200K tungsten stock (~313 mired).<br />
+            <strong>Potential Answer:</strong> An 85B adds +131 mireds, shifting daylight right onto the stock's 3200K balance. Even though it costs about 2/3 stop of exposure, correcting on set keeps skin tones natural and preserves shadow colour separation in the negative rather than forcing heavy lab timing later.
+          </div>
+        </article>
+
+        <article class="practice-card">
+          <div class="practice-head">
+            <strong>Prompt 3 — Solving Mixed Daylight &amp; Practical Light</strong>
+            <span class="level-badge">Advanced</span>
+          </div>
+          <p>Load the mixed interior scene (5600K window on the left, 3200K practical lamp on the right). Decide whether you would balance the camera to 5600K, 3200K, or split the difference at 4300K for a night-feel or natural day-interior look. Justify your choice.</p>
+          <div class="demo-row">
+            <button type="button" class="btn-demo btn-idle" data-demo="mixed-interior" data-from="practice">Show in Window: Load Mixed Interior ↓</button>
+          </div>
+          <textarea class="practice-notes" placeholder="Write your observations here..."></textarea>
+          <button type="button" class="meta-btn btn-idle" data-toggle-answer="ans3" aria-expanded="false">Show Hint &amp; Potential Answer</button>
+          <div id="ans3" class="practice-answer hidden">
+            <strong>Hint:</strong> Notice how balancing to one source pushes the other source into complementary warmth or coolness.<br />
+            <strong>Potential Answer:</strong> For a natural day interior, balancing to 5600K keeps the window crisp and lets the tungsten practical read softly warm. For a moody night look, balancing to 3200K makes the practical neutral and turns the window fill deep blue. Splitting around 4300K keeps both casts subtle when neither source should dominate.
+          </div>
+        </article>
+
+        <article class="practice-card">
+          <div class="practice-head">
+            <strong>Prompt 4 — Green Spikes &amp; Dual Skin Tones</strong>
+            <span class="level-badge">Advanced</span>
+          </div>
+          <p>Load the Dual Skin Tones scenario with a fluorescent green spike. Open <strong>Diagrams &amp; Tables</strong> to inspect the Vectorscope, then use camera Tint (or a Minus Green gel in <strong>Scene Setup</strong>) to pull both subjects' skin hues back onto the skin-tone line. Describe how the cast affected each model differently before correction.</p>
+          <div class="demo-row">
+            <button type="button" class="btn-demo btn-idle" data-demo="skin-tone-dual" data-from="practice">Show in Window: Dual Skin Tones + Green Spike ↓</button>
+          </div>
+          <textarea class="practice-notes" placeholder="Write your observations here..."></textarea>
+          <button type="button" class="meta-btn btn-idle" data-toggle-answer="ans4" aria-expanded="false">Show Hint &amp; Potential Answer</button>
+          <div id="ans4" class="practice-answer hidden">
+            <strong>Hint:</strong> A green spike shifts both skin tones away from the dashed I-line toward green-yellow. Adding negative (magenta) Tint restores neutrality.<br />
+            <strong>Potential Answer:</strong> Before correction, light skin shows a sickly pale-green cast across broad highlights while deep skin loses warmth and turns muted olive/grey in midtones. Applying Minus Green (or matching camera Tint) aligns the Vectorscope trace along the I-line and restores natural undertones on both models at once.
+          </div>
+        </article>
+      </div>
+
+      <!-- REFERENCES TAB -->
+      <div id="panelRefs" class="study-panel hidden" role="tabpanel" aria-labelledby="tabRefsBtn">
+        <h2>References</h2>
+        <div class="jump-pills">
+          <a class="jump-pill btn-idle" href="#ref-formulas">Formulas &amp; Mireds</a>
+          <a class="jump-pill btn-idle" href="#ref-symbols">Terms &amp; Gels</a>
+          <a class="jump-pill btn-idle" href="#ref-faq">Tool FAQ</a>
+        </div>
+
+        <h3 id="ref-formulas">Formulas &amp; Mired Math</h3>
+        <table class="ref-table">
+          <thead>
+            <tr><th>Concept</th><th>Formula</th><th>Typical Value</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Mired value</td>
+              <td><code>M = 1,000,000 / K</code></td>
+              <td>3200K = 313 mired; 5600K = 179 mired</td>
+            </tr>
+            <tr>
+              <td>Mired shift needed</td>
+              <td><code>ΔM = M_target − M_source</code></td>
+              <td>5600K → 3200K = +134 mired (≈ 85B / full CTO)</td>
+            </tr>
+            <tr>
+              <td>Resulting Kelvin after gel</td>
+              <td><code>K_new = 1,000,000 / (M_source + ΔM_gel)</code></td>
+              <td>3200K + full CTB (−131) ≈ 5495K</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <h3 id="ref-symbols">Key Terms, Filters &amp; Gels</h3>
+        <table class="ref-table">
+          <thead>
+            <tr><th>Label</th><th>Effect</th><th>Mired Shift / Stop Loss</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><strong>85B</strong></td><td>Amber camera filter for tungsten stock in daylight</td><td>+131 mired (~2/3 stop loss)</td></tr>
+            <tr><td><strong>80A</strong></td><td>Blue camera filter for daylight stock under tungsten</td><td>−131 mired (~2 stops loss)</td></tr>
+            <tr><td><strong>Full CTO</strong></td><td>Orange lighting gel (daylight to tungsten)</td><td>+131 mired</td></tr>
+            <tr><td><strong>1/2 CTO</strong></td><td>Half orange warming gel</td><td>+81 mired</td></tr>
+            <tr><td><strong>Full CTB</strong></td><td>Blue lighting gel (tungsten to daylight)</td><td>−131 mired</td></tr>
+            <tr><td><strong>1/2 CTB</strong></td><td>Half blue cooling gel</td><td>−68 mired</td></tr>
+            <tr><td><strong>Plus / Minus Green</strong></td><td>Adjusts green/magenta spike (fluorescent/LED)</td><td>Tint axis (CC)</td></tr>
+          </tbody>
+        </table>
+
+        <h3 id="ref-faq">Tool FAQ</h3>
+        <ul>
+          <li><strong>Is this simulation photometrically exact?</strong> It uses a smooth blackbody colour approximation and diagonal white-balance gain in linear RGB so directional colour casts, grey-card neutralisation, and mired shifts behave faithfully for teaching. Real camera sensors and film stocks also add unique shoulder roll-off and spectral curves.</li>
+          <li><strong>Why is there no Light theme?</strong> The default <strong>Dyslexia-Friendly</strong> cream background gives strong contrast without glare in bright classrooms. <strong>Dark</strong> suits grading suites and dim screening rooms; <strong>VGA</strong> honours classic high-contrast teaching rigs.</li>
+          <li><strong>How do I save a reference still?</strong> Use <strong>Export</strong> in the image meta bar below the viewfinder to download a clean 1920px (HD) or 3840px (UHD) PNG.</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- Main Visualiser -->
+    <main class="workspace-grid">
+      <section id="viewfinderCard" class="viewfinder-card surface-card" aria-label="Viewfinder">
+        <div class="view-bar">
+          <div class="seg-group" role="group" aria-label="View mode">
+            <button type="button" id="viewSingleBtn" class="btn-active" aria-pressed="true">Single Cam</button>
+            <button type="button" id="viewCompareBtn" class="btn-idle" aria-pressed="false">Compare Mode</button>
+            <button type="button" id="viewSplitBtn" class="btn-idle" aria-pressed="false">Split View</button>
+          </div>
+
+          <div class="meta-readouts">
+            <label style="font-size:0.8rem;display:inline-flex;align-items:center;gap:5px;">
+              <span>Model:</span>
+              <select id="modelSelect" class="select-input" style="width:auto;padding:3px 7px;font-size:0.79rem;">
+                <option value="dual" selected>Dual (Light + Deep)</option>
+                <option value="light">Light Skin Tone</option>
+                <option value="medium">Medium Skin Tone</option>
+                <option value="deep">Deep Skin Tone</option>
+              </select>
+            </label>
+            <button type="button" id="pickWbBtn" class="meta-btn btn-idle" aria-pressed="false" title="Click on the 18% grey card or a neutral area in the scene to sample White Balance">Pick WB</button>
+            <span id="statusBadge" class="status-chip">WB Match: Neutral</span>
+            <label style="font-size:0.8rem;display:inline-flex;align-items:center;gap:5px;cursor:pointer;">
+              <input type="checkbox" id="hudToggle" checked />
+              HUD marks
+            </label>
+          </div>
+        </div>
+
+        <div id="canvasStage" class="canvas-stage">
+          <canvas id="sceneCanvas" width="960" height="540" aria-label="Interactive white balance studio scene"></canvas>
+          <div id="splitHandle" class="split-handle hidden" role="slider" aria-label="Split view divider" aria-valuemin="5" aria-valuemax="95" aria-valuenow="50" tabindex="0">
+            <div class="split-line"></div>
+            <div class="split-knob">⇄</div>
+          </div>
+        </div>
+
+        <!-- Image Meta Bar -->
+        <div class="meta-bar">
+          <div class="meta-readouts">
+            <span id="metaCamA"><strong>A-Cam:</strong> 5600K · Tint 0</span>
+            <span id="metaSrc"><strong>Key:</strong> 5600K (179 mired)</span>
+            <span id="metaGrey"><strong>Grey Card RGB:</strong> 128, 128, 128</span>
+          </div>
+
+          <div class="meta-actions">
+            <button type="button" id="returnToStudyBtn" class="return-pill btn-primary-action hidden">↑ Back to Guide</button>
+
+            <div class="export-wrap">
+              <button type="button" id="exportToggleBtn" class="meta-btn btn-idle" aria-expanded="false" aria-haspopup="true">Export ▾</button>
+              <div id="exportMenu" class="export-menu surface-card hidden" role="menu">
+                <button type="button" id="exportHdBtn" role="menuitem">Download HD (1920px)</button>
+                <button type="button" id="exportUhdBtn" role="menuitem">Download UHD (3840px)</button>
+              </div>
+            </div>
+
+            <button type="button" id="fullscreenBtn" class="meta-btn btn-idle">Full</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Base Controls (always visible, compact) -->
+      <section class="base-controls surface-card" aria-label="Camera white balance controls">
+        <div id="camPanels" class="cam-panels">
+          <!-- A-Cam -->
+          <div class="cam-box">
+            <div class="cam-box-title">
+              <span id="camATitle">Camera White Balance</span>
+              <span id="camAModeLabel" class="status-chip" style="font-size:0.74rem;">Digital WB</span>
+            </div>
+
+            <div class="control-row">
+              <label for="camAKelvin">Camera Kelvin</label>
+              <span id="camAKelvinVal" class="control-val">5600K (179 mired)</span>
+              <input id="camAKelvin" type="range" min="2000" max="10000" step="100" value="5600" />
+            </div>
+
+            <div class="control-row">
+              <label for="camATint">Tint (Magenta ← → Green)</label>
+              <span id="camATintVal" class="control-val">0</span>
+              <input id="camATint" type="range" min="-50" max="50" step="1" value="0" />
+            </div>
+
+            <div class="preset-row" aria-label="Camera Kelvin presets">
+              <button type="button" class="preset-btn btn-idle" data-cam-preset="2000">Candle 2000K</button>
+              <button type="button" class="preset-btn btn-idle" data-cam-preset="3200">Tungsten 3200K</button>
+              <button type="button" class="preset-btn btn-idle" data-cam-preset="4000">Fluorescent 4000K</button>
+              <button type="button" class="preset-btn btn-idle" data-cam-preset="5600">Daylight 5600K</button>
+              <button type="button" class="preset-btn btn-idle" data-cam-preset="7500">Shade 7500K</button>
+            </div>
+          </div>
+
+          <!-- B-Cam (only shown in Compare / Split view) -->
+          <div id="camBBox" class="cam-box hidden">
+            <div class="cam-box-title">
+              <span>B-Cam White Balance</span>
+              <span id="camBModeLabel" class="status-chip" style="font-size:0.74rem;">Digital WB</span>
+            </div>
+
+            <div class="control-row">
+              <label for="camBKelvin">B-Cam Kelvin</label>
+              <span id="camBKelvinVal" class="control-val">3200K (313 mired)</span>
+              <input id="camBKelvin" type="range" min="2000" max="10000" step="100" value="3200" />
+            </div>
+
+            <div class="control-row">
+              <label for="camBTint">B-Cam Tint</label>
+              <span id="camBTintVal" class="control-val">0</span>
+              <input id="camBTint" type="range" min="-50" max="50" step="1" value="0" />
+            </div>
+
+            <div class="preset-row">
+              <button type="button" class="preset-btn btn-idle" data-camb-preset="3200">Tungsten 3200K</button>
+              <button type="button" class="preset-btn btn-idle" data-camb-preset="5600">Daylight 5600K</button>
+              <button type="button" class="preset-btn btn-idle" data-camb-preset="7500">Shade 7500K</button>
+              <button type="button" class="preset-btn btn-idle" id="copyAToBBtn">Copy A → B</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Collapsible Drawers (ALL collapsed by default) -->
+      <div class="drawers-stack">
+        <!-- Scene Setup -->
+        <section class="drawer surface-card">
+          <button type="button" id="drawerSceneBtn" class="drawer-toggle" aria-expanded="false" aria-controls="drawerSceneBody">
+            <span>Scene Setup</span>
+            <span id="drawerSceneSummary" class="drawer-meta">Key 5600K · Practical 3200K · No gel</span>
+            <span id="drawerSceneCaret" aria-hidden="true">▸</span>
+          </button>
+          <div id="drawerSceneBody" class="drawer-body hidden">
+            <div class="drawer-grid">
+              <div class="field-block">
+                <label for="keyKelvin">Key Light Source Kelvin: <span id="keyKelvinVal">5600K</span></label>
+                <input id="keyKelvin" type="range" min="2000" max="10000" step="100" value="5600" />
+                <span class="field-hint">Controls the main window/key illuminant hitting the subject and grey card.</span>
+              </div>
+
+              <div class="field-block">
+                <label for="keyTint">Key Source Tint (G/M spike): <span id="keyTintVal">0</span></label>
+                <input id="keyTint" type="range" min="-40" max="40" step="1" value="0" />
+                <span class="field-hint">Positive shifts toward fluorescent green; negative toward magenta.</span>
+              </div>
+
+              <div class="field-block">
+                <label for="keyGelSelect">Key Light Gel (CTO / CTB)</label>
+                <select id="keyGelSelect" class="select-input">
+                  <option value="0">None (0 mired)</option>
+                  <option value="131">Full CTO (+131 mired)</option>
+                  <option value="81">1/2 CTO (+81 mired)</option>
+                  <option value="42">1/4 CTO (+42 mired)</option>
+                  <option value="-131">Full CTB (−131 mired)</option>
+                  <option value="-68">1/2 CTB (−68 mired)</option>
+                  <option value="-35">1/4 CTB (−35 mired)</option>
+                </select>
+                <span class="field-hint">Shifts the source along the orange/blue Kelvin axis.</span>
+              </div>
+
+              <div class="field-block">
+                <label for="keyCcGelSelect">Key Colour Comp Gel (Plus / Minus Green)</label>
+                <select id="keyCcGelSelect" class="select-input">
+                  <option value="0">None (0 CC)</option>
+                  <option value="32">Full Plus Green (+32 G)</option>
+                  <option value="18">1/2 Plus Green (+18 G)</option>
+                  <option value="10">1/4 Plus Green (+10 G)</option>
+                  <option value="-10">1/4 Minus Green (−10 M)</option>
+                  <option value="-18">1/2 Minus Green (−18 M)</option>
+                  <option value="-32">Full Minus Green (−32 M)</option>
+                </select>
+                <span class="field-hint">Matches or cancels fluorescent/LED green &amp; magenta spikes.</span>
+              </div>
+
+              <div class="field-block">
+                <label for="pracKelvin">Practical Lamp Kelvin: <span id="pracKelvinVal">3200K</span></label>
+                <input id="pracKelvin" type="range" min="2000" max="7500" step="100" value="3200" />
+                <label for="pracMix" style="margin-top:4px;">Practical Mix Amount: <span id="pracMixVal">35%</span></label>
+                <input id="pracMix" type="range" min="0" max="100" step="5" value="35" />
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Camera & Lens (Digital vs Film Stock & Conversion Filters) -->
+        <section class="drawer surface-card">
+          <button type="button" id="drawerCamBtn" class="drawer-toggle" aria-expanded="false" aria-controls="drawerCamBody">
+            <span>Camera &amp; Lens</span>
+            <span id="drawerCamSummary" class="drawer-meta">Digital WB · No filter</span>
+            <span id="drawerCamCaret" aria-hidden="true">▸</span>
+          </button>
+          <div id="drawerCamBody" class="drawer-body hidden">
+            <div class="drawer-grid">
+              <div class="field-block">
+                <label for="camAStockSelect">A-Cam Sensor / Film Stock</label>
+                <select id="camAStockSelect" class="select-input">
+                  <option value="digital">Digital (Variable WB)</option>
+                  <option value="5600">Film: Daylight Stock (5600K)</option>
+                  <option value="3200">Film: Tungsten Stock (3200K)</option>
+                </select>
+                <span class="field-hint">Film locks base Kelvin; correct mismatches with on-lens filters.</span>
+              </div>
+
+              <div class="field-block">
+                <label for="camAFilterSelect">A-Cam Lens Filter</label>
+                <select id="camAFilterSelect" class="select-input">
+                  <option value="0">None (0 mired)</option>
+                  <option value="131">85B Warming (+131 mired, −2/3 stop)</option>
+                  <option value="-131">80A Cooling (−131 mired, −2 stops)</option>
+                </select>
+                <span class="field-hint">An 85B warms daylight for tungsten stock; an 80A cools tungsten for daylight stock.</span>
+              </div>
+
+              <div class="field-block">
+                <label for="camBStockSelect">B-Cam Sensor / Film Stock</label>
+                <select id="camBStockSelect" class="select-input">
+                  <option value="digital">Digital (Variable WB)</option>
+                  <option value="5600">Film: Daylight Stock (5600K)</option>
+                  <option value="3200">Film: Tungsten Stock (3200K)</option>
+                </select>
+              </div>
+
+              <div class="field-block">
+                <label for="camBFilterSelect">B-Cam Lens Filter</label>
+                <select id="camBFilterSelect" class="select-input">
+                  <option value="0">None (0 mired)</option>
+                  <option value="131">85B Warming (+131 mired)</option>
+                  <option value="-131">80A Cooling (−131 mired)</option>
+                </select>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Scene Presets -->
+        <section class="drawer surface-card">
+          <button type="button" id="drawerPresetsBtn" class="drawer-toggle" aria-expanded="false" aria-controls="drawerPresetsBody">
+            <span>Scene Presets</span>
+            <span class="drawer-meta">One-click teaching scenarios</span>
+            <span id="drawerPresetsCaret" aria-hidden="true">▸</span>
+          </button>
+          <div id="drawerPresetsBody" class="drawer-body hidden">
+            <div class="preset-row">
+              <button type="button" class="preset-btn btn-idle" data-demo="matched-daylight">Neutral Daylight (5600K)</button>
+              <button type="button" class="preset-btn btn-idle" data-demo="matched-tungsten">Neutral Tungsten (3200K)</button>
+              <button type="button" class="preset-btn btn-idle" data-demo="orange-cast">Tungsten under Daylight WB</button>
+              <button type="button" class="preset-btn btn-idle" data-demo="blue-cast">Daylight under Tungsten WB</button>
+              <button type="button" class="preset-btn btn-idle" data-demo="golden-hour">Golden Hour Mood (Warm Bias)</button>
+              <button type="button" class="preset-btn btn-idle" data-demo="blue-hour">Blue Hour Mood (Cool Bias)</button>
+              <button type="button" class="preset-btn btn-idle" data-demo="mixed-interior">Mixed Window + Practical</button>
+              <button type="button" class="preset-btn btn-idle" data-demo="fluorescent-green">Green Fluorescent Spike</button>
+              <button type="button" class="preset-btn btn-idle" data-demo="compare-85b">Compare: Tungsten Stock vs 85B</button>
+              <button type="button" class="preset-btn btn-idle" data-demo="skin-tone-dual">Dual Skin Tones under Cast</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- Diagrams & Tables -->
+        <section class="drawer surface-card">
+          <button type="button" id="drawerDiagramsBtn" class="drawer-toggle" aria-expanded="false" aria-controls="drawerDiagramsBody">
+            <span>Diagrams &amp; Tables</span>
+            <span class="drawer-meta">Kelvin spectrum, mired readout, RGB Parade &amp; Vectorscope</span>
+            <span id="drawerDiagramsCaret" aria-hidden="true">▸</span>
+          </button>
+          <div id="drawerDiagramsBody" class="drawer-body hidden">
+            <div class="scope-box" style="margin-bottom:12px;">
+              <h4>Live Kelvin Balance &amp; Mired Shift</h4>
+              <div class="kelvin-bar" aria-label="Kelvin spectrum marker bar">
+                <div id="srcMarker" class="kelvin-marker src-marker" title="Effective key source Kelvin"></div>
+                <div id="camMarker" class="kelvin-marker cam-marker" title="Effective A-Cam Kelvin"></div>
+              </div>
+              <div style="display:flex;justify-content:space-between;font-size:0.74rem;color:var(--muted-foreground);">
+                <span>2000K</span><span>3200K</span><span>5600K</span><span>7500K</span><span>10000K</span>
+              </div>
+              <p id="miredSummary" style="margin:10px 0 0;font-size:0.84rem;"></p>
+            </div>
+
+            <div class="diagram-grid">
+              <div class="scope-box">
+                <h4>Mini RGB Parade (A-Cam Output)</h4>
+                <canvas id="paradeCanvas" class="parade-canvas" width="360" height="160"></canvas>
+                <div style="display:flex;justify-content:space-around;font-size:0.72rem;color:var(--muted-foreground);margin-top:4px;">
+                  <span>R</span><span>G</span><span>B</span>
+                </div>
+              </div>
+
+              <div class="scope-box">
+                <h4>Vectorscope (with Skin-Tone Line)</h4>
+                <canvas id="vectorCanvas" class="parade-canvas" width="240" height="160"></canvas>
+                <div style="text-align:center;font-size:0.72rem;color:var(--muted-foreground);margin-top:4px;">
+                  Dashed line = I-line (skin-tone indicator)
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div class="footer-row">
+        <span><strong>György László</strong> (MA, FHEA — Senior Lecturer, Cinematography, BA (Hons) Film Production, BFS, AUB)</span>
+        <span>
+          <a href="https://instagram.com/theghostofaub" target="_blank" rel="noopener noreferrer">Instagram</a> ·
+          <a href="https://linktr.ee/gyorgylaszlo" target="_blank" rel="noopener noreferrer">LinkTree</a>
+        </span>
+      </div>
+      <div class="footer-row">
+        <span>Dual Licence: Content, text &amp; diagrams <strong>CC BY-NC-SA 4.0</strong> · Source code <strong>MIT License</strong></span>
+        <span>Colour Temp Studio · Offline-ready teaching visualiser</span>
+      </div>
+    </footer>
+  </div>
+
+  <div id="toastMsg" class="toast-msg" role="status" aria-live="polite"></div>
+
+  <script src="../../shared/shell.js"></script>
+  <script>
+    (() => {
+      // ----- State -----
+      const state = {
+        mode: 'base',        // 'base' | 'advanced' | 'study'
+        studyTab: 'guide',   // 'guide' | 'practice' | 'refs'
+        viewMode: 'single',  // 'single' | 'compare' | 'split'
+        splitPos: 0.5,
+        showHud: true,
+        pickWbActive: false,
+        returnTarget: null,  // 'guide' | 'practice' | null
+
+        scene: {
+          model: 'dual',     // 'dual' | 'light' | 'medium' | 'deep'
+          keyKelvin: 5600,
+          keyTint: 0,
+          keyGelMired: 0,
+          keyCcGel: 0,
+          pracKelvin: 3200,
+          pracMix: 0.35
+        },
+
+        camA: {
+          stock: 'digital',  // 'digital' | '5600' | '3200'
+          kelvin: 5600,
+          tint: 0,
+          filterMired: 0
+        },
+
+        camB: {
+          stock: 'digital',
+          kelvin: 3200,
+          tint: 0,
+          filterMired: 0
+        }
+      };
+
+      // ----- DOM refs -----
+      const els = {
+        modeBaseBtn: document.getElementById('modeBaseBtn'),
+        modeAdvBtn: document.getElementById('modeAdvBtn'),
+        modeStudyBtn: document.getElementById('modeStudyBtn'),
+        studyHub: document.getElementById('studyHub'),
+        closeStudyBtn: document.getElementById('closeStudyBtn'),
+        tabGuideBtn: document.getElementById('tabGuideBtn'),
+        tabPracticeBtn: document.getElementById('tabPracticeBtn'),
+        tabRefsBtn: document.getElementById('tabRefsBtn'),
+        panelGuide: document.getElementById('panelGuide'),
+        panelPractice: document.getElementById('panelPractice'),
+        panelRefs: document.getElementById('panelRefs'),
+
+        viewfinderCard: document.getElementById('viewfinderCard'),
+        viewSingleBtn: document.getElementById('viewSingleBtn'),
+        viewCompareBtn: document.getElementById('viewCompareBtn'),
+        viewSplitBtn: document.getElementById('viewSplitBtn'),
+        modelSelect: document.getElementById('modelSelect'),
+        pickWbBtn: document.getElementById('pickWbBtn'),
+        hudToggle: document.getElementById('hudToggle'),
+        statusBadge: document.getElementById('statusBadge'),
+        canvasStage: document.getElementById('canvasStage'),
+        sceneCanvas: document.getElementById('sceneCanvas'),
+        splitHandle: document.getElementById('splitHandle'),
+
+        metaCamA: document.getElementById('metaCamA'),
+        metaSrc: document.getElementById('metaSrc'),
+        metaGrey: document.getElementById('metaGrey'),
+        returnToStudyBtn: document.getElementById('returnToStudyBtn'),
+        exportToggleBtn: document.getElementById('exportToggleBtn'),
+        exportMenu: document.getElementById('exportMenu'),
+        exportHdBtn: document.getElementById('exportHdBtn'),
+        exportUhdBtn: document.getElementById('exportUhdBtn'),
+        fullscreenBtn: document.getElementById('fullscreenBtn'),
+
+        camPanels: document.getElementById('camPanels'),
+        camATitle: document.getElementById('camATitle'),
+        camAModeLabel: document.getElementById('camAModeLabel'),
+        camAKelvin: document.getElementById('camAKelvin'),
+        camAKelvinVal: document.getElementById('camAKelvinVal'),
+        camATint: document.getElementById('camATint'),
+        camATintVal: document.getElementById('camATintVal'),
+
+        camBBox: document.getElementById('camBBox'),
+        camBModeLabel: document.getElementById('camBModeLabel'),
+        camBKelvin: document.getElementById('camBKelvin'),
+        camBKelvinVal: document.getElementById('camBKelvinVal'),
+        camBTint: document.getElementById('camBTint'),
+        camBTintVal: document.getElementById('camBTintVal'),
+        copyAToBBtn: document.getElementById('copyAToBBtn'),
+
+        drawerSceneSummary: document.getElementById('drawerSceneSummary'),
+        drawerCamSummary: document.getElementById('drawerCamSummary'),
+        keyKelvin: document.getElementById('keyKelvin'),
+        keyKelvinVal: document.getElementById('keyKelvinVal'),
+        keyTint: document.getElementById('keyTint'),
+        keyTintVal: document.getElementById('keyTintVal'),
+        keyGelSelect: document.getElementById('keyGelSelect'),
+        keyCcGelSelect: document.getElementById('keyCcGelSelect'),
+        pracKelvin: document.getElementById('pracKelvin'),
+        pracKelvinVal: document.getElementById('pracKelvinVal'),
+        pracMix: document.getElementById('pracMix'),
+        pracMixVal: document.getElementById('pracMixVal'),
+
+        camAStockSelect: document.getElementById('camAStockSelect'),
+        camAFilterSelect: document.getElementById('camAFilterSelect'),
+        camBStockSelect: document.getElementById('camBStockSelect'),
+        camBFilterSelect: document.getElementById('camBFilterSelect'),
+
+        srcMarker: document.getElementById('srcMarker'),
+        camMarker: document.getElementById('camMarker'),
+        miredSummary: document.getElementById('miredSummary'),
+        paradeCanvas: document.getElementById('paradeCanvas'),
+        vectorCanvas: document.getElementById('vectorCanvas')
+      };
+
+      const ctx = els.sceneCanvas.getContext('2d');
+      const paradeCtx = els.paradeCanvas.getContext('2d');
+      const vectorCtx = els.vectorCanvas.getContext('2d');
+
+      // ----- Colour Science Helpers -----
+      function clamp(v, lo = 0, hi = 1) {
+        return Math.min(hi, Math.max(lo, v));
+      }
+
+      function kelvinToMired(k) {
+        return Math.round(1000000 / Math.max(1000, k));
+      }
+
+      function applyMiredShift(kelvin, miredDelta) {
+        const m = 1000000 / Math.max(1000, kelvin) + miredDelta;
+        return Math.round(clamp(1000000 / Math.max(40, m), 1500, 15000));
+      }
+
+      // Tanner Helland blackbody approximation normalized to 0..1 sRGB-ish
+      function kelvinToRgb(kelvin) {
+        const temp = clamp(kelvin, 1000, 20000) / 100;
+        let r, g, b;
+        if (temp <= 66) {
+          r = 255;
+          g = 99.4708025861 * Math.log(temp) - 161.1195681661;
+          b = temp <= 19 ? 0 : 138.5177312231 * Math.log(temp - 10) - 305.0447927307;
+        } else {
+          r = 329.698727446 * Math.pow(temp - 60, -0.1332047592);
+          g = 288.1221695283 * Math.pow(temp - 60, 0.0755148492);
+          b = 255;
+        }
+        return [
+          clamp(r / 255, 0.08, 1),
+          clamp(g / 255, 0.08, 1),
+          clamp(b / 255, 0.08, 1)
+        ];
+      }
+
+      function applyTintToRgb(rgb, tintVal) {
+        // positive = green spike, negative = magenta
+        const t = tintVal / 100;
+        return [
+          clamp(rgb[0] * (1 - t * 0.28), 0.08, 1.5),
+          clamp(rgb[1] * (1 + t * 0.34), 0.08, 1.5),
+          clamp(rgb[2] * (1 - t * 0.28), 0.08, 1.5)
+        ];
+      }
+
+      function effectiveSourceKelvin() {
+        return applyMiredShift(state.scene.keyKelvin, state.scene.keyGelMired);
+      }
+
+      function effectiveSourceTint() {
+        return clamp(state.scene.keyTint + state.scene.keyCcGel, -60, 60);
+      }
+
+      function effectiveCamKelvin(cam) {
+        const base = cam.stock === 'digital' ? cam.kelvin : Number(cam.stock);
+        // Filter on the lens shifts incoming light by filterMired, which is equivalent
+        // to shifting the camera's effective target Kelvin by -filterMired.
+        return applyMiredShift(base, -cam.filterMired);
+      }
+
+      function computeGain(srcKelvin, srcTint, cam) {
+        const effCamK = effectiveCamKelvin(cam);
+        const lSrc = applyTintToRgb(kelvinToRgb(srcKelvin), srcTint);
+        const lCam = applyTintToRgb(kelvinToRgb(effCamK), cam.tint);
+        // When src is warmer (3200K) and cam is daylight (5600K), lSrc/lCam renders warm orange.
+        const raw = [lSrc[0] / lCam[0], lSrc[1] / lCam[1], lSrc[2] / lCam[2]];
+        const lum = 0.2126 * raw[0] + 0.7152 * raw[1] + 0.0722 * raw[2];
+        const norm = lum > 0.01 ? 1 / lum : 1;
+        return [
+          clamp(raw[0] * norm, 0.32, 2.2),
+          clamp(raw[1] * norm, 0.32, 2.2),
+          clamp(raw[2] * norm, 0.32, 2.2)
+        ];
+      }
+
+      function tintHex(hex, gain) {
+        const n = parseInt(hex.slice(1), 16);
+        const r = Math.round(clamp(((n >> 16) & 255) * gain[0], 0, 255));
+        const g = Math.round(clamp(((n >> 8) & 255) * gain[1], 0, 255));
+        const b = Math.round(clamp((n & 255) * gain[2], 0, 255));
+        return `rgb(${r}, ${g}, ${b})`;
+      }
+
+      function applyGainToGrey(val, gain) {
+        return [
+          Math.round(clamp(val * gain[0], 0, 255)),
+          Math.round(clamp(val * gain[1], 0, 255)),
+          Math.round(clamp(val * gain[2], 0, 255))
+        ];
+      }
+
+      const SKIN_PALETTES = {
+        light:  { hi: '#f1ccb3', mid: '#e1b395', sh: '#c79779', lip: '#b36b60', hair: '#5a4232', shirt: '#ececec' },
+        medium: { hi: '#d4a17e', mid: '#be8966', sh: '#9e6d4e', lip: '#8c4f44', hair: '#2c211b', shirt: '#e6e6e6' },
+        deep:   { hi: '#8d5b3e', mid: '#72462d', sh: '#55321f', lip: '#5e342a', hair: '#1d1816', shirt: '#f0f0f0' }
+      };
+
+      function drawPortraitModel(targetCtx, cx, cy, scale, pal, keyGain, mixGain, pracGain, pracW) {
+        targetCtx.save();
+        targetCtx.translate(cx, cy);
+        targetCtx.scale(scale, scale);
+
+        // Torso & shoulders (neutral white shirt for instant cast comparison)
+        targetCtx.beginPath();
+        targetCtx.ellipse(0, 212, 146, 122, 0, Math.PI, Math.PI * 2);
+        targetCtx.lineTo(146, 360);
+        targetCtx.lineTo(-146, 360);
+        targetCtx.closePath();
+        const shirtGrad = targetCtx.createLinearGradient(-135, 112, 135, 112);
+        shirtGrad.addColorStop(0, tintHex(pal.shirt, keyGain));
+        shirtGrad.addColorStop(0.55, tintHex('#d7d7d7', keyGain));
+        shirtGrad.addColorStop(1, tintHex('#c2c2c2', mixGain));
+        targetCtx.fillStyle = shirtGrad;
+        targetCtx.fill();
+
+        // Collar V
+        targetCtx.beginPath();
+        targetCtx.moveTo(-31, 96);
+        targetCtx.lineTo(0, 136);
+        targetCtx.lineTo(31, 96);
+        targetCtx.closePath();
+        targetCtx.fillStyle = tintHex(pal.mid, keyGain);
+        targetCtx.fill();
+
+        // Neck & shadow
+        targetCtx.fillStyle = tintHex(pal.mid, keyGain);
+        targetCtx.fillRect(-24, 58, 48, 48);
+        targetCtx.beginPath();
+        targetCtx.ellipse(0, 70, 28, 12, 0, 0, Math.PI);
+        targetCtx.fillStyle = 'rgba(0,0,0,0.2)';
+        targetCtx.fill();
+
+        // Hair back
+        targetCtx.beginPath();
+        targetCtx.ellipse(0, -10, 66, 80, 0, 0, Math.PI * 2);
+        targetCtx.fillStyle = tintHex(pal.hair, mixGain);
+        targetCtx.fill();
+
+        // Ears
+        targetCtx.beginPath();
+        targetCtx.ellipse(-61, 4, 10, 17, 0, 0, Math.PI * 2);
+        targetCtx.fillStyle = tintHex(pal.hi, keyGain);
+        targetCtx.fill();
+        targetCtx.beginPath();
+        targetCtx.ellipse(61, 4, 10, 17, 0, 0, Math.PI * 2);
+        targetCtx.fillStyle = tintHex(pal.sh, mixGain);
+        targetCtx.fill();
+
+        // Face clipped
+        targetCtx.save();
+        targetCtx.beginPath();
+        targetCtx.ellipse(0, 0, 60, 74, 0, 0, Math.PI * 2);
+        targetCtx.clip();
+
+        const skinGrad = targetCtx.createLinearGradient(-60, 0, 60, 0);
+        skinGrad.addColorStop(0, tintHex(pal.hi, keyGain));
+        skinGrad.addColorStop(0.55, tintHex(pal.mid, keyGain));
+        skinGrad.addColorStop(1, tintHex(pal.sh, mixGain));
+        targetCtx.fillStyle = skinGrad;
+        targetCtx.fillRect(-65, -83, 130, 165);
+
+        // Practical rim highlight on right cheek
+        if (pracW > 0.08) {
+          targetCtx.fillStyle = `rgba(${Math.round(clamp(255 * pracGain[0], 0, 255))},${Math.round(clamp(220 * pracGain[1], 0, 255))},${Math.round(clamp(190 * pracGain[2], 0, 255))},${0.26 * pracW})`;
+          targetCtx.fillRect(33, -58, 32, 120);
+        }
+
+        // Hair fringe
+        targetCtx.beginPath();
+        targetCtx.ellipse(-3, -62, 62, 34, -0.06, 0, Math.PI * 2);
+        targetCtx.fillStyle = tintHex(pal.hair, keyGain);
+        targetCtx.fill();
+
+        // Brows & eyes
+        targetCtx.strokeStyle = tintHex(pal.hair, keyGain);
+        targetCtx.lineWidth = 3.5;
+        targetCtx.lineCap = 'round';
+        targetCtx.beginPath();
+        targetCtx.moveTo(-36, -18);
+        targetCtx.quadraticCurveTo(-22, -23, -11, -18);
+        targetCtx.moveTo(11, -18);
+        targetCtx.quadraticCurveTo(22, -23, 36, -18);
+        targetCtx.stroke();
+
+        targetCtx.fillStyle = tintHex('#f4f4f4', keyGain);
+        targetCtx.beginPath();
+        targetCtx.ellipse(-23, -5, 9, 5, 0, 0, Math.PI * 2);
+        targetCtx.ellipse(23, -5, 9, 5, 0, 0, Math.PI * 2);
+        targetCtx.fill();
+
+        targetCtx.fillStyle = tintHex('#24201e', mixGain);
+        targetCtx.beginPath();
+        targetCtx.arc(-23, -5, 4.2, 0, Math.PI * 2);
+        targetCtx.arc(23, -5, 4.2, 0, Math.PI * 2);
+        targetCtx.fill();
+
+        // Nose & mouth
+        targetCtx.strokeStyle = 'rgba(40, 24, 16, 0.45)';
+        targetCtx.lineWidth = 2.4;
+        targetCtx.beginPath();
+        targetCtx.moveTo(0, -6);
+        targetCtx.lineTo(-3, 18);
+        targetCtx.lineTo(5, 21);
+        targetCtx.stroke();
+
+        targetCtx.strokeStyle = tintHex(pal.lip, keyGain);
+        targetCtx.lineWidth = 3.4;
+        targetCtx.beginPath();
+        targetCtx.moveTo(-16, 38);
+        targetCtx.quadraticCurveTo(0, 45, 16, 38);
+        targetCtx.stroke();
+        targetCtx.restore();
+
+        targetCtx.restore();
+      }
+
+      // ----- Scene Renderer -----
+      function drawStudioScene(targetCtx, w, h, cam, labelText = null) {
+        const srcK = effectiveSourceKelvin();
+        const keyGain = computeGain(srcK, effectiveSourceTint(), cam);
+        const pracGain = computeGain(state.scene.pracKelvin, 0, cam);
+        const pracW = state.scene.pracMix;
+
+        const mixGain = [
+          keyGain[0] * (1 - pracW * 0.45) + pracGain[0] * (pracW * 0.45),
+          keyGain[1] * (1 - pracW * 0.45) + pracGain[1] * (pracW * 0.45),
+          keyGain[2] * (1 - pracW * 0.45) + pracGain[2] * (pracW * 0.45)
+        ];
+
+        const sx = w / 960;
+        const sy = h / 540;
+
+        targetCtx.save();
+        targetCtx.scale(sx, sy);
+
+        // Background studio wall
+        const wallGrad = targetCtx.createLinearGradient(0, 0, 960, 0);
+        wallGrad.addColorStop(0, tintHex('#5a6575', keyGain));
+        wallGrad.addColorStop(0.55, tintHex('#4d535c', keyGain));
+        wallGrad.addColorStop(1, tintHex('#454348', mixGain));
+        targetCtx.fillStyle = wallGrad;
+        targetCtx.fillRect(0, 0, 960, 390);
+
+        // Subtle wall wainscoting / studio panel line
+        targetCtx.fillStyle = tintHex('#393d45', mixGain);
+        targetCtx.fillRect(0, 315, 960, 75);
+        targetCtx.fillStyle = tintHex('#69707a', keyGain);
+        targetCtx.fillRect(0, 313, 960, 4);
+
+        // Daylight window on left
+        targetCtx.fillStyle = tintHex('#2c3036', keyGain);
+        targetCtx.fillRect(46, 48, 224, 240);
+        const skyGrad = targetCtx.createLinearGradient(0, 56, 0, 280);
+        skyGrad.addColorStop(0, tintHex('#dce9f7', keyGain));
+        skyGrad.addColorStop(1, tintHex('#f0f4f8', keyGain));
+        targetCtx.fillStyle = skyGrad;
+        targetCtx.fillRect(58, 60, 200, 216);
+        // Window mullions
+        targetCtx.fillStyle = tintHex('#32373e', keyGain);
+        targetCtx.fillRect(154, 58, 8, 220);
+        targetCtx.fillRect(56, 162, 204, 8);
+
+        // Soft key spill cone from window
+        const keyCone = targetCtx.createRadialGradient(170, 175, 20, 380, 230, 430);
+        keyCone.addColorStop(0, `rgba(${Math.round(clamp(255 * keyGain[0], 0, 255))},${Math.round(clamp(250 * keyGain[1], 0, 255))},${Math.round(clamp(242 * keyGain[2], 0, 255))},0.28)`);
+        keyCone.addColorStop(1, 'rgba(0,0,0,0)');
+        targetCtx.fillStyle = keyCone;
+        targetCtx.fillRect(0, 0, 780, 540);
+
+        // Floor / foreground table
+        const deskGrad = targetCtx.createLinearGradient(0, 385, 0, 540);
+        deskGrad.addColorStop(0, tintHex('#5e5347', mixGain));
+        deskGrad.addColorStop(1, tintHex('#3a332b', mixGain));
+        targetCtx.fillStyle = deskGrad;
+        targetCtx.fillRect(0, 385, 960, 155);
+        targetCtx.fillStyle = tintHex('#7c6e5e', keyGain);
+        targetCtx.fillRect(0, 385, 960, 5);
+
+        // Practical lamp on right
+        const lampX = 770;
+        const lampY = 232;
+        if (pracW > 0.02) {
+          const glow = targetCtx.createRadialGradient(lampX, lampY + 18, 12, lampX, lampY + 25, 260);
+          glow.addColorStop(0, `rgba(${Math.round(clamp(255 * pracGain[0], 0, 255))},${Math.round(clamp(240 * pracGain[1], 0, 255))},${Math.round(clamp(220 * pracGain[2], 0, 255))},${0.58 * pracW})`);
+          glow.addColorStop(0.5, `rgba(${Math.round(clamp(240 * pracGain[0], 0, 255))},${Math.round(clamp(210 * pracGain[1], 0, 255))},${Math.round(clamp(180 * pracGain[2], 0, 255))},${0.22 * pracW})`);
+          glow.addColorStop(1, 'rgba(0,0,0,0)');
+          targetCtx.fillStyle = glow;
+          targetCtx.fillRect(460, 0, 500, 540);
+        }
+        // Lamp base & stem
+        targetCtx.fillStyle = tintHex('#2f2a26', mixGain);
+        targetCtx.fillRect(lampX - 42, 375, 84, 14);
+        targetCtx.fillRect(lampX - 6, 250, 12, 126);
+        // Lamp shade
+        targetCtx.beginPath();
+        targetCtx.moveTo(lampX - 46, 178);
+        targetCtx.lineTo(lampX + 46, 178);
+        targetCtx.lineTo(lampX + 70, 254);
+        targetCtx.lineTo(lampX - 70, 254);
+        targetCtx.closePath();
+        targetCtx.fillStyle = pracW > 0.05 ? tintHex('#f4e2c2', pracGain) : tintHex('#9a958d', keyGain);
+        targetCtx.fill();
+        targetCtx.strokeStyle = tintHex('#5c5247', mixGain);
+        targetCtx.lineWidth = 2;
+        targetCtx.stroke();
+
+        // Background neutral framed print
+        targetCtx.fillStyle = tintHex('#2b2f36', mixGain);
+        targetCtx.fillRect(604, 88, 92, 118);
+        targetCtx.fillStyle = tintHex('#dcdad5', mixGain);
+        targetCtx.fillRect(612, 96, 76, 102);
+        targetCtx.fillStyle = tintHex('#7c8794', mixGain);
+        targetCtx.fillRect(622, 108, 56, 78);
+
+        // Subject(s) — single skin-tone model or dual Light + Deep side-by-side
+        if (state.scene.model === 'dual') {
+          drawPortraitModel(targetCtx, 382, 224, 0.78, SKIN_PALETTES.light, keyGain, mixGain, pracGain, pracW);
+          drawPortraitModel(targetCtx, 568, 224, 0.78, SKIN_PALETTES.deep, keyGain, mixGain, pracGain, pracW);
+        } else {
+          const pal = SKIN_PALETTES[state.scene.model] || SKIN_PALETTES.light;
+          drawPortraitModel(targetCtx, 475, 208, 1.0, pal, keyGain, mixGain, pracGain, pracW);
+        }
+
+        // 18% Grey Card on foreground table (left of centre)
+        targetCtx.fillStyle = tintHex('#808080', keyGain);
+        targetCtx.fillRect(184, 412, 118, 96);
+        targetCtx.strokeStyle = tintHex('#dcdcdc', keyGain);
+        targetCtx.lineWidth = 2;
+        targetCtx.strokeRect(184, 412, 118, 96);
+        targetCtx.fillStyle = tintHex('#e5e5e5', keyGain);
+        targetCtx.font = 'bold 12px ui-sans-serif, system-ui, sans-serif';
+        targetCtx.textAlign = 'center';
+        targetCtx.fillText('18% GREY', 243, 498);
+
+        // Mini Colour Checker Chart (right of centre)
+        const swatches = [
+          '#735244', '#c29682', '#627a9d',
+          '#576c43', '#af363c', '#383d96'
+        ];
+        targetCtx.fillStyle = tintHex('#1f1f1f', mixGain);
+        targetCtx.fillRect(622, 414, 134, 94);
+        swatches.forEach((hex, idx) => {
+          const col = idx % 3;
+          const row = Math.floor(idx / 3);
+          targetCtx.fillStyle = tintHex(hex, mixGain);
+          targetCtx.fillRect(630 + col * 40, 422 + row * 40, 34, 34);
+        });
+
+        // White mug
+        targetCtx.fillStyle = tintHex('#e9e9e9', mixGain);
+        targetCtx.fillRect(344, 456, 36, 44);
+        targetCtx.strokeStyle = tintHex('#cfcfcf', mixGain);
+        targetCtx.lineWidth = 5;
+        targetCtx.beginPath();
+        targetCtx.arc(380, 478, 11, -Math.PI / 2, Math.PI / 2);
+        targetCtx.stroke();
+
+        // Viewfinder corner marks & optional badge
+        if (state.showHud) {
+          targetCtx.strokeStyle = 'rgba(255,255,255,0.65)';
+          targetCtx.lineWidth = 2;
+          const m = 18, len = 24;
+          targetCtx.beginPath();
+          // TL
+          targetCtx.moveTo(m, m + len); targetCtx.lineTo(m, m); targetCtx.lineTo(m + len, m);
+          // TR
+          targetCtx.moveTo(960 - m - len, m); targetCtx.lineTo(960 - m, m); targetCtx.lineTo(960 - m, m + len);
+          // BL
+          targetCtx.moveTo(m, 540 - m - len); targetCtx.lineTo(m, 540 - m); targetCtx.lineTo(m + len, 540 - m);
+          // BR
+          targetCtx.moveTo(960 - m - len, 540 - m); targetCtx.lineTo(960 - m, 540 - m); targetCtx.lineTo(960 - m, 540 - m - len);
+          targetCtx.stroke();
+
+          if (labelText) {
+            targetCtx.fillStyle = 'rgba(15, 20, 29, 0.78)';
+            targetCtx.fillRect(30, 28, Math.min(340, 22 + labelText.length * 7.8), 28);
+            targetCtx.fillStyle = '#fff';
+            targetCtx.font = 'bold 13px ui-sans-serif, system-ui, sans-serif';
+            targetCtx.textAlign = 'left';
+            targetCtx.fillText(labelText, 40, 47);
+          }
+        }
+
+        targetCtx.restore();
+      }
+
+      function camBadgeText(prefix, cam) {
+        const effK = effectiveCamKelvin(cam);
+        const stockText = cam.stock === 'digital' ? `${cam.kelvin}K` : `${cam.stock}K Stock`;
+        const filterText = cam.filterMired === 131 ? ' + 85B' : cam.filterMired === -131 ? ' + 80A' : '';
+        return `${prefix}: ${stockText}${filterText} (eff. ${effK}K)`;
+      }
+
+      function renderParade() {
+        const w = els.paradeCanvas.width;
+        const h = els.paradeCanvas.height;
+        paradeCtx.fillStyle = '#0d1117';
+        paradeCtx.fillRect(0, 0, w, h);
+
+        // Grid lines
+        paradeCtx.strokeStyle = 'rgba(255,255,255,0.12)';
+        paradeCtx.lineWidth = 1;
+        [0.25, 0.5, 0.75].forEach((p) => {
+          paradeCtx.beginPath();
+          paradeCtx.moveTo(0, h * p);
+          paradeCtx.lineTo(w, h * p);
+          paradeCtx.stroke();
+        });
+
+        // Sample A-Cam image from left third of frame if compare mode, else full
+        const sampleW = state.viewMode === 'compare' ? Math.floor(els.sceneCanvas.width * 0.5) : els.sceneCanvas.width;
+        const imgData = ctx.getImageData(0, 0, sampleW, els.sceneCanvas.height).data;
+        const stride = 6;
+        const third = w / 3;
+        const colors = ['rgba(255,95,95,0.38)', 'rgba(95,255,120,0.38)', 'rgba(95,160,255,0.38)'];
+
+        for (let c = 0; c < 3; c++) {
+          paradeCtx.fillStyle = colors[c];
+          const xBase = c * third;
+          for (let x = 0; x < sampleW; x += stride) {
+            const plotX = xBase + (x / sampleW) * (third - 4) + 2;
+            for (let y = 0; y < els.sceneCanvas.height; y += stride * 2) {
+              const i = (y * sampleW + x) * 4;
+              const val = imgData[i + c] / 255;
+              const plotY = h - 4 - val * (h - 8);
+              paradeCtx.fillRect(plotX, plotY, 2, 2);
+            }
+          }
+        }
+      }
+
+      function renderVectorscope() {
+        const w = els.vectorCanvas.width;
+        const h = els.vectorCanvas.height;
+        const cx = w / 2;
+        const cy = h / 2;
+        const rMax = Math.min(w, h) * 0.44;
+
+        vectorCtx.fillStyle = '#0d1117';
+        vectorCtx.fillRect(0, 0, w, h);
+
+        // Outer circle & crosshair
+        vectorCtx.strokeStyle = 'rgba(255,255,255,0.18)';
+        vectorCtx.lineWidth = 1;
+        vectorCtx.beginPath();
+        vectorCtx.arc(cx, cy, rMax, 0, Math.PI * 2);
+        vectorCtx.moveTo(cx - rMax, cy); vectorCtx.lineTo(cx + rMax, cy);
+        vectorCtx.moveTo(cx, cy - rMax); vectorCtx.lineTo(cx, cy + rMax);
+        vectorCtx.stroke();
+
+        // Dashed I-line (skin-tone indicator at ~123 deg in Cb/Cr space)
+        const angle = (-123 * Math.PI) / 180;
+        vectorCtx.save();
+        vectorCtx.setLineDash([4, 3]);
+        vectorCtx.strokeStyle = 'rgba(255, 200, 145, 0.72)';
+        vectorCtx.lineWidth = 1.4;
+        vectorCtx.beginPath();
+        vectorCtx.moveTo(cx, cy);
+        vectorCtx.lineTo(cx + Math.cos(angle) * rMax, cy + Math.sin(angle) * rMax);
+        vectorCtx.stroke();
+        vectorCtx.restore();
+
+        // Sample A-Cam frame pixels into Cb/Cr plot
+        const sampleW = state.viewMode === 'compare' ? Math.floor(els.sceneCanvas.width * 0.5) : els.sceneCanvas.width;
+        const imgData = ctx.getImageData(0, 0, sampleW, els.sceneCanvas.height).data;
+        vectorCtx.fillStyle = 'rgba(130, 225, 255, 0.28)';
+        const stride = 8;
+        for (let y = 0; y < els.sceneCanvas.height; y += stride) {
+          for (let x = 0; x < sampleW; x += stride) {
+            const i = (y * sampleW + x) * 4;
+            const r = imgData[i] / 255;
+            const g = imgData[i + 1] / 255;
+            const b = imgData[i + 2] / 255;
+            const cb = (-0.168736 * r - 0.331264 * g + 0.5 * b);
+            const cr = (0.5 * r - 0.418688 * g - 0.081312 * b);
+            const px = cx + cb * rMax * 2.05;
+            const py = cy - cr * rMax * 2.05;
+            vectorCtx.fillRect(px, py, 2, 2);
+          }
+        }
+      }
+
+      function renderAll() {
+        const w = els.sceneCanvas.width;
+        const h = els.sceneCanvas.height;
+        ctx.clearRect(0, 0, w, h);
+
+        if (state.viewMode === 'single') {
+          drawStudioScene(ctx, w, h, state.camA, camBadgeText('A-Cam', state.camA));
+          els.splitHandle.classList.add('hidden');
+        } else if (state.viewMode === 'compare') {
+          const half = w / 2;
+          ctx.save();
+          ctx.beginPath();
+          ctx.rect(0, 0, half, h);
+          ctx.clip();
+          drawStudioScene(ctx, w, h, state.camA, camBadgeText('A-Cam', state.camA));
+          ctx.restore();
+
+          ctx.save();
+          ctx.beginPath();
+          ctx.rect(half, 0, half, h);
+          ctx.clip();
+          drawStudioScene(ctx, w, h, state.camB, null);
+          ctx.restore();
+
+          // Divider & B-Cam label
+          ctx.fillStyle = '#fff';
+          ctx.fillRect(half - 1, 0, 2, h);
+          if (state.showHud) {
+            const bLabel = camBadgeText('B-Cam', state.camB);
+            ctx.fillStyle = 'rgba(15, 20, 29, 0.78)';
+            ctx.fillRect(half + 16, 28, Math.min(360, 22 + bLabel.length * 7.8), 28);
+            ctx.fillStyle = '#fff';
+            ctx.font = 'bold 13px ui-sans-serif, system-ui, sans-serif';
+            ctx.textAlign = 'left';
+            ctx.fillText(bLabel, half + 26, 47);
+          }
+          els.splitHandle.classList.add('hidden');
+        } else {
+          const splitX = Math.round(w * state.splitPos);
+          ctx.save();
+          ctx.beginPath();
+          ctx.rect(0, 0, splitX, h);
+          ctx.clip();
+          drawStudioScene(ctx, w, h, state.camA, camBadgeText('A-Cam', state.camA));
+          ctx.restore();
+
+          ctx.save();
+          ctx.beginPath();
+          ctx.rect(splitX, 0, w - splitX, h);
+          ctx.clip();
+          drawStudioScene(ctx, w, h, state.camB, null);
+          ctx.restore();
+
+          if (state.showHud) {
+            const bLabel = camBadgeText('B-Cam', state.camB);
+            const boxW = Math.min(340, 22 + bLabel.length * 7.8);
+            ctx.fillStyle = 'rgba(15, 20, 29, 0.78)';
+            ctx.fillRect(w - 28 - boxW, 28, boxW, 28);
+            ctx.fillStyle = '#fff';
+            ctx.font = 'bold 13px ui-sans-serif, system-ui, sans-serif';
+            ctx.textAlign = 'left';
+            ctx.fillText(bLabel, w - 18 - boxW, 47);
+          }
+
+          els.splitHandle.classList.remove('hidden');
+          els.splitHandle.style.left = `${state.splitPos * 100}%`;
+          els.splitHandle.setAttribute('aria-valuenow', String(Math.round(state.splitPos * 100)));
+        }
+
+        updateReadouts();
+        renderParade();
+        renderVectorscope();
+      }
+
+      function updateReadouts() {
+        const srcK = effectiveSourceKelvin();
+        const srcT = effectiveSourceTint();
+        const camAK = effectiveCamKelvin(state.camA);
+        const keyGain = computeGain(srcK, srcT, state.camA);
+        const greyRgb = applyGainToGrey(128, keyGain);
+
+        const diffMired = kelvinToMired(camAK) - kelvinToMired(srcK);
+        let matchText = 'WB Match: Neutral';
+        if (Math.abs(diffMired) <= 18 && Math.abs(state.camA.tint - state.scene.keyTint) <= 6) {
+          matchText = 'WB Match: Neutral';
+        } else if (diffMired < -18) {
+          matchText = `Warm Cast (${Math.abs(diffMired)} mired)`;
+        } else if (diffMired > 18) {
+          matchText = `Cool Cast (+${diffMired} mired)`;
+        } else {
+          matchText = 'Tint Cast (G/M)';
+        }
+
+        els.statusBadge.textContent = matchText;
+        els.metaCamA.innerHTML = `<strong>A-Cam:</strong> ${camAK}K · Tint ${state.camA.tint}`;
+        els.metaSrc.innerHTML = `<strong>Key:</strong> ${srcK}K (${kelvinToMired(srcK)} mired)`;
+        els.metaGrey.innerHTML = `<strong>Grey Card RGB:</strong> ${greyRgb[0]}, ${greyRgb[1]}, ${greyRgb[2]}`;
+
+        // Controls labels
+        const isFilmA = state.camA.stock !== 'digital';
+        els.camAKelvin.disabled = isFilmA;
+        els.camAModeLabel.textContent = isFilmA ? `Film ${state.camA.stock}K` : 'Digital WB';
+        els.camAKelvinVal.textContent = `${state.camA.stock === 'digital' ? state.camA.kelvin : state.camA.stock}K (${kelvinToMired(Number(state.camA.stock === 'digital' ? state.camA.kelvin : state.camA.stock))} mired)`;
+        els.camATintVal.textContent = state.camA.tint > 0 ? `+${state.camA.tint} G` : state.camA.tint < 0 ? `${state.camA.tint} M` : '0';
+
+        const isFilmB = state.camB.stock !== 'digital';
+        els.camBKelvin.disabled = isFilmB;
+        els.camBModeLabel.textContent = isFilmB ? `Film ${state.camB.stock}K` : 'Digital WB';
+        els.camBKelvinVal.textContent = `${state.camB.stock === 'digital' ? state.camB.kelvin : state.camB.stock}K (${kelvinToMired(Number(state.camB.stock === 'digital' ? state.camB.kelvin : state.camB.stock))} mired)`;
+        els.camBTintVal.textContent = state.camB.tint > 0 ? `+${state.camB.tint} G` : state.camB.tint < 0 ? `${state.camB.tint} M` : '0';
+
+        els.keyKelvinVal.textContent = `${state.scene.keyKelvin}K`;
+        els.keyTintVal.textContent = state.scene.keyTint > 0 ? `+${state.scene.keyTint} G` : state.scene.keyTint < 0 ? `${state.scene.keyTint} M` : '0';
+        els.pracKelvinVal.textContent = `${state.scene.pracKelvin}K`;
+        els.pracMixVal.textContent = `${Math.round(state.scene.pracMix * 100)}%`;
+
+        const gelLabel = els.keyGelSelect.options[els.keyGelSelect.selectedIndex].text.split('(')[0].trim();
+        els.drawerSceneSummary.textContent = `Key ${srcK}K · Practical ${state.scene.pracKelvin}K · ${gelLabel}`;
+        const fLabel = state.camA.filterMired === 131 ? '85B' : state.camA.filterMired === -131 ? '80A' : 'No filter';
+        els.drawerCamSummary.textContent = `${isFilmA ? `Film ${state.camA.stock}K` : 'Digital WB'} · ${fLabel}`;
+
+        // Diagrams Kelvin markers
+        const pct = (k) => `${clamp((k - 2000) / 8000, 0, 1) * 100}%`;
+        els.srcMarker.style.left = pct(srcK);
+        els.camMarker.style.left = pct(camAK);
+        els.miredSummary.innerHTML =
+          `<strong>Key (amber marker):</strong> ${srcK}K (${kelvinToMired(srcK)} mired) · ` +
+          `<strong>A-Cam (blue marker):</strong> ${camAK}K (${kelvinToMired(camAK)} mired) · ` +
+          `<strong>Difference:</strong> ${diffMired >= 0 ? '+' : ''}${diffMired} mired.`;
+      }
+
+      // ----- UI Sync Helpers -----
+      function setMode(mode) {
+        state.mode = mode;
+        const map = {
+          base: els.modeBaseBtn,
+          advanced: els.modeAdvBtn,
+          study: els.modeStudyBtn
+        };
+        Object.entries(map).forEach(([k, btn]) => {
+          const active = k === mode;
+          btn.classList.toggle('btn-active', active);
+          btn.classList.toggle('btn-idle', !active);
+          btn.setAttribute('aria-pressed', String(active));
+        });
+        els.studyHub.classList.toggle('hidden', mode !== 'study');
+      }
+
+      function setStudyTab(tab) {
+        state.studyTab = tab;
+        const tabs = [
+          ['guide', els.tabGuideBtn, els.panelGuide],
+          ['practice', els.tabPracticeBtn, els.panelPractice],
+          ['refs', els.tabRefsBtn, els.panelRefs]
+        ];
+        tabs.forEach(([key, btn, panel]) => {
+          const active = key === tab;
+          btn.classList.toggle('btn-active', active);
+          btn.classList.toggle('btn-idle', !active);
+          btn.setAttribute('aria-selected', String(active));
+          panel.classList.toggle('hidden', !active);
+        });
+      }
+
+      function setViewMode(vm) {
+        state.viewMode = vm;
+        [
+          ['single', els.viewSingleBtn],
+          ['compare', els.viewCompareBtn],
+          ['split', els.viewSplitBtn]
+        ].forEach(([k, btn]) => {
+          const active = k === vm;
+          btn.classList.toggle('btn-active', active);
+          btn.classList.toggle('btn-idle', !active);
+          btn.setAttribute('aria-pressed', String(active));
+        });
+
+        const dual = vm !== 'single';
+        els.camBBox.classList.toggle('hidden', !dual);
+        els.camPanels.classList.toggle('two-col', dual);
+        els.camATitle.textContent = dual ? 'A-Cam White Balance' : 'Camera White Balance';
+        renderAll();
+      }
+
+      function syncInputsFromState() {
+        els.modelSelect.value = state.scene.model;
+        els.camAKelvin.value = state.camA.kelvin;
+        els.camATint.value = state.camA.tint;
+        els.camAStockSelect.value = state.camA.stock;
+        els.camAFilterSelect.value = String(state.camA.filterMired);
+
+        els.camBKelvin.value = state.camB.kelvin;
+        els.camBTint.value = state.camB.tint;
+        els.camBStockSelect.value = state.camB.stock;
+        els.camBFilterSelect.value = String(state.camB.filterMired);
+
+        els.keyKelvin.value = state.scene.keyKelvin;
+        els.keyTint.value = state.scene.keyTint;
+        els.keyGelSelect.value = String(state.scene.keyGelMired);
+        els.keyCcGelSelect.value = String(state.scene.keyCcGel);
+        els.pracKelvin.value = state.scene.pracKelvin;
+        els.pracMix.value = Math.round(state.scene.pracMix * 100);
+      }
+
+      function applyDemo(id, fromTab = null) {
+        if (id === 'matched-daylight') {
+          Object.assign(state.scene, { keyKelvin: 5600, keyTint: 0, keyGelMired: 0, keyCcGel: 0, pracKelvin: 3200, pracMix: 0.2 });
+          Object.assign(state.camA, { stock: 'digital', kelvin: 5600, tint: 0, filterMired: 0 });
+          setViewMode('single');
+        } else if (id === 'matched-tungsten') {
+          Object.assign(state.scene, { keyKelvin: 3200, keyTint: 0, keyGelMired: 0, keyCcGel: 0, pracKelvin: 2900, pracMix: 0.35 });
+          Object.assign(state.camA, { stock: 'digital', kelvin: 3200, tint: 0, filterMired: 0 });
+          setViewMode('single');
+        } else if (id === 'orange-cast') {
+          Object.assign(state.scene, { keyKelvin: 3200, keyTint: 0, keyGelMired: 0, keyCcGel: 0, pracKelvin: 2800, pracMix: 0.45 });
+          Object.assign(state.camA, { stock: 'digital', kelvin: 5600, tint: 0, filterMired: 0 });
+          setViewMode('single');
+        } else if (id === 'blue-cast') {
+          Object.assign(state.scene, { keyKelvin: 5600, keyTint: 0, keyGelMired: 0, keyCcGel: 0, pracKelvin: 3200, pracMix: 0.25 });
+          Object.assign(state.camA, { stock: 'digital', kelvin: 3200, tint: 0, filterMired: 0 });
+          setViewMode('single');
+        } else if (id === 'golden-hour') {
+          Object.assign(state.scene, { keyKelvin: 4200, keyTint: -4, keyGelMired: 0, keyCcGel: 0, pracKelvin: 2800, pracMix: 0.55 });
+          Object.assign(state.camA, { stock: 'digital', kelvin: 6200, tint: 0, filterMired: 0 });
+          setViewMode('single');
+        } else if (id === 'blue-hour') {
+          Object.assign(state.scene, { keyKelvin: 7000, keyTint: 0, keyGelMired: 0, keyCcGel: 0, pracKelvin: 2800, pracMix: 0.75 });
+          Object.assign(state.camA, { stock: 'digital', kelvin: 4000, tint: 0, filterMired: 0 });
+          setViewMode('single');
+        } else if (id === 'mixed-interior') {
+          Object.assign(state.scene, { keyKelvin: 5600, keyTint: 0, keyGelMired: 0, keyCcGel: 0, pracKelvin: 3200, pracMix: 0.85 });
+          Object.assign(state.camA, { stock: 'digital', kelvin: 5600, tint: 0, filterMired: 0 });
+          Object.assign(state.camB, { stock: 'digital', kelvin: 3200, tint: 0, filterMired: 0 });
+          setViewMode('split');
+        } else if (id === 'fluorescent-green') {
+          Object.assign(state.scene, { keyKelvin: 4000, keyTint: 0, keyGelMired: 0, keyCcGel: 32, pracKelvin: 3200, pracMix: 0.1 });
+          Object.assign(state.camA, { stock: 'digital', kelvin: 4000, tint: 0, filterMired: 0 });
+          setViewMode('single');
+        } else if (id === 'skin-tone-dual') {
+          Object.assign(state.scene, { model: 'dual', keyKelvin: 4200, keyTint: 0, keyGelMired: 0, keyCcGel: 32, pracKelvin: 3200, pracMix: 0.25 });
+          Object.assign(state.camA, { stock: 'digital', kelvin: 5600, tint: 0, filterMired: 0 });
+          setViewMode('single');
+        } else if (id === 'film-tungsten-uncorrected') {
+          Object.assign(state.scene, { keyKelvin: 5600, keyTint: 0, keyGelMired: 0, keyCcGel: 0, pracKelvin: 3200, pracMix: 0.0 });
+          Object.assign(state.camA, { stock: '3200', kelvin: 3200, tint: 0, filterMired: 0 });
+          setViewMode('single');
+        } else if (id === 'film-85b') {
+          Object.assign(state.scene, { keyKelvin: 5600, keyTint: 0, keyGelMired: 0, keyCcGel: 0, pracKelvin: 3200, pracMix: 0.0 });
+          Object.assign(state.camA, { stock: '3200', kelvin: 3200, tint: 0, filterMired: 131 });
+          setViewMode('single');
+        } else if (id === 'compare-85b') {
+          Object.assign(state.scene, { keyKelvin: 5600, keyTint: 0, keyGelMired: 0, keyCcGel: 0, pracKelvin: 3200, pracMix: 0.0 });
+          Object.assign(state.camA, { stock: '3200', kelvin: 3200, tint: 0, filterMired: 0 });
+          Object.assign(state.camB, { stock: '3200', kelvin: 3200, tint: 0, filterMired: 131 });
+          setViewMode('compare');
+        }
+
+        syncInputsFromState();
+        renderAll();
+
+        if (fromTab) {
+          state.returnTarget = fromTab;
+          els.returnToStudyBtn.textContent = fromTab === 'practice' ? '↑ Back to Practice' : '↑ Back to Guide';
+          els.returnToStudyBtn.classList.remove('hidden');
+          els.viewfinderCard.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          els.viewfinderCard.classList.remove('pulse-highlight');
+          void els.viewfinderCard.offsetWidth;
+          els.viewfinderCard.classList.add('pulse-highlight');
+          setTimeout(() => els.viewfinderCard.classList.remove('pulse-highlight'), 1400);
+        }
+      }
+
+      // ----- Export HD / UHD -----
+      function exportImage(widthPx) {
+        const heightPx = Math.round(widthPx * 9 / 16);
+        const off = document.createElement('canvas');
+        off.width = widthPx;
+        off.height = heightPx;
+        const offCtx = off.getContext('2d');
+        const prevHud = state.showHud;
+        state.showHud = true;
+
+        if (state.viewMode === 'single') {
+          drawStudioScene(offCtx, widthPx, heightPx, state.camA, camBadgeText('A-Cam', state.camA));
+        } else {
+          const splitX = state.viewMode === 'compare' ? widthPx / 2 : Math.round(widthPx * state.splitPos);
+          offCtx.save();
+          offCtx.beginPath();
+          offCtx.rect(0, 0, splitX, heightPx);
+          offCtx.clip();
+          drawStudioScene(offCtx, widthPx, heightPx, state.camA, camBadgeText('A-Cam', state.camA));
+          offCtx.restore();
+
+          offCtx.save();
+          offCtx.beginPath();
+          offCtx.rect(splitX, 0, widthPx - splitX, heightPx);
+          offCtx.clip();
+          drawStudioScene(offCtx, widthPx, heightPx, state.camB, null);
+          offCtx.restore();
+
+          offCtx.fillStyle = '#fff';
+          offCtx.fillRect(splitX - Math.max(1, widthPx / 960), 0, Math.max(2, widthPx / 480), heightPx);
+        }
+
+        state.showHud = prevHud;
+        const a = document.createElement('a');
+        a.download = `colour-temp-studio-${widthPx}px.png`;
+        a.href = off.toDataURL('image/png');
+        a.click();
+        els.exportMenu.classList.add('hidden');
+        els.exportToggleBtn.setAttribute('aria-expanded', 'false');
+        window.CineStudioShell.showToast(`Exported ${widthPx}px PNG`);
+      }
+
+      // ----- Wire Events -----
+      window.CineStudioShell.initThemes();
+      window.CineStudioShell.wireDrawer('drawerSceneBtn', 'drawerSceneBody', 'drawerSceneCaret');
+      window.CineStudioShell.wireDrawer('drawerCamBtn', 'drawerCamBody', 'drawerCamCaret');
+      window.CineStudioShell.wireDrawer('drawerPresetsBtn', 'drawerPresetsBody', 'drawerPresetsCaret');
+      window.CineStudioShell.wireDrawer('drawerDiagramsBtn', 'drawerDiagramsBody', 'drawerDiagramsCaret', (open) => {
+        if (open) { renderParade(); renderVectorscope(); }
+      });
+
+      els.modeBaseBtn.addEventListener('click', () => setMode('base'));
+      els.modeAdvBtn.addEventListener('click', () => setMode('advanced'));
+      els.modeStudyBtn.addEventListener('click', () => setMode('study'));
+      els.closeStudyBtn.addEventListener('click', () => setMode('base'));
+
+      els.tabGuideBtn.addEventListener('click', () => setStudyTab('guide'));
+      els.tabPracticeBtn.addEventListener('click', () => setStudyTab('practice'));
+      els.tabRefsBtn.addEventListener('click', () => setStudyTab('refs'));
+
+      els.returnToStudyBtn.addEventListener('click', () => {
+        setMode('study');
+        if (state.returnTarget) setStudyTab(state.returnTarget);
+        els.studyHub.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      });
+
+      els.viewSingleBtn.addEventListener('click', () => setViewMode('single'));
+      els.viewCompareBtn.addEventListener('click', () => setViewMode('compare'));
+      els.viewSplitBtn.addEventListener('click', () => setViewMode('split'));
+
+      els.modelSelect.addEventListener('change', (e) => {
+        state.scene.model = e.target.value;
+        renderAll();
+      });
+
+      function setPickWb(active) {
+        state.pickWbActive = active;
+        els.pickWbBtn.classList.toggle('btn-active', active);
+        els.pickWbBtn.classList.toggle('btn-idle', !active);
+        els.pickWbBtn.setAttribute('aria-pressed', String(active));
+        els.canvasStage.classList.toggle('pick-active', active);
+        if (active) window.CineStudioShell.showToast('Click the 18% grey card or a neutral area to set WB');
+      }
+
+      els.pickWbBtn.addEventListener('click', () => setPickWb(!state.pickWbActive));
+
+      els.sceneCanvas.addEventListener('click', (e) => {
+        if (!state.pickWbActive) return;
+        const rect = els.sceneCanvas.getBoundingClientRect();
+        const x = Math.round(clamp((e.clientX - rect.left) / rect.width, 0, 1) * (els.sceneCanvas.width - 1));
+        const y = Math.round(clamp((e.clientY - rect.top) / rect.height, 0, 1) * (els.sceneCanvas.height - 1));
+        const px = ctx.getImageData(x, y, 1, 1).data;
+        const r = Math.max(10, px[0]);
+        const g = Math.max(10, px[1]);
+        const b = Math.max(10, px[2]);
+
+        // Estimate Kelvin & Tint adjustment from clicked pixel ratio
+        // If pixel is warm (R > B), lower camera Kelvin toward source; if cool (B > R), raise camera Kelvin.
+        const rbRatio = Math.log(r / b);
+        const curMired = 1000000 / Math.max(1500, effectiveCamKelvin(state.camA));
+        const nextMired = clamp(curMired + rbRatio * 135, 100, 500);
+        const targetK = Math.round(clamp(1000000 / nextMired, 2000, 10000) / 100) * 100;
+
+        // If pixel leans green relative to average R/B, shift tint negative? Wait:
+        // In computeGain, matching cam.tint = srcTint neutralises green spike.
+        const avgRB = (r + b) / 2;
+        const gBias = (g - avgRB) / Math.max(20, avgRB);
+        const nextTint = Math.round(clamp(state.camA.tint + gBias * 55, -50, 50));
+
+        state.camA.stock = 'digital';
+        state.camA.kelvin = targetK;
+        state.camA.tint = nextTint;
+        setPickWb(false);
+        syncInputsFromState();
+        renderAll();
+        window.CineStudioShell.showToast(`Sampled WB → ${targetK}K · Tint ${nextTint}`);
+      });
+
+      els.hudToggle.addEventListener('change', (e) => {
+        state.showHud = e.target.checked;
+        renderAll();
+      });
+
+      // Camera A controls
+      els.camAKelvin.addEventListener('input', (e) => { state.camA.kelvin = Number(e.target.value); renderAll(); });
+      els.camATint.addEventListener('input', (e) => { state.camA.tint = Number(e.target.value); renderAll(); });
+      els.camAStockSelect.addEventListener('change', (e) => {
+        state.camA.stock = e.target.value;
+        renderAll();
+      });
+      els.camAFilterSelect.addEventListener('change', (e) => {
+        state.camA.filterMired = Number(e.target.value);
+        renderAll();
+      });
+
+      // Camera B controls
+      els.camBKelvin.addEventListener('input', (e) => { state.camB.kelvin = Number(e.target.value); renderAll(); });
+      els.camBTint.addEventListener('input', (e) => { state.camB.tint = Number(e.target.value); renderAll(); });
+      els.camBStockSelect.addEventListener('change', (e) => {
+        state.camB.stock = e.target.value;
+        renderAll();
+      });
+      els.camBFilterSelect.addEventListener('change', (e) => {
+        state.camB.filterMired = Number(e.target.value);
+        renderAll();
+      });
+      els.copyAToBBtn.addEventListener('click', () => {
+        Object.assign(state.camB, { ...state.camA });
+        syncInputsFromState();
+        renderAll();
+        window.CineStudioShell.showToast('Copied A-Cam settings to B-Cam');
+      });
+
+      // Scene controls
+      els.keyKelvin.addEventListener('input', (e) => { state.scene.keyKelvin = Number(e.target.value); renderAll(); });
+      els.keyTint.addEventListener('input', (e) => { state.scene.keyTint = Number(e.target.value); renderAll(); });
+      els.keyGelSelect.addEventListener('change', (e) => { state.scene.keyGelMired = Number(e.target.value); renderAll(); });
+      els.keyCcGelSelect.addEventListener('change', (e) => { state.scene.keyCcGel = Number(e.target.value); renderAll(); });
+      els.pracKelvin.addEventListener('input', (e) => { state.scene.pracKelvin = Number(e.target.value); renderAll(); });
+      els.pracMix.addEventListener('input', (e) => { state.scene.pracMix = Number(e.target.value) / 100; renderAll(); });
+
+      // Preset buttons
+      document.querySelectorAll('[data-cam-preset]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.camA.stock = 'digital';
+          state.camA.kelvin = Number(btn.getAttribute('data-cam-preset'));
+          syncInputsFromState();
+          renderAll();
+        });
+      });
+
+      document.querySelectorAll('[data-camb-preset]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.camB.stock = 'digital';
+          state.camB.kelvin = Number(btn.getAttribute('data-camb-preset'));
+          syncInputsFromState();
+          renderAll();
+        });
+      });
+
+      document.querySelectorAll('[data-demo]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          applyDemo(btn.getAttribute('data-demo'), btn.getAttribute('data-from'));
+        });
+      });
+
+      document.querySelectorAll('[data-toggle-answer]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const target = document.getElementById(btn.getAttribute('data-toggle-answer'));
+          if (!target) return;
+          const open = target.classList.toggle('hidden') === false;
+          btn.setAttribute('aria-expanded', String(open));
+          btn.textContent = open ? 'Hide Hint & Potential Answer' : 'Show Hint & Potential Answer';
+        });
+      });
+
+      // Split drag
+      let dragging = false;
+      function updateSplitFromClientX(clientX) {
+        const rect = els.canvasStage.getBoundingClientRect();
+        state.splitPos = clamp((clientX - rect.left) / rect.width, 0.05, 0.95);
+        renderAll();
+      }
+      els.splitHandle.addEventListener('pointerdown', (e) => {
+        dragging = true;
+        els.splitHandle.setPointerCapture(e.pointerId);
+      });
+      els.splitHandle.addEventListener('pointermove', (e) => {
+        if (dragging) updateSplitFromClientX(e.clientX);
+      });
+      els.splitHandle.addEventListener('pointerup', () => { dragging = false; });
+      els.splitHandle.addEventListener('keydown', (e) => {
+        if (e.key === 'ArrowLeft') { state.splitPos = clamp(state.splitPos - 0.05, 0.05, 0.95); renderAll(); }
+        if (e.key === 'ArrowRight') { state.splitPos = clamp(state.splitPos + 0.05, 0.05, 0.95); renderAll(); }
+      });
+
+      // Export & Fullscreen
+      els.exportToggleBtn.addEventListener('click', () => {
+        const open = els.exportMenu.classList.toggle('hidden') === false;
+        els.exportToggleBtn.setAttribute('aria-expanded', String(open));
+      });
+      els.exportHdBtn.addEventListener('click', () => exportImage(1920));
+      els.exportUhdBtn.addEventListener('click', () => exportImage(3840));
+      document.addEventListener('click', (e) => {
+        if (!e.target.closest('.export-wrap')) {
+          els.exportMenu.classList.add('hidden');
+          els.exportToggleBtn.setAttribute('aria-expanded', 'false');
+        }
+      });
+
+      els.fullscreenBtn.addEventListener('click', () => {
+        if (!document.fullscreenElement) {
+          els.canvasStage.requestFullscreen?.().catch(() => {});
+        } else {
+          document.exitFullscreen?.().catch(() => {});
+        }
+      });
+
+      // Initial draw
+      syncInputsFromState();
+      renderAll();
+
+      // Service worker registration for offline PWA
+      if ('serviceWorker' in navigator) {
+        window.addEventListener('load', () => {
+          navigator.serviceWorker.register('./sw.js').catch(() => {});
+        });
+      }
+    })();
+  </script>
+</body>
+</html>
