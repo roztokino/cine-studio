@@ -2,11 +2,13 @@
  * Bump CACHE_VERSION whenever you update index.html, manifest.json, or assets
  * so returning PWA users refresh their offline copy automatically.
  */
-const CACHE_VERSION = 'dof-studio-v56';
+const CACHE_VERSION = 'dof-studio-v57';
 const APP_SHELL = [
   './',
   './index.html',
   './manifest.json',
+  './data/presets.js',
+  './data/study-data.js',
   './vendor/tailwindcss.min.js',
   './icons/icon.svg',
   './icons/icon-192.png',
@@ -51,33 +53,16 @@ self.addEventListener('fetch', (event) => {
   // Only cache same-origin requests; let external links (CML, AUB, etc.) go straight to network
   if (url.origin !== self.location.origin) return;
 
-  // Navigation requests: network-first so updates land quickly, falling back to cached shell offline
-  if (req.mode === 'navigate') {
-    event.respondWith(
-      fetch(req)
-        .then((res) => {
-          if (res && res.ok) {
-            const copy = res.clone();
-            caches.open(CACHE_VERSION).then((c) => c.put('./index.html', copy));
-          }
-          return res;
-        })
-        .catch(() => caches.match('./index.html').then((m) => m || caches.match('./')))
-    );
-    return;
-  }
-
-  // Static app assets: cache-first with background refresh
+  // Network-first so updates appear immediately on refresh while preserving offline fallback
   event.respondWith(
-    caches.match(req).then((cached) => {
-      if (cached) return cached;
-      return fetch(req).then((res) => {
+    fetch(req)
+      .then((res) => {
         if (res && res.ok) {
           const copy = res.clone();
           caches.open(CACHE_VERSION).then((c) => c.put(req, copy));
         }
         return res;
-      });
-    })
+      })
+      .catch(() => caches.match(req).then((m) => m || (req.mode === 'navigate' ? caches.match('./index.html') : undefined)))
   );
 });
