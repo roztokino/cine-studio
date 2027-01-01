@@ -144,6 +144,48 @@
       font-weight: 600;
     }
 
+    body[data-ui-theme="dark"] {
+      --t-bg: #0f141d;
+      --t-card: #161d2a;
+      --t-sub: #1c2536;
+      --t-fg: #e5ecf6;
+      --t-muted: #93a2b8;
+      --t-border: #2f3d57;
+      --t-border-strong: #415475;
+      --t-accent: #3b82f6;
+      --t-accent-hover: #2563eb;
+      --t-accent-fg: #ffffff;
+      --t-target: #14b8a6;
+      --t-target-border: #0f766e;
+      --t-target-fg: #042f2e;
+      --t-btn-bg: #1c2536;
+      --t-btn-fg: #e5ecf6;
+      --t-btn-border: #32415c;
+      --t-btn-hover: #26334a;
+      --t-track: #2a3750;
+      --t-track-fill: #3b82f6;
+      --t-thumb-bg: #3b82f6;
+      --t-thumb-ring: #0f141d;
+      --t-select-bg: #1c2536;
+      --t-select-fg: #e5ecf6;
+      --t-pop-bg: #161d2a;
+      --t-pop-fg: #e5ecf6;
+      --t-pop-plain: #cbd5e1;
+      --t-pop-border: #3b82f6;
+      --t-pop-formula-bg: #1c2536;
+      --t-pop-formula-fg: #e5ecf6;
+      --t-pop-live: #60a5fa;
+      --t-good: #4ade80;
+      --t-warn: #fbbf24;
+      --t-bad: #f87171;
+      --t-bar-front: #60a5fa;
+      --t-bar-rear: #fbbf24;
+      --t-focus-ring: #60a5fa;
+      background-color: var(--t-bg);
+      color: var(--t-fg);
+      font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    }
+
     /* Map Tailwind semantic classes onto our explicit standalone tokens */
     body[data-ui-theme] .bg-\[var\(--background\)\] { background-color: var(--t-bg) !important; }
     body[data-ui-theme] .bg-\[var\(--card\)\] { background-color: var(--t-card) !important; }
@@ -544,9 +586,10 @@
           <button id="viewCompareBtn" type="button" class="px-2.5 py-1 transition-colors btn-idle" data-term="compareAB" title="Side-by-side A-Cam vs B-Cam (stacks vertically on narrow screens)" tabindex="0">Compare Mode</button>
           <button id="viewSplitBtn" type="button" class="px-2.5 py-1 transition-colors btn-idle" data-term="compareAB" title="Interactive A-Cam / B-Cam split wipe divider" tabindex="0">Split View</button>
         </div>
-        <!-- Theme Switcher: Dyslexia-Friendly (Default · BDA) | VGA (WCAG AAA) -->
+        <!-- Theme Switcher: Dyslexia-Friendly (Default · BDA) | Dark | VGA (WCAG AAA) -->
         <div class="btn-seg-wrap text-xs" role="group" aria-label="Colour theme">
           <button id="themeDyslexiaBtn" class="px-2.5 py-1 transition-colors btn-active" data-term="themeToggle" tabindex="0">Dyslexia-Friendly</button>
+          <button id="themeDarkBtn" class="px-2.5 py-1 transition-colors btn-idle" data-term="themeToggle" tabindex="0">Dark</button>
           <button id="themeVgaBtn" class="px-2.5 py-1 transition-colors btn-idle" data-term="themeToggle" tabindex="0">VGA</button>
         </div>
         <button id="hintsToggleBtn" class="px-2.5 py-1 rounded-md border text-xs btn-idle flex items-center gap-1.5 transition-colors" data-term="hintsHelp" tabindex="0">
@@ -5890,14 +5933,16 @@
     document.getElementById('modeStudyBtn').addEventListener('click', () => applyUiMode('study'));
 
     const applyUiTheme = (theme, save = true) => {
-      state.uiTheme = theme === 'vga' ? 'vga' : 'dyslexia';
+      state.uiTheme = ['dyslexia', 'dark', 'vga'].includes(theme) ? theme : 'dyslexia';
       document.body.setAttribute('data-ui-theme', state.uiTheme);
       document.getElementById('themeDyslexiaBtn').className = `px-2.5 py-1 transition-colors ${state.uiTheme === 'dyslexia' ? 'btn-active' : 'btn-idle'}`;
+      document.getElementById('themeDarkBtn').className = `px-2.5 py-1 transition-colors ${state.uiTheme === 'dark' ? 'btn-active' : 'btn-idle'}`;
       document.getElementById('themeVgaBtn').className = `px-2.5 py-1 transition-colors ${state.uiTheme === 'vga' ? 'btn-active' : 'btn-idle'}`;
       if (save) { try { localStorage.setItem('dof_ui_theme', state.uiTheme); } catch {} }
       renderAll();
     };
     document.getElementById('themeDyslexiaBtn').addEventListener('click', () => applyUiTheme('dyslexia'));
+    document.getElementById('themeDarkBtn').addEventListener('click', () => applyUiTheme('dark'));
     document.getElementById('themeVgaBtn').addEventListener('click', () => applyUiTheme('vga'));
 
     // Collapsible drawers (all start collapsed by default to keep Advanced view clean)

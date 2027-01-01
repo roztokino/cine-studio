@@ -717,17 +717,14 @@
       });
 
       // Init
+      window.CineStudioShell.initFooter();
       populateTopicFilter();
       renderModules();
       renderPractice();
       renderReferences();
       syncPrintBodyClass();
 
-      if ('serviceWorker' in navigator) {
-        window.addEventListener('load', () => {
-          navigator.serviceWorker.register('./sw.js').catch(() => {});
-        });
-      }
+      window.CineStudioShell.registerSW('./sw.js');
     })();
   </script>
 </body>

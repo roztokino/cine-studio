@@ -1,4 +1,4 @@
-const CACHE_VERSION = 'colour-temp-studio-v2';
+const CACHE_VERSION = 'colour-temp-studio-v3';
 const ASSETS = [
   './',
   './index.html',
@@ -21,8 +21,22 @@ self.addEventListener('activate', (event) => {
 });
 
 self.addEventListener('fetch', (event) => {
-  if (event.request.method !== 'GET') return;
+  const req = event.request;
+  if (req.method !== 'GET') return;
+
+  const url = new URL(req.url);
+  if (url.origin !== self.location.origin) return;
+
+  // Network-first so updates appear immediately on refresh while preserving offline fallback
   event.respondWith(
-    caches.match(event.request).then((cached) => cached || fetch(event.request))
+    fetch(req)
+      .then((res) => {
+        if (res && res.ok) {
+          const copy = res.clone();
+          caches.open(CACHE_VERSION).then((c) => c.put(req, copy));
+        }
+        return res;
+      })
+      .catch(() => caches.match(req).then((m) => m || caches.match('./index.html')))
   );
 });

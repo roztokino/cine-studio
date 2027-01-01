@@ -2444,15 +2444,12 @@
       });
 
       // Initial draw
+      window.CineStudioShell.initFooter();
       syncInputsFromState();
       renderAll();
 
-      // Service worker registration for offline PWA
-      if ('serviceWorker' in navigator) {
-        window.addEventListener('load', () => {
-          navigator.serviceWorker.register('./sw.js').catch(() => {});
-        });
-      }
+      // Service worker registration for offline PWA (network-first HTML + auto-update)
+      window.CineStudioShell.registerSW('./sw.js');
     })();
   </script>
 </body>
