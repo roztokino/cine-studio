@@ -402,20 +402,12 @@
           <select id="topicFilter" class="select-input">
             <option value="all">All Topics</option>
           </select>
-
-          <label style="font-size:0.82rem;font-weight:600;margin-left:6px;" for="diffFilter">Level:</label>
-          <select id="diffFilter" class="select-input">
-            <option value="all">All Levels</option>
-            <option value="foundation">Foundation</option>
-            <option value="intermediate">Intermediate</option>
-            <option value="advanced">Advanced</option>
-          </select>
         </div>
 
         <div class="filter-row">
-          <span id="promptCountLabel" style="font-size:0.82rem;color:var(--muted-foreground);"></span>
-          <button type="button" id="randomPromptBtn" class="btn btn-idle">Random Prompt</button>
-          <button type="button" id="showAllPromptsBtn" class="btn btn-idle hidden">Show All Matching</button>
+          <button type="button" id="showAllBtn" class="btn btn-active">Show All</button>
+          <button type="button" id="generateQBtn" class="btn btn-idle">Generate Questionnaire</button>
+          <button type="button" id="nextQBtn" class="btn btn-idle hidden">Next Questionnaire</button>
         </div>
       </div>
 
@@ -459,8 +451,9 @@
       const state = {
         tab: 'practice',       // 'practice' | 'modules' | 'refs'
         topic: 'all',
-        difficulty: 'all',
-        randomId: null,
+        view: 'all',           // 'all' | 'questionnaire'
+        seenIds: [],
+        currentIds: null,
         notes: {}
       };
 
@@ -478,10 +471,9 @@
         panelRefs: document.getElementById('panelRefs'),
         modulesGrid: document.getElementById('modulesGrid'),
         topicFilter: document.getElementById('topicFilter'),
-        diffFilter: document.getElementById('diffFilter'),
-        promptCountLabel: document.getElementById('promptCountLabel'),
-        randomPromptBtn: document.getElementById('randomPromptBtn'),
-        showAllPromptsBtn: document.getElementById('showAllPromptsBtn'),
+        showAllBtn: document.getElementById('showAllBtn'),
+        generateQBtn: document.getElementById('generateQBtn'),
+        nextQBtn: document.getElementById('nextQBtn'),
         promptList: document.getElementById('promptList'),
         refJumpPills: document.getElementById('refJumpPills'),
         refsContainer: document.getElementById('refsContainer'),
@@ -554,7 +546,9 @@
         els.modulesGrid.querySelectorAll('[data-open-practice]').forEach((btn) => {
           btn.addEventListener('click', () => {
             state.topic = btn.getAttribute('data-open-practice');
-            state.randomId = null;
+            state.view = 'all';
+            state.seenIds = [];
+            state.currentIds = null;
             els.topicFilter.value = state.topic;
             renderPractice();
             setTab('practice');
@@ -572,29 +566,64 @@
         });
       }
 
+      function shuffle(arr) {
+        const copy = arr.slice();
+        for (let i = copy.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [copy[i], copy[j]] = [copy[j], copy[i]];
+        }
+        return copy;
+      }
+
       function getFilteredPrompts() {
         const list = [];
         allModules.forEach((mod) => {
           if (state.topic !== 'all' && mod.id !== state.topic) return;
           mod.prompts.forEach((p) => {
-            if (state.difficulty !== 'all' && p.difficulty !== state.difficulty) return;
             list.push({ ...p, moduleId: mod.id, moduleTitle: mod.shortTitle, toolUrl: mod.toolUrl });
           });
         });
         return list;
       }
 
+      function pickQuestionnaire(resetPool = false) {
+        const pool = getFilteredPrompts();
+        if (!pool.length) {
+          state.view = 'questionnaire';
+          state.currentIds = [];
+          renderPractice();
+          return;
+        }
+        if (resetPool) state.seenIds = [];
+        let remaining = pool.filter((p) => !state.seenIds.includes(p.id));
+        if (!remaining.length) {
+          // Every question has been shown once; reset so repetition can begin cleanly
+          state.seenIds = [];
+          remaining = pool.slice();
+        }
+        const picked = shuffle(remaining).slice(0, 3);
+        const pickedIds = picked.map((p) => p.id);
+        state.currentIds = pickedIds;
+        state.seenIds = state.seenIds.concat(pickedIds);
+        state.view = 'questionnaire';
+        renderPractice();
+      }
+
       function renderPractice() {
         const matching = getFilteredPrompts();
-        const shown = state.randomId
-          ? matching.filter((p) => p.id === state.randomId)
+        const isQ = state.view === 'questionnaire' && Array.isArray(state.currentIds);
+        const shown = isQ
+          ? state.currentIds.map((id) => matching.find((p) => p.id === id)).filter(Boolean)
           : matching;
 
-        els.showAllPromptsBtn.classList.toggle('hidden', !state.randomId);
-        els.promptCountLabel.textContent = `${shown.length} of ${matching.length} matching prompts`;
+        els.showAllBtn.classList.toggle('btn-active', !isQ);
+        els.showAllBtn.classList.toggle('btn-idle', isQ);
+        els.generateQBtn.classList.toggle('btn-active', isQ);
+        els.generateQBtn.classList.toggle('btn-idle', !isQ);
+        els.nextQBtn.classList.toggle('hidden', !isQ);
 
         if (!shown.length) {
-          els.promptList.innerHTML = '<div class="prompt-card surface-card">No prompts match the selected filters.</div>';
+          els.promptList.innerHTML = '<div class="prompt-card surface-card">No prompts available for the selected topic.</div>';
           return;
         }
 
@@ -679,27 +708,27 @@
 
       els.topicFilter.addEventListener('change', (e) => {
         state.topic = e.target.value;
-        state.randomId = null;
+        state.seenIds = [];
+        if (state.view === 'questionnaire') {
+          pickQuestionnaire(true);
+        } else {
+          state.currentIds = null;
+          renderPractice();
+        }
+      });
+
+      els.showAllBtn.addEventListener('click', () => {
+        state.view = 'all';
+        state.currentIds = null;
         renderPractice();
       });
 
-      els.diffFilter.addEventListener('change', (e) => {
-        state.difficulty = e.target.value;
-        state.randomId = null;
-        renderPractice();
+      els.generateQBtn.addEventListener('click', () => {
+        pickQuestionnaire(true);
       });
 
-      els.randomPromptBtn.addEventListener('click', () => {
-        const list = getFilteredPrompts();
-        if (!list.length) return;
-        const pick = list[Math.floor(Math.random() * list.length)];
-        state.randomId = pick.id;
-        renderPractice();
-      });
-
-      els.showAllPromptsBtn.addEventListener('click', () => {
-        state.randomId = null;
-        renderPractice();
+      els.nextQBtn.addEventListener('click', () => {
+        pickQuestionnaire(false);
       });
 
       function syncPrintBodyClass() {
