@@ -1,11 +1,11 @@
-const CACHE_VERSION = 'colour-temp-studio-v4';
+const CACHE_VERSION = 'colour-temp-studio-v5';
 const ASSETS = [
   './',
   './index.html',
   './assets/int_studio_5600k.jpg',
   './assets/ext_meadow_5600k.jpg',
-  '../dof-studio/assets/hero_female.webp',
-  '../dof-studio/assets/hero_male.webp',
+  '../../shared/assets/characters/hero_female.webp',
+  '../../shared/assets/characters/hero_male.webp',
   '../../shared/kit.css',
   '../../shared/shell.js'
 ];

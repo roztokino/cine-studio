@@ -343,7 +343,7 @@
 
     .canvas-stage.pick-active,
     .canvas-stage.pick-active canvas {
-      cursor: crosshair;
+      cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='%23ffffff' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m14 7 3 3'/%3E%3Cpath d='M5 19 3 21l2-2 1-3 7.5-7.5 2 2L8 18l-3 1Z'/%3E%3Cpath d='M13.5 6.5 16 4a2.83 2.83 0 0 1 4 4l-2.5 2.5'/%3E%3Cpath stroke='%23111111' stroke-width='1.4' d='m14 7 3 3'/%3E%3Cpath stroke='%23111111' stroke-width='1.4' d='M5 19 3 21l2-2 1-3 7.5-7.5 2 2L8 18l-3 1Z'/%3E%3Cpath stroke='%23111111' stroke-width='1.4' d='M13.5 6.5 16 4a2.83 2.83 0 0 1 4 4l-2.5 2.5'/%3E%3C/svg%3E") 3 21, crosshair;
     }
 
     .split-handle {
@@ -1030,7 +1030,6 @@
         <div class="view-bar">
           <div class="seg-group" role="group" aria-label="View mode">
             <button type="button" id="viewSingleBtn" class="btn-active" aria-pressed="true">Single Cam</button>
-            <button type="button" id="viewCompareBtn" class="btn-idle" aria-pressed="false">Compare Mode</button>
             <button type="button" id="viewSplitBtn" class="btn-idle" aria-pressed="false">Split View</button>
           </div>
 
@@ -1094,8 +1093,8 @@
         </div>
       </section>
 
-      <!-- Base Controls (always visible, compact) -->
-      <section class="base-controls surface-card" aria-label="Camera white balance controls">
+      <!-- Base Controls (two clean Kelvin sliders in Base view) -->
+      <section class="base-controls surface-card" aria-label="White balance and key light controls">
         <div id="camPanels" class="cam-panels">
           <!-- A-Cam -->
           <div class="cam-box">
@@ -1110,22 +1109,44 @@
               <input id="camAKelvin" type="range" min="2000" max="10000" step="100" value="5600" />
             </div>
 
-            <div class="control-row">
+            <div class="preset-row" aria-label="Camera Kelvin presets">
+              <button type="button" class="preset-btn btn-idle" data-cam-preset="2000" title="Candlelight — 2000K">🕯 2000K</button>
+              <button type="button" class="preset-btn btn-idle" data-cam-preset="3200" title="Tungsten — 3200K">💡 3200K</button>
+              <button type="button" class="preset-btn btn-idle" data-cam-preset="4000" title="Fluorescent — 4000K">🔆 4000K</button>
+              <button type="button" class="preset-btn btn-idle" data-cam-preset="5600" title="Daylight — 5600K">☀️ 5600K</button>
+              <button type="button" class="preset-btn btn-idle" data-cam-preset="7500" title="Shade — 7500K">☁️ 7500K</button>
+            </div>
+
+            <div id="camATintRow" class="control-row adv-only hidden" style="margin-top:10px;">
               <label for="camATint">Tint (Magenta ← → Green)</label>
               <span id="camATintVal" class="control-val">0</span>
               <input id="camATint" type="range" min="-50" max="50" step="1" value="0" />
             </div>
+          </div>
 
-            <div class="preset-row" aria-label="Camera Kelvin presets">
-              <button type="button" class="preset-btn btn-idle" data-cam-preset="2000">Candle 2000K</button>
-              <button type="button" class="preset-btn btn-idle" data-cam-preset="3200">Tungsten 3200K</button>
-              <button type="button" class="preset-btn btn-idle" data-cam-preset="4000">Fluorescent 4000K</button>
-              <button type="button" class="preset-btn btn-idle" data-cam-preset="5600">Daylight 5600K</button>
-              <button type="button" class="preset-btn btn-idle" data-cam-preset="7500">Shade 7500K</button>
+          <!-- Key Light Colour Temperature (shown right alongside in Base view!) -->
+          <div id="keyLightBaseBox" class="cam-box">
+            <div class="cam-box-title">
+              <span>Key Light Colour Temperature</span>
+              <span class="status-chip" style="font-size:0.74rem;">Source</span>
+            </div>
+
+            <div class="control-row">
+              <label for="keyKelvin">Key Light Kelvin</label>
+              <span id="keyKelvinVal" class="control-val">5600K (179 mired)</span>
+              <input id="keyKelvin" type="range" min="2000" max="10000" step="100" value="5600" />
+            </div>
+
+            <div class="preset-row" aria-label="Key light Kelvin presets">
+              <button type="button" class="preset-btn btn-idle" data-key-preset="2000" title="Candlelight — 2000K">🕯 2000K</button>
+              <button type="button" class="preset-btn btn-idle" data-key-preset="3200" title="Tungsten — 3200K">💡 3200K</button>
+              <button type="button" class="preset-btn btn-idle" data-key-preset="4000" title="Fluorescent — 4000K">🔆 4000K</button>
+              <button type="button" class="preset-btn btn-idle" data-key-preset="5600" title="Daylight — 5600K">☀️ 5600K</button>
+              <button type="button" class="preset-btn btn-idle" data-key-preset="7500" title="Shade — 7500K">☁️ 7500K</button>
             </div>
           </div>
 
-          <!-- B-Cam (only shown in Compare / Split view) -->
+          <!-- B-Cam (only shown in Split View) -->
           <div id="camBBox" class="cam-box hidden">
             <div class="cam-box-title">
               <span>B-Cam White Balance</span>
@@ -1138,16 +1159,16 @@
               <input id="camBKelvin" type="range" min="2000" max="10000" step="100" value="3200" />
             </div>
 
-            <div class="control-row">
+            <div class="control-row adv-only hidden">
               <label for="camBTint">B-Cam Tint</label>
               <span id="camBTintVal" class="control-val">0</span>
               <input id="camBTint" type="range" min="-50" max="50" step="1" value="0" />
             </div>
 
             <div class="preset-row">
-              <button type="button" class="preset-btn btn-idle" data-camb-preset="3200">Tungsten 3200K</button>
-              <button type="button" class="preset-btn btn-idle" data-camb-preset="5600">Daylight 5600K</button>
-              <button type="button" class="preset-btn btn-idle" data-camb-preset="7500">Shade 7500K</button>
+              <button type="button" class="preset-btn btn-idle" data-camb-preset="3200" title="Tungsten — 3200K">💡 3200K</button>
+              <button type="button" class="preset-btn btn-idle" data-camb-preset="5600" title="Daylight — 5600K">☀️ 5600K</button>
+              <button type="button" class="preset-btn btn-idle" data-camb-preset="7500" title="Shade — 7500K">☁️ 7500K</button>
               <button type="button" class="preset-btn btn-idle" id="copyAToBBtn">Copy A → B</button>
             </div>
           </div>
@@ -1165,12 +1186,6 @@
           </button>
           <div id="drawerSceneBody" class="drawer-body hidden">
             <div class="drawer-grid">
-              <div class="field-block">
-                <label for="keyKelvin">Key Light Source Kelvin: <span id="keyKelvinVal">5600K</span></label>
-                <input id="keyKelvin" type="range" min="2000" max="10000" step="100" value="5600" />
-                <span class="field-hint">Controls the main window/key illuminant hitting the subject and grey card.</span>
-              </div>
-
               <div class="field-block">
                 <label for="keyTint">Key Source Tint (G/M spike): <span id="keyTintVal">0</span></label>
                 <input id="keyTint" type="range" min="-40" max="40" step="1" value="0" />
@@ -1411,8 +1426,8 @@
 
         viewfinderCard: document.getElementById('viewfinderCard'),
         viewSingleBtn: document.getElementById('viewSingleBtn'),
-        viewCompareBtn: document.getElementById('viewCompareBtn'),
         viewSplitBtn: document.getElementById('viewSplitBtn'),
+        keyLightBaseBox: document.getElementById('keyLightBaseBox'),
         modelSelect: document.getElementById('modelSelect'),
         pickWbBtn: document.getElementById('pickWbBtn'),
         styleVectorBtn: document.getElementById('styleVectorBtn'),
@@ -1743,12 +1758,12 @@
 
       function drawVectorCharacters(c, keyGain, mixGain, pracGain, pracW) {
         if (state.scene.model === 'dual') {
-          drawPortraitModel(c, 392, 236, 0.76, SKIN_PALETTES.deep, keyGain, mixGain, pracGain, pracW);
-          drawPortraitModel(c, 568, 236, 0.76, SKIN_PALETTES.light, keyGain, mixGain, pracGain, pracW);
+          drawPortraitModel(c, 370, 238, 1.05, SKIN_PALETTES.deep, keyGain, mixGain, pracGain, pracW);
+          drawPortraitModel(c, 590, 238, 1.05, SKIN_PALETTES.light, keyGain, mixGain, pracGain, pracW);
         } else if (state.scene.model === 'male') {
-          drawPortraitModel(c, 480, 214, 0.96, SKIN_PALETTES.light, keyGain, mixGain, pracGain, pracW);
+          drawPortraitModel(c, 480, 208, 1.32, SKIN_PALETTES.light, keyGain, mixGain, pracGain, pracW);
         } else {
-          drawPortraitModel(c, 480, 214, 0.96, SKIN_PALETTES.deep, keyGain, mixGain, pracGain, pracW);
+          drawPortraitModel(c, 480, 208, 1.32, SKIN_PALETTES.deep, keyGain, mixGain, pracGain, pracW);
         }
       }
 
@@ -1923,12 +1938,12 @@
         drawCover(photoBufCtx, bgImg, 960, 540);
 
         if (state.scene.model === 'dual') {
-          if (PHOTO_ASSETS.loaded.female) drawCutoutModel(photoBufCtx, PHOTO_ASSETS.female, 392, 505, 420);
-          if (PHOTO_ASSETS.loaded.male) drawCutoutModel(photoBufCtx, PHOTO_ASSETS.male, 568, 505, 420);
+          if (PHOTO_ASSETS.loaded.female) drawCutoutModel(photoBufCtx, PHOTO_ASSETS.female, 365, 815, 760);
+          if (PHOTO_ASSETS.loaded.male) drawCutoutModel(photoBufCtx, PHOTO_ASSETS.male, 595, 815, 760);
         } else if (state.scene.model === 'male') {
-          if (PHOTO_ASSETS.loaded.male) drawCutoutModel(photoBufCtx, PHOTO_ASSETS.male, 480, 520, 455);
+          if (PHOTO_ASSETS.loaded.male) drawCutoutModel(photoBufCtx, PHOTO_ASSETS.male, 480, 910, 880);
         } else {
-          if (PHOTO_ASSETS.loaded.female) drawCutoutModel(photoBufCtx, PHOTO_ASSETS.female, 480, 520, 455);
+          if (PHOTO_ASSETS.loaded.female) drawCutoutModel(photoBufCtx, PHOTO_ASSETS.female, 480, 910, 880);
         }
 
         // Draw neutral ungraded 18% grey card & mini colour checker BEFORE pixel gain so they grade identically to the 5600K plate
@@ -1945,15 +1960,47 @@
         }
         photoBufCtx.putImageData(imgData, 0, 0);
 
-        // Practical lamp glow on right in INT mode (reacts live to practical Kelvin & mix)
-        if (!isExt && pracW > 0.02) {
-          const glow = photoBufCtx.createRadialGradient(858, 285, 16, 845, 290, 320);
-          glow.addColorStop(0, `rgba(${Math.round(clamp(255 * pracGain[0], 0, 255))},${Math.round(clamp(238 * pracGain[1], 0, 255))},${Math.round(clamp(212 * pracGain[2], 0, 255))},${0.54 * pracW})`);
-          glow.addColorStop(0.5, `rgba(${Math.round(clamp(245 * pracGain[0], 0, 255))},${Math.round(clamp(210 * pracGain[1], 0, 255))},${Math.round(clamp(170 * pracGain[2], 0, 255))},${0.22 * pracW})`);
-          glow.addColorStop(1, 'rgba(0,0,0,0)');
+        // Practical Lamp Shade Mask + Spill Glow in INT Photo mode
+        // Exact shade trapezoid measured from int_studio_5600k.jpg at 960x540:
+        // TL(810,236) TR(924,236) BR(937,331) BL(795,331)
+        if (!isExt && pracW > 0.01) {
+          const pR = Math.round(clamp(255 * pracGain[0], 0, 255));
+          const pG = Math.round(clamp(242 * pracGain[1], 0, 255));
+          const pB = Math.round(clamp(224 * pracGain[2], 0, 255));
+
+          // 1. Re-light the actual lamp shade pixels inside the trapezoid mask
+          photoBufCtx.save();
+          photoBufCtx.beginPath();
+          photoBufCtx.moveTo(810, 236);
+          photoBufCtx.lineTo(924, 236);
+          photoBufCtx.lineTo(937, 331);
+          photoBufCtx.lineTo(795, 331);
+          photoBufCtx.closePath();
+          photoBufCtx.clip();
+
+          // Softly replace shade chroma with practical illuminant while keeping fabric texture
+          photoBufCtx.globalCompositeOperation = 'color';
+          photoBufCtx.fillStyle = `rgba(${pR},${pG},${pB},${0.88 * pracW})`;
+          photoBufCtx.fillRect(790, 232, 152, 104);
+
+          // Add internal glowing bulb falloff
+          photoBufCtx.globalCompositeOperation = 'screen';
+          const shadeGlow = photoBufCtx.createRadialGradient(866, 286, 10, 866, 286, 86);
+          shadeGlow.addColorStop(0, `rgba(${pR},${pG},${pB},${0.92 * pracW})`);
+          shadeGlow.addColorStop(0.65, `rgba(${pR},${pG},${pB},${0.52 * pracW})`);
+          shadeGlow.addColorStop(1, `rgba(${pR},${pG},${pB},${0.22 * pracW})`);
+          photoBufCtx.fillStyle = shadeGlow;
+          photoBufCtx.fillRect(790, 232, 152, 104);
+          photoBufCtx.restore();
+
+          // 2. Soft directional wall & table light spill tinted by practical Kelvin
+          const wallGlow = photoBufCtx.createRadialGradient(866, 282, 22, 854, 284, 340);
+          wallGlow.addColorStop(0, `rgba(${pR},${pG},${pB},${0.50 * pracW})`);
+          wallGlow.addColorStop(0.45, `rgba(${pR},${pG},${pB},${0.20 * pracW})`);
+          wallGlow.addColorStop(1, 'rgba(0,0,0,0)');
           photoBufCtx.save();
           photoBufCtx.globalCompositeOperation = 'screen';
-          photoBufCtx.fillStyle = glow;
+          photoBufCtx.fillStyle = wallGlow;
           photoBufCtx.fillRect(460, 0, 500, 540);
           photoBufCtx.restore();
         }
@@ -2093,25 +2140,6 @@
         if (state.viewMode === 'single') {
           drawStudioScene(ctx, w, h, state.camA);
           els.splitHandle.classList.add('hidden');
-        } else if (state.viewMode === 'compare') {
-          const half = w / 2;
-          ctx.save();
-          ctx.beginPath();
-          ctx.rect(0, 0, half, h);
-          ctx.clip();
-          drawStudioScene(ctx, w, h, state.camA);
-          ctx.restore();
-
-          ctx.save();
-          ctx.beginPath();
-          ctx.rect(half, 0, half, h);
-          ctx.clip();
-          drawStudioScene(ctx, w, h, state.camB);
-          ctx.restore();
-
-          ctx.fillStyle = '#fff';
-          ctx.fillRect(half - 1, 0, 2, h);
-          els.splitHandle.classList.add('hidden');
         } else {
           const splitX = Math.round(w * state.splitPos);
           ctx.save();
@@ -2163,7 +2191,7 @@
         els.camBKelvinVal.textContent = `${state.camB.stock === 'digital' ? state.camB.kelvin : state.camB.stock}K (${kelvinToMired(Number(state.camB.stock === 'digital' ? state.camB.kelvin : state.camB.stock))} mired)`;
         els.camBTintVal.textContent = state.camB.tint > 0 ? `+${state.camB.tint} G` : state.camB.tint < 0 ? `${state.camB.tint} M` : '0';
 
-        els.keyKelvinVal.textContent = `${state.scene.keyKelvin}K`;
+        els.keyKelvinVal.textContent = `${state.scene.keyKelvin}K (${kelvinToMired(state.scene.keyKelvin)} mired)`;
         els.keyTintVal.textContent = state.scene.keyTint > 0 ? `+${state.scene.keyTint} G` : state.scene.keyTint < 0 ? `${state.scene.keyTint} M` : '0';
         els.pracKelvinVal.textContent = `${state.scene.pracKelvin}K`;
         els.pracMixVal.textContent = `${Math.round(state.scene.pracMix * 100)}%`;
@@ -2198,6 +2226,9 @@
           btn.setAttribute('aria-pressed', String(active));
         });
         els.studyHub.classList.toggle('hidden', mode !== 'study');
+        document.querySelectorAll('.adv-only').forEach((el) => {
+          el.classList.toggle('hidden', mode !== 'advanced');
+        });
       }
 
       function setStudyTab(tab) {
@@ -2217,22 +2248,21 @@
       }
 
       function setViewMode(vm) {
-        state.viewMode = vm;
+        state.viewMode = vm === 'split' ? 'split' : 'single';
         [
           ['single', els.viewSingleBtn],
-          ['compare', els.viewCompareBtn],
           ['split', els.viewSplitBtn]
         ].forEach(([k, btn]) => {
-          const active = k === vm;
+          const active = k === state.viewMode;
           btn.classList.toggle('btn-active', active);
           btn.classList.toggle('btn-idle', !active);
           btn.setAttribute('aria-pressed', String(active));
         });
 
-        const dual = vm !== 'single';
-        els.camBBox.classList.toggle('hidden', !dual);
-        els.camPanels.classList.toggle('two-col', dual);
-        els.camATitle.textContent = dual ? 'A-Cam White Balance' : 'Camera White Balance';
+        const isSplit = state.viewMode === 'split';
+        els.camBBox.classList.toggle('hidden', !isSplit);
+        els.camPanels.classList.add('two-col');
+        els.camATitle.textContent = isSplit ? 'A-Cam White Balance' : 'Camera White Balance';
         renderAll();
       }
 
@@ -2306,7 +2336,7 @@
           Object.assign(state.scene, { keyKelvin: 5600, keyTint: 0, keyGelMired: 0, keyCcGel: 0, pracKelvin: 3200, pracMix: 0.0 });
           Object.assign(state.camA, { stock: '3200', kelvin: 3200, tint: 0, filterMired: 0 });
           Object.assign(state.camB, { stock: '3200', kelvin: 3200, tint: 0, filterMired: 131 });
-          setViewMode('compare');
+          setViewMode('split');
         }
 
         syncInputsFromState();
@@ -2425,12 +2455,12 @@
       els.locIntBtn.addEventListener('click', () => setSceneLocation('int'));
       els.locExtBtn.addEventListener('click', () => setSceneLocation('ext'));
 
-      // Load neutral 5600K plates and DOF Studio character cutouts
+      // Load neutral 5600K plates and shared character cutouts
       [
         ['intBg', './assets/int_studio_5600k.jpg'],
         ['extBg', './assets/ext_meadow_5600k.jpg'],
-        ['female', '../dof-studio/assets/hero_female.webp'],
-        ['male', '../dof-studio/assets/hero_male.webp']
+        ['female', '../../shared/assets/characters/hero_female.webp'],
+        ['male', '../../shared/assets/characters/hero_male.webp']
       ].forEach(([key, src]) => {
         PHOTO_ASSETS[key].onload = () => {
           PHOTO_ASSETS.loaded[key] = true;
@@ -2455,7 +2485,6 @@
       });
 
       els.viewSingleBtn.addEventListener('click', () => setViewMode('single'));
-      els.viewCompareBtn.addEventListener('click', () => setViewMode('compare'));
       els.viewSplitBtn.addEventListener('click', () => setViewMode('split'));
 
       els.modelSelect.addEventListener('change', (e) => {
@@ -2553,6 +2582,14 @@
         });
       });
 
+      document.querySelectorAll('[data-key-preset]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.scene.keyKelvin = Number(btn.getAttribute('data-key-preset'));
+          syncInputsFromState();
+          renderAll();
+        });
+      });
+
       document.querySelectorAll('[data-camb-preset]').forEach((btn) => {
         btn.addEventListener('click', () => {
           state.camB.stock = 'digital';
@@ -2622,6 +2659,7 @@
 
       // Initial draw
       window.CineStudioShell.initFooter();
+      els.camPanels.classList.add('two-col');
       syncInputsFromState();
       renderAll();
 
