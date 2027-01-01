@@ -1040,7 +1040,8 @@
             <label style="font-size:0.8rem;display:inline-flex;align-items:center;gap:5px;" data-term="modelSelect">
               <span>Model:</span>
               <select id="modelSelect" class="select-input" style="width:auto;padding:3px 7px;font-size:0.79rem;">
-                <option value="female" selected>Female</option>
+                <option value="sphere" selected>Sphere</option>
+                <option value="female">Female</option>
                 <option value="male">Male</option>
                 <option value="dual">Dual</option>
               </select>
@@ -1181,12 +1182,12 @@
           <!-- Key Light Colour Temperature (full width below) -->
           <div id="keyLightBaseBox" class="cam-box">
             <div class="cam-box-title">
-              <span>Key Light Colour Temperature</span>
-              <span class="status-chip" style="font-size:0.74rem;">Source</span>
+              <span id="keyLightTitle">Key Light Colour Temperature</span>
+              <span id="keyLightBadge" class="status-chip" style="font-size:0.74rem;">Window Key</span>
             </div>
 
             <div class="control-row">
-              <label for="keyKelvin">Key Light Kelvin</label>
+              <label id="keyLightLabel" for="keyKelvin">Key Light Kelvin</label>
               <span id="keyKelvinVal" class="control-val">5600K (179 mired)</span>
               <input id="keyKelvin" type="range" min="2000" max="10000" step="100" value="5600" />
             </div>
@@ -1239,11 +1240,20 @@
                 <span class="field-hint">Matches or cancels fluorescent/LED green &amp; magenta spikes.</span>
               </div>
 
-              <div class="field-block">
+              <div id="intPracWrap" class="field-block">
                 <label for="pracKelvin">Practical Lamp Kelvin: <span id="pracKelvinVal">3200K</span></label>
                 <input id="pracKelvin" type="range" min="2000" max="7500" step="100" value="3200" />
                 <label for="pracMix" style="margin-top:4px;">Practical Mix Amount: <span id="pracMixVal">35%</span></label>
                 <input id="pracMix" type="range" min="0" max="100" step="5" value="35" />
+                <span class="field-hint">Controls the table lamp shade and warm/cool spill on the right.</span>
+              </div>
+
+              <div id="extSkyWrap" class="field-block hidden">
+                <label for="skyKelvin">Sky / Shade Fill Kelvin: <span id="skyKelvinVal">7500K</span></label>
+                <input id="skyKelvin" type="range" min="5000" max="10000" step="100" value="7500" />
+                <label for="skyMix" style="margin-top:4px;">Sky Fill Strength: <span id="skyMixVal">35%</span></label>
+                <input id="skyMix" type="range" min="0" max="100" step="5" value="35" />
+                <span class="field-hint">Models cool blue sky or open-shade fill wrapping into exterior shadows.</span>
               </div>
             </div>
           </div>
@@ -1396,13 +1406,15 @@
         scene: {
           style: 'photo',    // 'vector' | 'photo'
           location: 'int',   // 'int' | 'ext'
-          model: 'female',   // 'female' | 'male' | 'dual'
+          model: 'sphere',   // 'sphere' | 'female' | 'male' | 'dual'
           keyKelvin: 5600,
           keyTint: 0,
           keyGelMired: 0,
           keyCcGel: 0,
           pracKelvin: 3200,
-          pracMix: 0.35
+          pracMix: 0.35,
+          skyKelvin: 7500,
+          skyMix: 0.35
         },
 
         camA: {
@@ -1447,6 +1459,9 @@
         viewSingleBtn: document.getElementById('viewSingleBtn'),
         viewSplitBtn: document.getElementById('viewSplitBtn'),
         keyLightBaseBox: document.getElementById('keyLightBaseBox'),
+        keyLightTitle: document.getElementById('keyLightTitle'),
+        keyLightBadge: document.getElementById('keyLightBadge'),
+        keyLightLabel: document.getElementById('keyLightLabel'),
         modelSelect: document.getElementById('modelSelect'),
         pickWbBtn: document.getElementById('pickWbBtn'),
         styleVectorBtn: document.getElementById('styleVectorBtn'),
@@ -1491,10 +1506,16 @@
         keyTintVal: document.getElementById('keyTintVal'),
         keyGelSelect: document.getElementById('keyGelSelect'),
         keyCcGelSelect: document.getElementById('keyCcGelSelect'),
+        intPracWrap: document.getElementById('intPracWrap'),
         pracKelvin: document.getElementById('pracKelvin'),
         pracKelvinVal: document.getElementById('pracKelvinVal'),
         pracMix: document.getElementById('pracMix'),
         pracMixVal: document.getElementById('pracMixVal'),
+        extSkyWrap: document.getElementById('extSkyWrap'),
+        skyKelvin: document.getElementById('skyKelvin'),
+        skyKelvinVal: document.getElementById('skyKelvinVal'),
+        skyMix: document.getElementById('skyMix'),
+        skyMixVal: document.getElementById('skyMixVal'),
 
         camAStockSelect: document.getElementById('camAStockSelect'),
         camAFilterSelect: document.getElementById('camAFilterSelect'),
@@ -1775,8 +1796,94 @@
         });
       }
 
+      // Reusable offscreen buffer for the true 3D normal-shaded lighting sphere
+      const sphereSize = 276;
+      const sphereBuf = document.createElement('canvas');
+      sphereBuf.width = sphereSize;
+      sphereBuf.height = sphereSize;
+      const sphereCtx = sphereBuf.getContext('2d');
+
+      function drawLightingSphere3D(targetCtx, cx, cy, r, keyGain, fillGain, fillMix, isExt) {
+        // Grounded soft contact shadow
+        targetCtx.save();
+        targetCtx.fillStyle = 'rgba(0, 0, 0, 0.34)';
+        targetCtx.beginPath();
+        targetCtx.ellipse(cx + (isExt ? 14 : 6), cy + r + 8, r * 0.88, r * 0.16, 0, 0, Math.PI * 2);
+        targetCtx.fill();
+        targetCtx.restore();
+
+        // Compute true 3D Lambertian + soft Blinn-Phong specular per pixel
+        const img = sphereCtx.createImageData(sphereSize, sphereSize);
+        const d = img.data;
+        const half = sphereSize / 2;
+
+        // Normalized directional vectors:
+        // Key light from left (window in INT, sun upper-left in EXT)
+        const kDir = isExt ? [-0.62, -0.58, 0.53] : [-0.78, -0.34, 0.52];
+        // Secondary fill (practical lamp from right in INT, blue sky/shade overhead-right in EXT)
+        const fDir = isExt ? [0.32, -0.78, 0.54] : [0.84, -0.08, 0.54];
+        const fStrength = fillMix * (isExt ? 0.65 : 0.92);
+        const amb = isExt ? 0.18 : 0.11;
+        const albedo = 0.62; // neutral matte 18% grey lighting reference ball (sRGB display mid-grey)
+
+        // Pre-normalize half vectors for subtle matte sheen
+        const norm3 = (v) => {
+          const m = Math.hypot(v[0], v[1], v[2]) || 1;
+          return [v[0] / m, v[1] / m, v[2] / m];
+        };
+        const kh = norm3([kDir[0], kDir[1], kDir[2] + 1]);
+        const fh = norm3([fDir[0], fDir[1], fDir[2] + 1]);
+
+        for (let py = 0; py < sphereSize; py++) {
+          const ny = (py - half) / r;
+          for (let px = 0; px < sphereSize; px++) {
+            const nx = (px - half) / r;
+            const r2 = nx * nx + ny * ny;
+            if (r2 > 1.0) continue;
+
+            // Smooth 1px anti-aliased edge
+            const dist = Math.sqrt(r2);
+            const alpha = dist > 0.985 ? Math.max(0, (1.0 - dist) / 0.015) : 1.0;
+            const nz = Math.sqrt(Math.max(0, 1 - r2));
+
+            // Wrapped diffuse (gives soft cinematographic wrap across terminator)
+            const kDotRaw = nx * kDir[0] + ny * kDir[1] + nz * kDir[2];
+            const kDiff = Math.max(0, (kDotRaw + 0.18) / 1.18);
+            const fDotRaw = nx * fDir[0] + ny * fDir[1] + nz * fDir[2];
+            const fDiff = Math.max(0, (fDotRaw + 0.22) / 1.22) * fStrength;
+
+            // Subtle specular sheen
+            const kSpec = Math.pow(Math.max(0, nx * kh[0] + ny * kh[1] + nz * kh[2]), 18) * 0.14;
+            const fSpec = Math.pow(Math.max(0, nx * fh[0] + ny * fh[1] + nz * fh[2]), 18) * 0.12 * fStrength;
+
+            const kTerm = kDiff * 0.92 + kSpec;
+            const fTerm = fDiff + fSpec;
+            const ambR = amb * (keyGain[0] * 0.65 + fillGain[0] * 0.35);
+            const ambG = amb * (keyGain[1] * 0.65 + fillGain[1] * 0.35);
+            const ambB = amb * (keyGain[2] * 0.65 + fillGain[2] * 0.35);
+
+            const rr = albedo * (keyGain[0] * kTerm + fillGain[0] * fTerm + ambR);
+            const gg = albedo * (keyGain[1] * kTerm + fillGain[1] * fTerm + ambG);
+            const bb = albedo * (keyGain[2] * kTerm + fillGain[2] * fTerm + ambB);
+
+            const idx = (py * sphereSize + px) * 4;
+            // Gentle gamma curve so midtones look rich and tactile
+            d[idx] = Math.round(clamp(Math.pow(clamp(rr, 0, 1.4), 0.92), 0, 1) * 255);
+            d[idx + 1] = Math.round(clamp(Math.pow(clamp(gg, 0, 1.4), 0.92), 0, 1) * 255);
+            d[idx + 2] = Math.round(clamp(Math.pow(clamp(bb, 0, 1.4), 0.92), 0, 1) * 255);
+            d[idx + 3] = Math.round(alpha * 255);
+          }
+        }
+
+        sphereCtx.putImageData(img, 0, 0);
+        targetCtx.drawImage(sphereBuf, cx - half, cy - half);
+      }
+
       function drawVectorCharacters(c, keyGain, mixGain, pracGain, pracW) {
-        if (state.scene.model === 'dual') {
+        const isExt = state.scene.location === 'ext';
+        if (state.scene.model === 'sphere') {
+          drawLightingSphere3D(c, 480, 266, 128, keyGain, pracGain, pracW, isExt);
+        } else if (state.scene.model === 'dual') {
           drawPortraitModel(c, 370, 238, 1.05, SKIN_PALETTES.deep, keyGain, mixGain, pracGain, pracW);
           drawPortraitModel(c, 590, 238, 1.05, SKIN_PALETTES.light, keyGain, mixGain, pracGain, pracW);
         } else if (state.scene.model === 'male') {
@@ -1936,9 +2043,11 @@
       function drawPhotoScene(targetCtx, w, h, cam) {
         const srcK = effectiveSourceKelvin();
         const keyGain = computeGain(srcK, effectiveSourceTint(), cam);
-        const pracGain = computeGain(state.scene.pracKelvin, 0, cam);
-        const pracW = state.scene.location === 'int' ? state.scene.pracMix : 0;
         const isExt = state.scene.location === 'ext';
+        const fillGain = isExt
+          ? computeGain(state.scene.skyKelvin, 0, cam)
+          : computeGain(state.scene.pracKelvin, 0, cam);
+        const fillW = isExt ? state.scene.skyMix : state.scene.pracMix;
         const bgKey = isExt ? 'extBg' : 'intBg';
         const bgImg = PHOTO_ASSETS[bgKey];
 
@@ -1946,13 +2055,13 @@
           // Graceful fallback while image loads
           targetCtx.save();
           targetCtx.scale(w / 960, h / 540);
-          if (isExt) drawExtVectorSet(targetCtx, keyGain, keyGain, pracGain, 0);
-          else drawIntVectorSet(targetCtx, keyGain, keyGain, pracGain, pracW);
+          if (isExt) drawExtVectorSet(targetCtx, keyGain, keyGain, fillGain, fillW);
+          else drawIntVectorSet(targetCtx, keyGain, keyGain, fillGain, fillW);
           targetCtx.restore();
           return;
         }
 
-        // Composite neutral 5600K plate + DOF Studio character cutout(s) onto offscreen buffer
+        // Composite neutral 5600K plate + optional portrait cutout(s) onto offscreen buffer
         photoBufCtx.clearRect(0, 0, 960, 540);
         drawCover(photoBufCtx, bgImg, 960, 540);
 
@@ -1961,7 +2070,7 @@
           if (PHOTO_ASSETS.loaded.male) drawCutoutModel(photoBufCtx, PHOTO_ASSETS.male, 595, 815, 760);
         } else if (state.scene.model === 'male') {
           if (PHOTO_ASSETS.loaded.male) drawCutoutModel(photoBufCtx, PHOTO_ASSETS.male, 480, 910, 880);
-        } else {
+        } else if (state.scene.model === 'female') {
           if (PHOTO_ASSETS.loaded.female) drawCutoutModel(photoBufCtx, PHOTO_ASSETS.female, 480, 910, 880);
         }
 
@@ -1979,15 +2088,15 @@
         }
         photoBufCtx.putImageData(imgData, 0, 0);
 
-        // Practical Lamp Shade Mask + Spill Glow in INT Photo mode
-        // Exact shade trapezoid measured from int_studio_5600k.jpg at 960x540:
-        // TL(810,236) TR(924,236) BR(937,331) BL(795,331)
-        if (!isExt && pracW > 0.01) {
-          const pR = Math.round(clamp(255 * pracGain[0], 0, 255));
-          const pG = Math.round(clamp(242 * pracGain[1], 0, 255));
-          const pB = Math.round(clamp(224 * pracGain[2], 0, 255));
+        // Secondary light source on the plate:
+        if (!isExt && fillW > 0.01) {
+          // INT: Practical Lamp Shade Mask + Spill Glow
+          // Exact shade trapezoid measured from int_studio_5600k.jpg at 960x540:
+          // TL(810,236) TR(924,236) BR(937,331) BL(795,331)
+          const pR = Math.round(clamp(255 * fillGain[0], 0, 255));
+          const pG = Math.round(clamp(242 * fillGain[1], 0, 255));
+          const pB = Math.round(clamp(224 * fillGain[2], 0, 255));
 
-          // 1. Re-light the actual lamp shade pixels inside the trapezoid mask
           photoBufCtx.save();
           photoBufCtx.beginPath();
           photoBufCtx.moveTo(810, 236);
@@ -1997,31 +2106,47 @@
           photoBufCtx.closePath();
           photoBufCtx.clip();
 
-          // Softly replace shade chroma with practical illuminant while keeping fabric texture
           photoBufCtx.globalCompositeOperation = 'color';
-          photoBufCtx.fillStyle = `rgba(${pR},${pG},${pB},${0.88 * pracW})`;
+          photoBufCtx.fillStyle = `rgba(${pR},${pG},${pB},${0.88 * fillW})`;
           photoBufCtx.fillRect(790, 232, 152, 104);
 
-          // Add internal glowing bulb falloff
           photoBufCtx.globalCompositeOperation = 'screen';
           const shadeGlow = photoBufCtx.createRadialGradient(866, 286, 10, 866, 286, 86);
-          shadeGlow.addColorStop(0, `rgba(${pR},${pG},${pB},${0.92 * pracW})`);
-          shadeGlow.addColorStop(0.65, `rgba(${pR},${pG},${pB},${0.52 * pracW})`);
-          shadeGlow.addColorStop(1, `rgba(${pR},${pG},${pB},${0.22 * pracW})`);
+          shadeGlow.addColorStop(0, `rgba(${pR},${pG},${pB},${0.92 * fillW})`);
+          shadeGlow.addColorStop(0.65, `rgba(${pR},${pG},${pB},${0.52 * fillW})`);
+          shadeGlow.addColorStop(1, `rgba(${pR},${pG},${pB},${0.22 * fillW})`);
           photoBufCtx.fillStyle = shadeGlow;
           photoBufCtx.fillRect(790, 232, 152, 104);
           photoBufCtx.restore();
 
-          // 2. Soft directional wall & table light spill tinted by practical Kelvin
           const wallGlow = photoBufCtx.createRadialGradient(866, 282, 22, 854, 284, 340);
-          wallGlow.addColorStop(0, `rgba(${pR},${pG},${pB},${0.50 * pracW})`);
-          wallGlow.addColorStop(0.45, `rgba(${pR},${pG},${pB},${0.20 * pracW})`);
+          wallGlow.addColorStop(0, `rgba(${pR},${pG},${pB},${0.50 * fillW})`);
+          wallGlow.addColorStop(0.45, `rgba(${pR},${pG},${pB},${0.20 * fillW})`);
           wallGlow.addColorStop(1, 'rgba(0,0,0,0)');
           photoBufCtx.save();
           photoBufCtx.globalCompositeOperation = 'screen';
           photoBufCtx.fillStyle = wallGlow;
           photoBufCtx.fillRect(460, 0, 500, 540);
           photoBufCtx.restore();
+        } else if (isExt && fillW > 0.01) {
+          // EXT: Subtle overhead Sky / Shade Fill wash into ambient areas
+          const sR = Math.round(clamp(235 * fillGain[0], 0, 255));
+          const sG = Math.round(clamp(242 * fillGain[1], 0, 255));
+          const sB = Math.round(clamp(255 * fillGain[2], 0, 255));
+          const skyGrad = photoBufCtx.createLinearGradient(0, 0, 0, 420);
+          skyGrad.addColorStop(0, `rgba(${sR},${sG},${sB},${0.22 * fillW})`);
+          skyGrad.addColorStop(1, 'rgba(0,0,0,0)');
+          photoBufCtx.save();
+          photoBufCtx.globalCompositeOperation = 'screen';
+          photoBufCtx.fillStyle = skyGrad;
+          photoBufCtx.fillRect(0, 0, 960, 420);
+          photoBufCtx.restore();
+        }
+
+        // Draw true 3D normal-shaded lighting sphere AFTER 2D plate grading
+        // so both sources wrap independently around the neutral grey ball
+        if (state.scene.model === 'sphere') {
+          drawLightingSphere3D(photoBufCtx, 480, 266, 128, keyGain, fillGain, fillW, isExt);
         }
 
         targetCtx.drawImage(photoBuffer, 0, 0, w, h);
@@ -2036,21 +2161,24 @@
 
         const srcK = effectiveSourceKelvin();
         const keyGain = computeGain(srcK, effectiveSourceTint(), cam);
-        const pracGain = computeGain(state.scene.pracKelvin, 0, cam);
-        const pracW = state.scene.location === 'int' ? state.scene.pracMix : 0;
+        const isExt = state.scene.location === 'ext';
+        const fillGain = isExt
+          ? computeGain(state.scene.skyKelvin, 0, cam)
+          : computeGain(state.scene.pracKelvin, 0, cam);
+        const fillW = isExt ? state.scene.skyMix : state.scene.pracMix;
 
         const mixGain = [
-          keyGain[0] * (1 - pracW * 0.45) + pracGain[0] * (pracW * 0.45),
-          keyGain[1] * (1 - pracW * 0.45) + pracGain[1] * (pracW * 0.45),
-          keyGain[2] * (1 - pracW * 0.45) + pracGain[2] * (pracW * 0.45)
+          keyGain[0] * (1 - fillW * 0.45) + fillGain[0] * (fillW * 0.45),
+          keyGain[1] * (1 - fillW * 0.45) + fillGain[1] * (fillW * 0.45),
+          keyGain[2] * (1 - fillW * 0.45) + fillGain[2] * (fillW * 0.45)
         ];
 
         targetCtx.save();
         targetCtx.scale(w / 960, h / 540);
-        if (state.scene.location === 'ext') {
-          drawExtVectorSet(targetCtx, keyGain, keyGain, pracGain, 0);
+        if (isExt) {
+          drawExtVectorSet(targetCtx, keyGain, mixGain, fillGain, fillW);
         } else {
-          drawIntVectorSet(targetCtx, keyGain, mixGain, pracGain, pracW);
+          drawIntVectorSet(targetCtx, keyGain, mixGain, fillGain, fillW);
         }
         targetCtx.restore();
       }
@@ -2193,8 +2321,9 @@
         const greyRgb = applyGainToGrey(128, keyGain);
         const diffMired = kelvinToMired(camAK) - kelvinToMired(srcK);
 
+        const isExt = state.scene.location === 'ext';
         els.metaCamA.innerHTML = `<strong>A-Cam:</strong> ${camAK}K · Tint ${state.camA.tint}`;
-        els.metaSrc.innerHTML = `<strong>Key:</strong> ${srcK}K (${kelvinToMired(srcK)} mired)`;
+        els.metaSrc.innerHTML = `<strong>${isExt ? 'Sun / Key' : 'Key'}:</strong> ${srcK}K (${kelvinToMired(srcK)} mired)`;
         els.metaGrey.innerHTML = `<strong>Grey Card RGB:</strong> ${greyRgb[0]}, ${greyRgb[1]}, ${greyRgb[2]}`;
 
         // Controls labels
@@ -2214,9 +2343,13 @@
         els.keyTintVal.textContent = state.scene.keyTint > 0 ? `+${state.scene.keyTint} G` : state.scene.keyTint < 0 ? `${state.scene.keyTint} M` : '0';
         els.pracKelvinVal.textContent = `${state.scene.pracKelvin}K`;
         els.pracMixVal.textContent = `${Math.round(state.scene.pracMix * 100)}%`;
+        els.skyKelvinVal.textContent = `${state.scene.skyKelvin}K`;
+        els.skyMixVal.textContent = `${Math.round(state.scene.skyMix * 100)}%`;
 
         const gelLabel = els.keyGelSelect.options[els.keyGelSelect.selectedIndex].text.split('(')[0].trim();
-        els.drawerSceneSummary.textContent = `Key ${srcK}K · Practical ${state.scene.pracKelvin}K · ${gelLabel}`;
+        els.drawerSceneSummary.textContent = isExt
+          ? `Sun ${srcK}K · Sky Fill ${state.scene.skyKelvin}K · ${gelLabel}`
+          : `Key ${srcK}K · Practical ${state.scene.pracKelvin}K · ${gelLabel}`;
         const fLabel = state.camA.filterMired === 131 ? '85B' : state.camA.filterMired === -131 ? '80A' : 'No filter';
         els.drawerCamSummary.textContent = `${isFilmA ? `Film ${state.camA.stock}K` : 'Digital WB'} · ${fLabel}`;
 
@@ -2225,7 +2358,7 @@
         els.srcMarker.style.left = pct(srcK);
         els.camMarker.style.left = pct(camAK);
         els.miredSummary.innerHTML =
-          `<strong>Key (amber marker):</strong> ${srcK}K (${kelvinToMired(srcK)} mired) · ` +
+          `<strong>${isExt ? 'Sun / Key' : 'Key'} (amber marker):</strong> ${srcK}K (${kelvinToMired(srcK)} mired) · ` +
           `<strong>A-Cam (blue marker):</strong> ${camAK}K (${kelvinToMired(camAK)} mired) · ` +
           `<strong>Difference:</strong> ${diffMired >= 0 ? '+' : ''}${diffMired} mired.`;
       }
@@ -2303,6 +2436,8 @@
         els.keyCcGelSelect.value = String(state.scene.keyCcGel);
         els.pracKelvin.value = state.scene.pracKelvin;
         els.pracMix.value = Math.round(state.scene.pracMix * 100);
+        els.skyKelvin.value = state.scene.skyKelvin;
+        els.skyMix.value = Math.round(state.scene.skyMix * 100);
       }
 
       function applyDemo(id, fromTab = null) {
@@ -2419,7 +2554,7 @@
         },
         modelSelect: {
           title: 'Model',
-          plain: 'Switch between the Female figure, Male figure, or both side-by-side (Dual) to compare how Kelvin and Tint casts affect different skin tones.'
+          plain: 'Start on the 3D neutral grey Sphere to see true two-source light wrap, then switch to Female, Male, or Dual to evaluate real skin tones.'
         },
         wbPicker: {
           title: 'WB Picker',
@@ -2427,11 +2562,11 @@
         },
         sceneStyle: {
           title: 'Scene Style: Vector | Photo',
-          plain: 'Toggle between crisp procedural vector scenes and photorealistic 5600K plates composited with the DOF Studio character cutouts.'
+          plain: 'Toggle between crisp procedural vector scenes and photorealistic 5600K plates composited with shared character cutouts or the 3D lighting sphere.'
         },
         sceneLocation: {
           title: 'Location: INT | EXT',
-          plain: 'Switch between an interior set (daylight window left, practical lamp right) and an exterior meadow with river, hills, trees, and clouds.'
+          plain: 'INT pairs a window key with a masked practical table lamp. EXT swaps the lamp for direct Sun / Key light and cool Sky / Shade Fill.'
         }
       };
 
@@ -2466,6 +2601,14 @@
         els.locExtBtn.classList.toggle('btn-active', !isInt);
         els.locExtBtn.classList.toggle('btn-idle', isInt);
         els.locExtBtn.setAttribute('aria-pressed', String(!isInt));
+
+        // Swap INT vs EXT lighting options
+        els.intPracWrap.classList.toggle('hidden', !isInt);
+        els.extSkyWrap.classList.toggle('hidden', isInt);
+        els.keyLightTitle.textContent = isInt ? 'Key Light Colour Temperature' : 'Sun / Key Light Colour Temperature';
+        els.keyLightBadge.textContent = isInt ? 'Window Key' : 'Direct Sun';
+        els.keyLightLabel.textContent = isInt ? 'Key Light Kelvin' : 'Sun / Key Kelvin';
+
         renderAll();
       }
 
@@ -2590,6 +2733,8 @@
       els.keyCcGelSelect.addEventListener('change', (e) => { state.scene.keyCcGel = Number(e.target.value); renderAll(); });
       els.pracKelvin.addEventListener('input', (e) => { state.scene.pracKelvin = Number(e.target.value); renderAll(); });
       els.pracMix.addEventListener('input', (e) => { state.scene.pracMix = Number(e.target.value) / 100; renderAll(); });
+      els.skyKelvin.addEventListener('input', (e) => { state.scene.skyKelvin = Number(e.target.value); renderAll(); });
+      els.skyMix.addEventListener('input', (e) => { state.scene.skyMix = Number(e.target.value) / 100; renderAll(); });
 
       // Preset buttons
       document.querySelectorAll('[data-cam-preset]').forEach((btn) => {

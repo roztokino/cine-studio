@@ -1,4 +1,4 @@
-const CACHE_VERSION = 'colour-temp-studio-v7';
+const CACHE_VERSION = 'colour-temp-studio-v8';
 const ASSETS = [
   './',
   './index.html',
