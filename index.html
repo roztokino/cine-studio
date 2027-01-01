@@ -17,6 +17,66 @@
     .themes { display: inline-flex; border-radius: 8px; overflow: hidden; border: 1px solid var(--border); }
     .themes button { border: 0; padding: 6px 10px; font-size: 0.8rem; font-weight: 600; }
     .link-btn { display: inline-block; text-decoration: none; text-align: center; padding: 8px 12px; border-radius: 8px; font-size: 0.88rem; font-weight: 600; }
+    :root,
+    html[data-theme="dyslexia"] {
+      --hub-bg: #f3e9c8;
+      --hub-border: #9a5b13;
+      --hub-text: #1e2430;
+      --hub-accent: #9a5b13;
+      --hub-accent-text: #ffffff;
+    }
+
+    html[data-theme="dark"] {
+      --hub-bg: #112625;
+      --hub-border: #2dd4bf;
+      --hub-text: #e6fffb;
+      --hub-accent: #14b8a6;
+      --hub-accent-text: #042f2e;
+    }
+
+    html[data-theme="vga"] {
+      --hub-bg: #aa00aa;
+      --hub-border: #ffff55;
+      --hub-text: #ffffff;
+      --hub-accent: #ffff55;
+      --hub-accent-text: #000000;
+    }
+
+    .card-hub {
+      background: var(--hub-bg);
+      border: 2px solid var(--hub-border);
+      color: var(--hub-text);
+    }
+
+    .card-hub p {
+      color: var(--hub-text);
+      opacity: 0.9;
+    }
+
+    .card-hub-btn {
+      background: var(--hub-accent);
+      border: 1px solid var(--hub-accent);
+      color: var(--hub-accent-text);
+      cursor: pointer;
+    }
+
+    .hub-tag {
+      display: inline-block;
+      align-self: flex-start;
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      padding: 2px 8px;
+      border-radius: 999px;
+      border: 1px solid var(--hub-border);
+      color: var(--hub-border);
+    }
+
+    html[data-theme="vga"] .hub-tag {
+      color: #ffff55;
+    }
+
     footer { margin-top: 36px; padding-top: 14px; border-top: 1px solid var(--border); color: var(--muted-foreground); font-size: 0.82rem; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; }
   </style>
 </head>
@@ -35,6 +95,13 @@
     </header>
 
     <main class="grid">
+      <article class="card card-hub">
+        <span class="hub-tag">Curriculum Hub</span>
+        <h2>Study Hub</h2>
+        <p>Access standalone module guides, formula references, and a combined printable Practice workbook spanning every Cine Studio tool.</p>
+        <a class="link-btn card-hub-btn" href="./study-hub/">Open Study Hub →</a>
+      </article>
+
       <article class="card surface-card">
         <h2>Depth of Field Studio</h2>
         <p>Explore aperture, focal length, distance, sensor size, and Depth of Field with a Study Hub and practice prompts.</p>
@@ -45,18 +112,6 @@
         <h2>Colour Temp Studio</h2>
         <p>Match camera white balance to light source Kelvin, explore mixed tungsten and daylight lighting, and compare daylight vs. tungsten film stocks with 85B/80A filters.</p>
         <a class="link-btn btn-primary-action" href="./tools/colour-temp-studio/">Open Colour Temp Studio →</a>
-      </article>
-
-      <article class="card surface-card">
-        <h2>Study Hub</h2>
-        <p>Access standalone module guides, formula references, and a combined printable Practice workbook spanning every Cine Studio tool.</p>
-        <a class="link-btn btn-primary-action" href="./study-hub/">Open Study Hub →</a>
-      </article>
-
-      <article class="card surface-card">
-        <h2>Next Tool (Coming Soon)</h2>
-        <p>Future visualisers (such as Split Diopter) will live inside <code>tools/</code> and share this exact layout and theme system.</p>
-        <span class="link-btn btn-idle" style="opacity:0.65;cursor:default;">Planned</span>
       </article>
     </main>
 
