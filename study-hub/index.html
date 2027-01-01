@@ -379,8 +379,8 @@
 
     <div class="tab-bar">
       <div class="seg-group" role="tablist" aria-label="Study Hub sections">
-        <button type="button" id="tabModulesBtn" role="tab" aria-selected="true" class="btn-active">Modules</button>
-        <button type="button" id="tabPracticeBtn" role="tab" aria-selected="false" class="btn-idle">Combined Practice</button>
+        <button type="button" id="tabPracticeBtn" role="tab" aria-selected="true" class="btn-active">Combined Practice</button>
+        <button type="button" id="tabModulesBtn" role="tab" aria-selected="false" class="btn-idle">Modules</button>
         <button type="button" id="tabRefsBtn" role="tab" aria-selected="false" class="btn-idle">References</button>
       </div>
 
@@ -394,13 +394,8 @@
       </div>
     </div>
 
-    <!-- MODULES TAB -->
-    <section id="panelModules" role="tabpanel" aria-labelledby="tabModulesBtn">
-      <div id="modulesGrid" class="modules-grid"></div>
-    </section>
-
     <!-- COMBINED PRACTICE TAB -->
-    <section id="panelPractice" class="hidden" role="tabpanel" aria-labelledby="tabPracticeBtn">
+    <section id="panelPractice" role="tabpanel" aria-labelledby="tabPracticeBtn">
       <div class="filter-card surface-card">
         <div class="filter-row">
           <label style="font-size:0.82rem;font-weight:600;" for="topicFilter">Topic:</label>
@@ -425,6 +420,11 @@
       </div>
 
       <div id="promptList" class="prompt-list"></div>
+    </section>
+
+    <!-- MODULES TAB -->
+    <section id="panelModules" class="hidden" role="tabpanel" aria-labelledby="tabModulesBtn">
+      <div id="modulesGrid" class="modules-grid"></div>
     </section>
 
     <!-- REFERENCES TAB -->
@@ -457,7 +457,7 @@
       const NOTES_KEY = 'cine_studio_hub_notes_v1';
 
       const state = {
-        tab: 'modules',        // 'modules' | 'practice' | 'refs'
+        tab: 'practice',       // 'practice' | 'modules' | 'refs'
         topic: 'all',
         difficulty: 'all',
         randomId: null,
@@ -504,8 +504,8 @@
       function setTab(tab) {
         state.tab = tab;
         const map = [
-          ['modules', els.tabModulesBtn, els.panelModules],
           ['practice', els.tabPracticeBtn, els.panelPractice],
+          ['modules', els.tabModulesBtn, els.panelModules],
           ['refs', els.tabRefsBtn, els.panelRefs]
         ];
         map.forEach(([k, btn, panel]) => {
@@ -528,46 +528,28 @@
 
       function renderModules() {
         const cards = allModules.map((mod) => {
-          const fCount = mod.prompts.filter((p) => p.difficulty === 'foundation').length;
-          const iCount = mod.prompts.filter((p) => p.difficulty === 'intermediate').length;
-          const aCount = mod.prompts.filter((p) => p.difficulty === 'advanced').length;
           const guideItems = mod.guideSummary.map((line) => `<li>${esc(line)}</li>`).join('');
 
           return `
             <article class="module-card surface-card">
               <div class="module-head">
                 <h2>${esc(mod.title)}</h2>
-                <span class="badge">${esc(mod.status)}</span>
               </div>
               <p>${esc(mod.description)}</p>
-              <div class="module-stats">
-                <span>${mod.prompts.length} prompts (${fCount}F · ${iCount}I · ${aCount}A)</span>
-                <span>${mod.references.length} formula refs</span>
-              </div>
               <details class="module-guide">
                 <summary>Key Guide Takeaways</summary>
                 <ul>${guideItems}</ul>
               </details>
               <div class="module-actions">
                 <a class="btn btn-primary-action" href="${esc(mod.toolUrl)}">Open Visualiser →</a>
-                <button type="button" class="btn btn-idle" data-open-practice="${esc(mod.id)}">Practice (${mod.prompts.length})</button>
+                <button type="button" class="btn btn-idle" data-open-practice="${esc(mod.id)}">Practice</button>
                 <button type="button" class="btn btn-idle" data-open-ref="ref-${esc(mod.id)}">References</button>
               </div>
             </article>
           `;
         }).join('');
 
-        const plannedCard = `
-          <article class="module-card surface-card" style="opacity:0.85;">
-            <div class="module-head">
-              <h2>Future Modules</h2>
-              <span class="badge">Planned</span>
-            </div>
-            <p>New visualisers (such as Split Diopter, Exposure &amp; Latitude, or Lighting Ratios) plug straight into <code>study-hub/data/curriculum.js</code> and appear here automatically.</p>
-          </article>
-        `;
-
-        els.modulesGrid.innerHTML = cards + plannedCard;
+        els.modulesGrid.innerHTML = cards;
 
         els.modulesGrid.querySelectorAll('[data-open-practice]').forEach((btn) => {
           btn.addEventListener('click', () => {
