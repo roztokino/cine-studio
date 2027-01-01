@@ -438,8 +438,11 @@
     }
 
     @media (min-width: 820px) {
-      .cam-panels.two-col {
+      .cam-panels.split-layout {
         grid-template-columns: 1fr 1fr;
+      }
+      .cam-panels.split-layout #keyLightBaseBox {
+        grid-column: 1 / -1;
       }
     }
 
@@ -1112,7 +1115,18 @@
             <div class="preset-row" aria-label="Camera Kelvin presets">
               <button type="button" class="preset-btn btn-idle" data-cam-preset="2000" title="Candlelight — 2000K">🕯 2000K</button>
               <button type="button" class="preset-btn btn-idle" data-cam-preset="3200" title="Tungsten — 3200K">💡 3200K</button>
-              <button type="button" class="preset-btn btn-idle" data-cam-preset="4000" title="Fluorescent — 4000K">🔆 4000K</button>
+              <button type="button" class="preset-btn btn-idle" data-cam-preset="4000" title="Fluorescent — 4000K" style="display:inline-flex;align-items:center;gap:4px;">
+                <svg viewBox="0 0 28 14" width="18" height="10" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true">
+                  <rect x="4" y="4" width="20" height="6" rx="1.5" fill="currentColor" fill-opacity="0.18" />
+                  <line x1="4" y1="4" x2="4" y2="10" stroke-width="2.2" />
+                  <line x1="24" y1="4" x2="24" y2="10" stroke-width="2.2" />
+                  <line x1="1.5" y1="5.5" x2="3.5" y2="5.5" />
+                  <line x1="1.5" y1="8.5" x2="3.5" y2="8.5" />
+                  <line x1="24.5" y1="5.5" x2="26.5" y2="5.5" />
+                  <line x1="24.5" y1="8.5" x2="26.5" y2="8.5" />
+                </svg>
+                <span>4000K</span>
+              </button>
               <button type="button" class="preset-btn btn-idle" data-cam-preset="5600" title="Daylight — 5600K">☀️ 5600K</button>
               <button type="button" class="preset-btn btn-idle" data-cam-preset="7500" title="Shade — 7500K">☁️ 7500K</button>
             </div>
@@ -1124,29 +1138,7 @@
             </div>
           </div>
 
-          <!-- Key Light Colour Temperature (shown right alongside in Base view!) -->
-          <div id="keyLightBaseBox" class="cam-box">
-            <div class="cam-box-title">
-              <span>Key Light Colour Temperature</span>
-              <span class="status-chip" style="font-size:0.74rem;">Source</span>
-            </div>
-
-            <div class="control-row">
-              <label for="keyKelvin">Key Light Kelvin</label>
-              <span id="keyKelvinVal" class="control-val">5600K (179 mired)</span>
-              <input id="keyKelvin" type="range" min="2000" max="10000" step="100" value="5600" />
-            </div>
-
-            <div class="preset-row" aria-label="Key light Kelvin presets">
-              <button type="button" class="preset-btn btn-idle" data-key-preset="2000" title="Candlelight — 2000K">🕯 2000K</button>
-              <button type="button" class="preset-btn btn-idle" data-key-preset="3200" title="Tungsten — 3200K">💡 3200K</button>
-              <button type="button" class="preset-btn btn-idle" data-key-preset="4000" title="Fluorescent — 4000K">🔆 4000K</button>
-              <button type="button" class="preset-btn btn-idle" data-key-preset="5600" title="Daylight — 5600K">☀️ 5600K</button>
-              <button type="button" class="preset-btn btn-idle" data-key-preset="7500" title="Shade — 7500K">☁️ 7500K</button>
-            </div>
-          </div>
-
-          <!-- B-Cam (only shown in Split View) -->
+          <!-- B-Cam (only shown in Split View, top-right) -->
           <div id="camBBox" class="cam-box hidden">
             <div class="cam-box-title">
               <span>B-Cam White Balance</span>
@@ -1159,17 +1151,44 @@
               <input id="camBKelvin" type="range" min="2000" max="10000" step="100" value="3200" />
             </div>
 
-            <div class="control-row adv-only hidden">
+            <div class="preset-row">
+              <button type="button" class="preset-btn btn-idle" data-camb-preset="2000" title="Candlelight — 2000K">🕯 2000K</button>
+              <button type="button" class="preset-btn btn-idle" data-camb-preset="3200" title="Tungsten — 3200K">💡 3200K</button>
+              <button type="button" class="preset-btn btn-idle" data-camb-preset="4000" title="Fluorescent — 4000K" style="display:inline-flex;align-items:center;gap:4px;">
+                <svg viewBox="0 0 28 14" width="18" height="10" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true">
+                  <rect x="4" y="4" width="20" height="6" rx="1.5" fill="currentColor" fill-opacity="0.18" />
+                  <line x1="4" y1="4" x2="4" y2="10" stroke-width="2.2" />
+                  <line x1="24" y1="4" x2="24" y2="10" stroke-width="2.2" />
+                  <line x1="1.5" y1="5.5" x2="3.5" y2="5.5" />
+                  <line x1="1.5" y1="8.5" x2="3.5" y2="8.5" />
+                  <line x1="24.5" y1="5.5" x2="26.5" y2="5.5" />
+                  <line x1="24.5" y1="8.5" x2="26.5" y2="8.5" />
+                </svg>
+                <span>4000K</span>
+              </button>
+              <button type="button" class="preset-btn btn-idle" data-camb-preset="5600" title="Daylight — 5600K">☀️ 5600K</button>
+              <button type="button" class="preset-btn btn-idle" data-camb-preset="7500" title="Shade — 7500K">☁️ 7500K</button>
+              <button type="button" class="preset-btn btn-idle" id="copyAToBBtn">Copy A → B</button>
+            </div>
+
+            <div class="control-row adv-only hidden" style="margin-top:10px;">
               <label for="camBTint">B-Cam Tint</label>
               <span id="camBTintVal" class="control-val">0</span>
               <input id="camBTint" type="range" min="-50" max="50" step="1" value="0" />
             </div>
+          </div>
 
-            <div class="preset-row">
-              <button type="button" class="preset-btn btn-idle" data-camb-preset="3200" title="Tungsten — 3200K">💡 3200K</button>
-              <button type="button" class="preset-btn btn-idle" data-camb-preset="5600" title="Daylight — 5600K">☀️ 5600K</button>
-              <button type="button" class="preset-btn btn-idle" data-camb-preset="7500" title="Shade — 7500K">☁️ 7500K</button>
-              <button type="button" class="preset-btn btn-idle" id="copyAToBBtn">Copy A → B</button>
+          <!-- Key Light Colour Temperature (full width below) -->
+          <div id="keyLightBaseBox" class="cam-box">
+            <div class="cam-box-title">
+              <span>Key Light Colour Temperature</span>
+              <span class="status-chip" style="font-size:0.74rem;">Source</span>
+            </div>
+
+            <div class="control-row">
+              <label for="keyKelvin">Key Light Kelvin</label>
+              <span id="keyKelvinVal" class="control-val">5600K (179 mired)</span>
+              <input id="keyKelvin" type="range" min="2000" max="10000" step="100" value="5600" />
             </div>
           </div>
         </div>
@@ -2261,7 +2280,7 @@
 
         const isSplit = state.viewMode === 'split';
         els.camBBox.classList.toggle('hidden', !isSplit);
-        els.camPanels.classList.add('two-col');
+        els.camPanels.classList.toggle('split-layout', isSplit);
         els.camATitle.textContent = isSplit ? 'A-Cam White Balance' : 'Camera White Balance';
         renderAll();
       }
@@ -2582,14 +2601,6 @@
         });
       });
 
-      document.querySelectorAll('[data-key-preset]').forEach((btn) => {
-        btn.addEventListener('click', () => {
-          state.scene.keyKelvin = Number(btn.getAttribute('data-key-preset'));
-          syncInputsFromState();
-          renderAll();
-        });
-      });
-
       document.querySelectorAll('[data-camb-preset]').forEach((btn) => {
         btn.addEventListener('click', () => {
           state.camB.stock = 'digital';
@@ -2659,7 +2670,6 @@
 
       // Initial draw
       window.CineStudioShell.initFooter();
-      els.camPanels.classList.add('two-col');
       syncInputsFromState();
       renderAll();
 
