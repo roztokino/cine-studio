@@ -360,6 +360,7 @@
     .admin-tag button { border: 0; background: transparent; color: inherit; cursor: pointer; font-weight: 700; padding: 0 2px; line-height: 1; }
     .admin-add-wrap { display: inline-flex; gap: 4px; margin-top: 4px; }
     .admin-add-input { width: 130px; padding: 2px 6px; font-size: 0.75rem; border: 1px solid var(--border); border-radius: 6px; background: var(--card); color: var(--foreground); }
+    .admin-textarea { width: 100%; min-width: 210px; min-height: 68px; padding: 5px 7px; font-size: 0.76rem; font-family: inherit; line-height: 1.35; border: 1px solid var(--border); border-radius: 6px; background: var(--card); color: var(--foreground); resize: vertical; }
     .admin-status { font-size: 0.78rem; color: var(--muted-foreground); }
 
     @media print {
@@ -471,13 +472,13 @@
         <div class="admin-toolbar">
           <div>
             <h2 style="margin:0;font-size:1.15rem;">Tag Admin Mode</h2>
-            <p class="admin-status" style="margin:2px 0 0;">Edits save locally in this browser as a draft only. Export the Markdown table, CSV, or JSON patch to update GitHub.</p>
+            <p class="admin-status" style="margin:2px 0 0;">Edit questions, hints, or tags locally as a draft. Export the Markdown table, CSV, or JSON patch to update GitHub.</p>
           </div>
           <div class="filter-row">
             <input id="adminSearchInput" type="search" class="text-input" placeholder="Search title, ID, or tag…" aria-label="Search questions" />
             <button type="button" id="adminCopyMdBtn" class="btn btn-primary-action">Copy Markdown Table</button>
             <button type="button" id="adminExportCsvBtn" class="btn btn-idle">Download CSV</button>
-            <button type="button" id="adminExportJsonBtn" class="btn btn-idle">Download Tag Patch (JSON)</button>
+            <button type="button" id="adminExportJsonBtn" class="btn btn-idle">Download Patch (JSON)</button>
             <button type="button" id="adminResetDraftBtn" class="btn btn-idle">Reset Draft</button>
           </div>
         </div>
@@ -492,6 +493,8 @@
                 <th>Module</th>
                 <th>Level</th>
                 <th>Title</th>
+                <th>Question / Prompt (edit draft)</th>
+                <th>Hint (edit draft)</th>
                 <th>Tags (edit draft)</th>
               </tr>
             </thead>
@@ -519,6 +522,7 @@
   <script src="../shared/shell.js"></script>
   <script src="../tools/dof-studio/data/study-data.js"></script>
   <script src="../tools/colour-temp-studio/data/study-data.js"></script>
+  <script src="./data/professional-practice.js"></script>
   <script src="./data/curriculum.js"></script>
   <script>
     (() => {
@@ -527,7 +531,7 @@
       const NOTES_KEY = 'cine_studio_hub_notes_v1';
 
       const IS_ADMIN = new URLSearchParams(window.location.search).get('admin') === '1';
-      const ADMIN_DRAFT_KEY = 'cs_tag_admin_draft_v1';
+      const ADMIN_DRAFT_KEY = 'cs_admin_draft_v2';
 
       const state = {
         tab: IS_ADMIN ? 'admin' : 'practice',
@@ -539,7 +543,7 @@
         currentIds: null,
         notes: {},
         adminSearch: '',
-        tagDraft: {}           // { [sourceId]: [tags...] } saved locally only in Admin Mode
+        tagDraft: {}           // { [sourceId]: { prompt?, hint?, tags? } } saved locally in Admin Mode
       };
 
       if (IS_ADMIN) {
@@ -654,7 +658,7 @@
                 <ul>${guideItems}</ul>
               </details>
               <div class="module-actions">
-                <a class="btn btn-primary-action" href="${esc(mod.toolUrl)}">Open Visualiser →</a>
+                ${mod.toolUrl ? `<a class="btn btn-primary-action" href="${esc(mod.toolUrl)}">Open Visualiser →</a>` : ''}
                 <button type="button" class="btn btn-idle" data-open-practice="${esc(mod.id)}">Practice</button>
                 <button type="button" class="btn btn-idle" data-open-ref="ref-${esc(mod.id)}">References</button>
               </div>
@@ -696,10 +700,32 @@
         return copy;
       }
 
+      function getDraftEntry(sid) {
+        const d = state.tagDraft[sid];
+        if (!d) return null;
+        if (Array.isArray(d)) return { tags: d };
+        return d;
+      }
+      function setDraftField(sid, field, value) {
+        const cur = getDraftEntry(sid) || {};
+        state.tagDraft[sid] = { ...cur, [field]: value };
+        saveAdminDraft();
+      }
       function getEffectiveTags(p) {
         const key = p.sourceId || p.id;
-        if (IS_ADMIN && Array.isArray(state.tagDraft[key])) return state.tagDraft[key].slice();
+        const d = IS_ADMIN ? getDraftEntry(key) : null;
+        if (d && Array.isArray(d.tags)) return d.tags.slice();
         return Array.isArray(p.tags) ? p.tags.slice() : [];
+      }
+      function getEffectivePrompt(p) {
+        const key = p.sourceId || p.id;
+        const d = IS_ADMIN ? getDraftEntry(key) : null;
+        return (d && typeof d.prompt === 'string') ? d.prompt : (p.prompt || '');
+      }
+      function getEffectiveHint(p) {
+        const key = p.sourceId || p.id;
+        const d = IS_ADMIN ? getDraftEntry(key) : null;
+        return (d && typeof d.hint === 'string') ? d.hint : (p.hint || '');
       }
 
       function getAllPromptsFlat() {
@@ -714,6 +740,8 @@
               moduleId: mod.id,
               moduleTitle: mod.shortTitle,
               toolUrl: mod.toolUrl,
+              prompt: getEffectivePrompt(p),
+              hint: getEffectiveHint(p),
               tags: getEffectiveTags(p)
             });
           });
@@ -830,12 +858,12 @@
               })()}
               <textarea class="prompt-notes" data-note-id="${esc(p.id)}" placeholder="Write your observations or working notes here (auto-saved & printable)...">${esc(noteVal)}</textarea>
               <div class="prompt-actions">
-                <button type="button" class="btn btn-idle no-print" data-toggle-ans="${esc(ansId)}" aria-expanded="false">Show Hint &amp; Potential Answer</button>
-                <a class="btn btn-idle no-print" href="${esc(p.toolUrl)}">Open ${esc(p.moduleTitle)} →</a>
+                <button type="button" class="btn btn-idle no-print" data-toggle-ans="${esc(ansId)}" aria-expanded="false">${p.answer ? 'Show Hint &amp; Potential Answer' : 'Show Hint'}</button>
+                ${p.toolUrl ? `<a class="btn btn-idle no-print" href="${esc(p.toolUrl)}">Open ${esc(p.moduleTitle)} →</a>` : ''}
               </div>
               <div id="${esc(ansId)}" class="prompt-answer hidden">
-                <strong>Hint:</strong> ${esc(p.hint)}<br />
-                <strong>Potential Answer:</strong> ${esc(p.answer)}
+                <strong>Hint:</strong> ${esc(p.hint)}${p.answer ? `<br />
+                <strong>Potential Answer:</strong> ${esc(p.answer)}` : ''}
               </div>
             </article>
           `;
@@ -854,7 +882,7 @@
             if (!box) return;
             const open = box.classList.toggle('hidden') === false;
             btn.setAttribute('aria-expanded', String(open));
-            btn.textContent = open ? 'Hide Hint & Potential Answer' : 'Show Hint & Potential Answer';
+            const hasAns = box.textContent.includes('Potential Answer:'); btn.textContent = open ? (hasAns ? 'Hide Hint & Potential Answer' : 'Hide Hint') : (hasAns ? 'Show Hint & Potential Answer' : 'Show Hint');
           });
         });
       }
@@ -986,7 +1014,9 @@
               <td><code>${esc(sid)}</code></td>
               <td><span class="badge">${esc(p.module)}</span></td>
               <td><span class="badge">${esc(p.difficulty)}</span></td>
-              <td>${esc(p.title)}</td>
+              <td><strong>${esc(p.title)}</strong></td>
+              <td><textarea class="admin-textarea" data-edit-prompt="${esc(sid)}" aria-label="Edit prompt for ${esc(sid)}">${esc(p.prompt)}</textarea></td>
+              <td><textarea class="admin-textarea" data-edit-hint="${esc(sid)}" aria-label="Edit hint for ${esc(sid)}">${esc(p.hint)}</textarea></td>
               <td>
                 <div class="admin-tag-list">
                   ${p.tags.map((t) => `<span class="admin-tag">${esc(t)}<button type="button" data-rm-tag="${esc(sid)}::${esc(t)}" aria-label="Remove tag ${esc(t)}">×</button></span>`).join('')}
@@ -1004,8 +1034,7 @@
             const [sid, tag] = btn.getAttribute('data-rm-tag').split('::');
             const item = getAllPromptsFlat().find((x) => (x.sourceId || x.id) === sid);
             if (!item) return;
-            state.tagDraft[sid] = item.tags.filter((t) => t !== tag);
-            saveAdminDraft();
+            setDraftField(sid, 'tags', item.tags.filter((t) => t !== tag));
             renderAdminTable();
             renderPractice();
             adminMsg(`Removed "${tag}" from ${sid} (local draft saved).`);
@@ -1020,8 +1049,7 @@
           if (!item) return;
           const next = item.tags.slice();
           if (!next.includes(val)) next.push(val);
-          state.tagDraft[sid] = next;
-          saveAdminDraft();
+          setDraftField(sid, 'tags', next);
           renderAdminTable();
           renderPractice();
           adminMsg(`Added "${val}" to ${sid} (local draft saved).`);
@@ -1034,6 +1062,22 @@
             if (e.key === 'Enter') { e.preventDefault(); addTag(inp.getAttribute('data-add-input')); }
           });
         });
+        els.adminTableBody.querySelectorAll('[data-edit-prompt]').forEach((ta) => {
+          ta.addEventListener('input', () => {
+            const sid = ta.getAttribute('data-edit-prompt');
+            setDraftField(sid, 'prompt', ta.value);
+            renderPractice();
+            adminMsg(`Updated question text for ${sid} (local draft saved).`);
+          });
+        });
+        els.adminTableBody.querySelectorAll('[data-edit-hint]').forEach((ta) => {
+          ta.addEventListener('input', () => {
+            const sid = ta.getAttribute('data-edit-hint');
+            setDraftField(sid, 'hint', ta.value);
+            renderPractice();
+            adminMsg(`Updated hint for ${sid} (local draft saved).`);
+          });
+        });
       }
 
       if (IS_ADMIN) {
@@ -1042,9 +1086,10 @@
           renderAdminTable();
         });
         els.adminCopyMdBtn.addEventListener('click', async () => {
-          const lines = ['| # | ID | Module | Level | Title | Tags |', '|---|---|---|---|---|---|'];
+          const mdCell = (v) => String(v ?? '').replace(/\n+/g, ' ').replace(/\|/g, '\\|').trim();
+          const lines = ['| # | ID | Module | Level | Title | Question | Hint | Tags |', '|---|---|---|---|---|---|---|---|'];
           getAllPromptsFlat().forEach((p) => {
-            lines.push(`| ${p.num} | \`${p.sourceId || p.id}\` | ${p.module} | ${p.difficulty} | ${p.title} | ${p.tags.join(', ')} |`);
+            lines.push(`| ${p.num} | \`${p.sourceId || p.id}\` | ${mdCell(p.module)} | ${mdCell(p.difficulty)} | ${mdCell(p.title)} | ${mdCell(p.prompt)} | ${mdCell(p.hint)} | ${mdCell(p.tags.join(', '))} |`);
           });
           const md = lines.join('\n');
           try { await navigator.clipboard.writeText(md); adminMsg('Copied Markdown table to clipboard — paste it into chat anytime.'); }
@@ -1052,18 +1097,20 @@
         });
         els.adminExportCsvBtn.addEventListener('click', () => {
           const csvEsc = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
-          const lines = ['#,ID,Module,Level,Title,Tags'];
+          const lines = ['#,ID,Module,Level,Title,Question,Hint,Tags'];
           getAllPromptsFlat().forEach((p) => {
-            lines.push([p.num, p.sourceId || p.id, p.module, p.difficulty, p.title, p.tags.join('; ')].map(csvEsc).join(','));
+            lines.push([p.num, p.sourceId || p.id, p.module, p.difficulty, p.title, p.prompt, p.hint, p.tags.join('; ')].map(csvEsc).join(','));
           });
-          downloadFile('cine-studio-tags.csv', lines.join('\n'), 'text/csv;charset=utf-8');
+          downloadFile('cine-studio-questions.csv', lines.join('\n'), 'text/csv;charset=utf-8');
           adminMsg('Downloaded cine-studio-tags.csv.');
         });
         els.adminExportJsonBtn.addEventListener('click', () => {
           const patch = {};
-          getAllPromptsFlat().forEach((p) => { patch[p.sourceId || p.id] = p.tags; });
-          downloadFile('cine-studio-tags-patch.json', JSON.stringify(patch, null, 2), 'application/json');
-          adminMsg('Downloaded cine-studio-tags-patch.json.');
+          getAllPromptsFlat().forEach((p) => {
+            patch[p.sourceId || p.id] = { prompt: p.prompt, hint: p.hint, tags: p.tags };
+          });
+          downloadFile('cine-studio-admin-patch.json', JSON.stringify(patch, null, 2), 'application/json');
+          adminMsg('Downloaded cine-studio-admin-patch.json (questions, hints & tags).');
         });
         els.adminResetDraftBtn.addEventListener('click', () => {
           state.tagDraft = {};
