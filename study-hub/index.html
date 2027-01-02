@@ -340,8 +340,30 @@
       outline-offset: 2px;
     }
 
+    .tag-details { margin-top: 8px; border-top: 1px solid var(--border); padding-top: 8px; width: 100%; }
+    .tag-details summary { cursor: pointer; font-size: 0.82rem; font-weight: 600; color: var(--foreground); }
+    .tag-bar { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+    .tag-chip { border: 1px solid var(--border); border-radius: 999px; padding: 3px 10px; font-size: 0.76rem; font-weight: 600; cursor: pointer; font-family: inherit; }
+    .card-tags { display: flex; flex-wrap: wrap; gap: 5px; margin: 4px 0 8px; }
+    .tag-pill { display: inline-block; font-size: 0.72rem; padding: 2px 8px; border-radius: 999px; border: 1px solid var(--border); background: var(--sub); color: var(--muted-foreground); }
+
+    /* Hidden Admin Mode (?admin=1 only) */
+    .admin-card { border-radius: var(--radius); padding: 16px; display: flex; flex-direction: column; gap: 12px; }
+    .admin-toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; padding-bottom: 10px; border-bottom: 1px solid var(--border); }
+    .admin-table-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: var(--radius-sm); }
+    .admin-table { width: 100%; border-collapse: collapse; font-size: 0.82rem; }
+    .admin-table th, .admin-table td { text-align: left; vertical-align: top; padding: 8px 10px; border-bottom: 1px solid var(--border); }
+    .admin-table th { background: var(--sub); font-weight: 700; white-space: nowrap; }
+    .admin-table tr:last-child td { border-bottom: 0; }
+    .admin-tag-list { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; }
+    .admin-tag { display: inline-flex; align-items: center; gap: 4px; padding: 2px 7px; border-radius: 999px; border: 1px solid var(--border); background: var(--sub); font-size: 0.74rem; }
+    .admin-tag button { border: 0; background: transparent; color: inherit; cursor: pointer; font-weight: 700; padding: 0 2px; line-height: 1; }
+    .admin-add-wrap { display: inline-flex; gap: 4px; margin-top: 4px; }
+    .admin-add-input { width: 130px; padding: 2px 6px; font-size: 0.75rem; border: 1px solid var(--border); border-radius: 6px; background: var(--card); color: var(--foreground); }
+    .admin-status { font-size: 0.78rem; color: var(--muted-foreground); }
+
     @media print {
-      .topbar-controls, .tab-bar, .filter-card, .module-actions, .prompt-actions .no-print {
+      .topbar-controls, .tab-bar, .filter-card, .module-actions, .prompt-actions .no-print, .admin-card {
         display: none !important;
       }
       .print-only { display: block; margin-bottom: 12px; }
@@ -396,19 +418,37 @@
 
     <!-- COMBINED PRACTICE TAB -->
     <section id="panelPractice" role="tabpanel" aria-labelledby="tabPracticeBtn">
-      <div class="filter-card surface-card">
-        <div class="filter-row">
-          <label style="font-size:0.82rem;font-weight:600;" for="topicFilter">Topic:</label>
-          <select id="topicFilter" class="select-input">
-            <option value="all">All Topics</option>
-          </select>
+      <div class="filter-card surface-card" style="flex-direction:column;align-items:stretch;">
+        <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;width:100%;">
+          <div class="filter-row">
+            <label style="font-size:0.82rem;font-weight:600;" for="topicFilter">Module:</label>
+            <select id="topicFilter" class="select-input">
+              <option value="all">All Modules</option>
+            </select>
+
+            <label style="font-size:0.82rem;font-weight:600;margin-left:6px;" for="difficultyFilter">Level:</label>
+            <select id="difficultyFilter" class="select-input">
+              <option value="all">All Levels</option>
+              <option value="foundation">Foundation</option>
+              <option value="intermediate">Intermediate</option>
+              <option value="advanced">Advanced</option>
+            </select>
+          </div>
+
+          <div class="filter-row">
+            <button type="button" id="showAllBtn" class="btn btn-active">Show All</button>
+            <button type="button" id="generateQBtn" class="btn btn-idle">Generate Questionnaire</button>
+            <button type="button" id="nextQBtn" class="btn btn-idle hidden">Next Questionnaire</button>
+          </div>
         </div>
 
-        <div class="filter-row">
-          <button type="button" id="showAllBtn" class="btn btn-active">Show All</button>
-          <button type="button" id="generateQBtn" class="btn btn-idle">Generate Questionnaire</button>
-          <button type="button" id="nextQBtn" class="btn btn-idle hidden">Next Questionnaire</button>
-        </div>
+        <details id="tagDetails" class="tag-details">
+          <summary>Filter by Keyword Tags <span id="tagActiveCount" style="color:var(--muted-foreground);font-weight:400;"></span></summary>
+          <div id="tagFilterBar" class="tag-bar" role="group" aria-label="Filter prompts by keyword tags"></div>
+          <div style="margin-top:8px;">
+            <button type="button" id="clearTagsBtn" class="btn btn-idle hidden" style="padding:3px 9px;font-size:0.75rem;">Clear Selected Tags</button>
+          </div>
+        </details>
       </div>
 
       <div id="promptList" class="prompt-list"></div>
@@ -423,6 +463,42 @@
     <section id="panelRefs" class="hidden" role="tabpanel" aria-labelledby="tabRefsBtn">
       <div id="refJumpPills" class="jump-pills"></div>
       <div id="refsContainer"></div>
+    </section>
+
+    <!-- HIDDEN TAG ADMIN PANEL (ONLY activated via ?admin=1 — never shown to students) -->
+    <section id="panelAdmin" class="hidden" aria-label="Tag Admin Mode">
+      <div class="admin-card surface-card">
+        <div class="admin-toolbar">
+          <div>
+            <h2 style="margin:0;font-size:1.15rem;">Tag Admin Mode</h2>
+            <p class="admin-status" style="margin:2px 0 0;">Edits save locally in this browser as a draft only. Export the Markdown table, CSV, or JSON patch to update GitHub.</p>
+          </div>
+          <div class="filter-row">
+            <input id="adminSearchInput" type="search" class="text-input" placeholder="Search title, ID, or tag…" aria-label="Search questions" />
+            <button type="button" id="adminCopyMdBtn" class="btn btn-primary-action">Copy Markdown Table</button>
+            <button type="button" id="adminExportCsvBtn" class="btn btn-idle">Download CSV</button>
+            <button type="button" id="adminExportJsonBtn" class="btn btn-idle">Download Tag Patch (JSON)</button>
+            <button type="button" id="adminResetDraftBtn" class="btn btn-idle">Reset Draft</button>
+          </div>
+        </div>
+        <div id="adminFeedback" class="admin-status" role="status" aria-live="polite"></div>
+        <datalist id="allTagsDatalist"></datalist>
+        <div class="admin-table-wrap">
+          <table class="admin-table">
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>ID</th>
+                <th>Module</th>
+                <th>Level</th>
+                <th>Title</th>
+                <th>Tags (edit draft)</th>
+              </tr>
+            </thead>
+            <tbody id="adminTableBody"></tbody>
+          </table>
+        </div>
+      </div>
     </section>
 
     <footer class="site-footer">
@@ -450,14 +526,25 @@
       const allModules = curriculum.modules || [];
       const NOTES_KEY = 'cine_studio_hub_notes_v1';
 
+      const IS_ADMIN = new URLSearchParams(window.location.search).get('admin') === '1';
+      const ADMIN_DRAFT_KEY = 'cs_tag_admin_draft_v1';
+
       const state = {
-        tab: 'practice',       // 'practice' | 'modules' | 'refs'
+        tab: IS_ADMIN ? 'admin' : 'practice',
         topic: 'all',
+        difficulty: 'all',
+        selectedTags: [],
         view: 'all',           // 'all' | 'questionnaire'
         seenIds: [],
         currentIds: null,
-        notes: {}
+        notes: {},
+        adminSearch: '',
+        tagDraft: {}           // { [sourceId]: [tags...] } saved locally only in Admin Mode
       };
+
+      if (IS_ADMIN) {
+        try { state.tagDraft = JSON.parse(localStorage.getItem(ADMIN_DRAFT_KEY) || '{}') || {}; } catch (_) {}
+      }
 
       try {
         const saved = localStorage.getItem(NOTES_KEY);
@@ -473,6 +560,19 @@
         panelRefs: document.getElementById('panelRefs'),
         modulesGrid: document.getElementById('modulesGrid'),
         topicFilter: document.getElementById('topicFilter'),
+        difficultyFilter: document.getElementById('difficultyFilter'),
+        tagFilterBar: document.getElementById('tagFilterBar'),
+        tagActiveCount: document.getElementById('tagActiveCount'),
+        clearTagsBtn: document.getElementById('clearTagsBtn'),
+        panelAdmin: document.getElementById('panelAdmin'),
+        adminSearchInput: document.getElementById('adminSearchInput'),
+        adminCopyMdBtn: document.getElementById('adminCopyMdBtn'),
+        adminExportCsvBtn: document.getElementById('adminExportCsvBtn'),
+        adminExportJsonBtn: document.getElementById('adminExportJsonBtn'),
+        adminResetDraftBtn: document.getElementById('adminResetDraftBtn'),
+        adminFeedback: document.getElementById('adminFeedback'),
+        allTagsDatalist: document.getElementById('allTagsDatalist'),
+        adminTableBody: document.getElementById('adminTableBody'),
         showAllBtn: document.getElementById('showAllBtn'),
         generateQBtn: document.getElementById('generateQBtn'),
         nextQBtn: document.getElementById('nextQBtn'),
@@ -495,13 +595,31 @@
         try { localStorage.setItem(NOTES_KEY, JSON.stringify(state.notes)); } catch (_) {}
       }
 
+      let tabAdminBtn = null;
+      if (IS_ADMIN) {
+        const tablist = document.querySelector('[role="tablist"]');
+        if (tablist) {
+          tabAdminBtn = document.createElement('button');
+          tabAdminBtn.type = 'button';
+          tabAdminBtn.id = 'tabAdminBtn';
+          tabAdminBtn.setAttribute('role', 'tab');
+          tabAdminBtn.setAttribute('aria-selected', 'false');
+          tabAdminBtn.className = 'btn-idle';
+          tabAdminBtn.textContent = 'Tag Admin';
+          tablist.appendChild(tabAdminBtn);
+          tabAdminBtn.addEventListener('click', () => setTab('admin'));
+        }
+      }
+
       function setTab(tab) {
+        if (tab === 'admin' && !IS_ADMIN) tab = 'practice';
         state.tab = tab;
         const map = [
           ['practice', els.tabPracticeBtn, els.panelPractice],
           ['modules', els.tabModulesBtn, els.panelModules],
           ['refs', els.tabRefsBtn, els.panelRefs]
         ];
+        if (IS_ADMIN && tabAdminBtn) map.push(['admin', tabAdminBtn, els.panelAdmin]);
         map.forEach(([k, btn, panel]) => {
           const active = k === tab;
           btn.classList.toggle('btn-active', active);
@@ -509,6 +627,7 @@
           btn.setAttribute('aria-selected', String(active));
           panel.classList.toggle('hidden', !active);
         });
+        if (tab === 'admin' && IS_ADMIN) renderAdminTable();
       }
 
       function populateTopicFilter() {
@@ -577,15 +696,67 @@
         return copy;
       }
 
-      function getFilteredPrompts() {
-        const list = [];
+      function getEffectiveTags(p) {
+        const key = p.sourceId || p.id;
+        if (IS_ADMIN && Array.isArray(state.tagDraft[key])) return state.tagDraft[key].slice();
+        return Array.isArray(p.tags) ? p.tags.slice() : [];
+      }
+
+      function getAllPromptsFlat() {
+        const out = [];
+        let num = 0;
         allModules.forEach((mod) => {
-          if (state.topic !== 'all' && mod.id !== state.topic) return;
           mod.prompts.forEach((p) => {
-            list.push({ ...p, moduleId: mod.id, moduleTitle: mod.shortTitle, toolUrl: mod.toolUrl });
+            num += 1;
+            out.push({
+              ...p,
+              num,
+              moduleId: mod.id,
+              moduleTitle: mod.shortTitle,
+              toolUrl: mod.toolUrl,
+              tags: getEffectiveTags(p)
+            });
           });
         });
-        return list;
+        return out;
+      }
+
+      function getAllUniqueTags() {
+        const set = new Set();
+        getAllPromptsFlat().forEach((p) => p.tags.forEach((t) => set.add(t)));
+        return [...set].sort((a, b) => a.localeCompare(b));
+      }
+
+      function renderTagFilters() {
+        const allTags = getAllUniqueTags();
+        els.tagActiveCount.textContent = state.selectedTags.length
+          ? `(${state.selectedTags.length} selected)`
+          : '';
+        els.clearTagsBtn.classList.toggle('hidden', state.selectedTags.length === 0);
+        els.tagFilterBar.innerHTML = allTags.map((tag) => {
+          const active = state.selectedTags.includes(tag);
+          return `<button type="button" class="tag-chip ${active ? 'btn-active' : 'btn-idle'}" data-filter-tag="${esc(tag)}" aria-pressed="${active}">${esc(tag)}</button>`;
+        }).join('');
+        els.tagFilterBar.querySelectorAll('[data-filter-tag]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const tag = btn.getAttribute('data-filter-tag');
+            const idx = state.selectedTags.indexOf(tag);
+            if (idx >= 0) state.selectedTags.splice(idx, 1);
+            else state.selectedTags.push(tag);
+            state.seenIds = [];
+            if (state.view === 'questionnaire') pickQuestionnaire(true);
+            else { state.currentIds = null; renderPractice(); }
+          });
+        });
+      }
+
+      function getFilteredPrompts() {
+        return getAllPromptsFlat().filter((p) => {
+          if (state.topic !== 'all' && p.moduleId !== state.topic) return false;
+          if (state.difficulty !== 'all' && p.difficulty !== state.difficulty) return false;
+          if (state.selectedTags.length && !state.selectedTags.every((t) => p.tags.includes(t))) return false;
+          return true;
+        });
       }
 
       function pickQuestionnaire(resetPool = false) {
@@ -612,6 +783,7 @@
       }
 
       function renderPractice() {
+        renderTagFilters();
         const matching = getFilteredPrompts();
         const isQ = state.view === 'questionnaire' && Array.isArray(state.currentIds);
         const shown = isQ
@@ -637,10 +809,11 @@
               <div class="prompt-head">
                 <h3>${esc(p.title)}</h3>
                 <div class="prompt-badges">
-                  <span class="badge">${esc(p.moduleTitle)}</span>
+                  <span class="badge">${esc(p.module || p.moduleTitle)}</span>
                   <span class="badge">${esc(p.difficulty)}</span>
                 </div>
               </div>
+              ${p.tags && p.tags.length ? `<div class="card-tags">${p.tags.map((t) => `<span class="tag-pill">${esc(t)}</span>`).join('')}</div>` : ''}
               <p class="prompt-text">${esc(p.prompt)}</p>
               <textarea class="prompt-notes" data-note-id="${esc(p.id)}" placeholder="Write your observations or working notes here (auto-saved & printable)...">${esc(noteVal)}</textarea>
               <div class="prompt-actions">
@@ -747,6 +920,147 @@
         window.print();
       });
 
+      els.difficultyFilter.addEventListener('change', (e) => {
+        state.difficulty = e.target.value;
+        state.seenIds = [];
+        if (state.view === 'questionnaire') pickQuestionnaire(true);
+        else { state.currentIds = null; renderPractice(); }
+      });
+
+      els.clearTagsBtn.addEventListener('click', () => {
+        state.selectedTags = [];
+        state.seenIds = [];
+        state.currentIds = null;
+        renderPractice();
+      });
+
+      // ----- Hidden Tag Admin Mode (?admin=1 only) -----
+      function saveAdminDraft() {
+        try { localStorage.setItem(ADMIN_DRAFT_KEY, JSON.stringify(state.tagDraft)); } catch (_) {}
+      }
+      function adminMsg(text) {
+        if (els.adminFeedback) els.adminFeedback.textContent = text;
+      }
+      function downloadFile(filename, content, mime) {
+        const blob = new Blob([content], { type: mime });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 500);
+      }
+      function renderAdminTable() {
+        if (!IS_ADMIN) return;
+        const allTags = getAllUniqueTags();
+        els.allTagsDatalist.innerHTML = allTags.map((t) => `<option value="${esc(t)}"></option>`).join('');
+        const q = (state.adminSearch || '').trim().toLowerCase();
+        const rows = getAllPromptsFlat().filter((p) => {
+          if (!q) return true;
+          return p.title.toLowerCase().includes(q)
+            || String(p.sourceId || p.id).toLowerCase().includes(q)
+            || p.module.toLowerCase().includes(q)
+            || p.difficulty.toLowerCase().includes(q)
+            || p.tags.some((t) => t.toLowerCase().includes(q));
+        });
+        els.adminTableBody.innerHTML = rows.map((p) => {
+          const sid = p.sourceId || p.id;
+          return `
+            <tr>
+              <td><strong>#${p.num}</strong></td>
+              <td><code>${esc(sid)}</code></td>
+              <td><span class="badge">${esc(p.module)}</span></td>
+              <td><span class="badge">${esc(p.difficulty)}</span></td>
+              <td>${esc(p.title)}</td>
+              <td>
+                <div class="admin-tag-list">
+                  ${p.tags.map((t) => `<span class="admin-tag">${esc(t)}<button type="button" data-rm-tag="${esc(sid)}::${esc(t)}" aria-label="Remove tag ${esc(t)}">×</button></span>`).join('')}
+                </div>
+                <div class="admin-add-wrap">
+                  <input type="text" list="allTagsDatalist" class="admin-add-input" data-add-input="${esc(sid)}" placeholder="Add tag…" />
+                  <button type="button" class="btn btn-idle" style="padding:2px 7px;font-size:0.74rem;" data-add-btn="${esc(sid)}">+ Add</button>
+                </div>
+              </td>
+            </tr>`;
+        }).join('');
+
+        els.adminTableBody.querySelectorAll('[data-rm-tag]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const [sid, tag] = btn.getAttribute('data-rm-tag').split('::');
+            const item = getAllPromptsFlat().find((x) => (x.sourceId || x.id) === sid);
+            if (!item) return;
+            state.tagDraft[sid] = item.tags.filter((t) => t !== tag);
+            saveAdminDraft();
+            renderAdminTable();
+            renderPractice();
+            adminMsg(`Removed "${tag}" from ${sid} (local draft saved).`);
+          });
+        });
+
+        const addTag = (sid) => {
+          const inp = els.adminTableBody.querySelector(`[data-add-input="${sid}"]`);
+          const val = (inp && inp.value || '').trim();
+          if (!val) return;
+          const item = getAllPromptsFlat().find((x) => (x.sourceId || x.id) === sid);
+          if (!item) return;
+          const next = item.tags.slice();
+          if (!next.includes(val)) next.push(val);
+          state.tagDraft[sid] = next;
+          saveAdminDraft();
+          renderAdminTable();
+          renderPractice();
+          adminMsg(`Added "${val}" to ${sid} (local draft saved).`);
+        };
+        els.adminTableBody.querySelectorAll('[data-add-btn]').forEach((btn) => {
+          btn.addEventListener('click', () => addTag(btn.getAttribute('data-add-btn')));
+        });
+        els.adminTableBody.querySelectorAll('[data-add-input]').forEach((inp) => {
+          inp.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') { e.preventDefault(); addTag(inp.getAttribute('data-add-input')); }
+          });
+        });
+      }
+
+      if (IS_ADMIN) {
+        els.adminSearchInput.addEventListener('input', (e) => {
+          state.adminSearch = e.target.value;
+          renderAdminTable();
+        });
+        els.adminCopyMdBtn.addEventListener('click', async () => {
+          const lines = ['| # | ID | Module | Level | Title | Tags |', '|---|---|---|---|---|---|'];
+          getAllPromptsFlat().forEach((p) => {
+            lines.push(`| ${p.num} | \`${p.sourceId || p.id}\` | ${p.module} | ${p.difficulty} | ${p.title} | ${p.tags.join(', ')} |`);
+          });
+          const md = lines.join('\n');
+          try { await navigator.clipboard.writeText(md); adminMsg('Copied Markdown table to clipboard — paste it into chat anytime.'); }
+          catch (_) { downloadFile('cine-studio-tags.md', md, 'text/markdown'); adminMsg('Downloaded cine-studio-tags.md.'); }
+        });
+        els.adminExportCsvBtn.addEventListener('click', () => {
+          const csvEsc = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
+          const lines = ['#,ID,Module,Level,Title,Tags'];
+          getAllPromptsFlat().forEach((p) => {
+            lines.push([p.num, p.sourceId || p.id, p.module, p.difficulty, p.title, p.tags.join('; ')].map(csvEsc).join(','));
+          });
+          downloadFile('cine-studio-tags.csv', lines.join('\n'), 'text/csv;charset=utf-8');
+          adminMsg('Downloaded cine-studio-tags.csv.');
+        });
+        els.adminExportJsonBtn.addEventListener('click', () => {
+          const patch = {};
+          getAllPromptsFlat().forEach((p) => { patch[p.sourceId || p.id] = p.tags; });
+          downloadFile('cine-studio-tags-patch.json', JSON.stringify(patch, null, 2), 'application/json');
+          adminMsg('Downloaded cine-studio-tags-patch.json.');
+        });
+        els.adminResetDraftBtn.addEventListener('click', () => {
+          state.tagDraft = {};
+          saveAdminDraft();
+          renderAdminTable();
+          renderPractice();
+          adminMsg('Cleared local draft tags; showing live GitHub tags.');
+        });
+      }
+
       // Init
       window.CineStudioShell.initFooter();
       populateTopicFilter();
@@ -754,6 +1068,7 @@
       renderPractice();
       renderReferences();
       syncPrintBodyClass();
+      if (IS_ADMIN) setTab('admin');
 
       window.CineStudioShell.registerSW('./sw.js');
     })();

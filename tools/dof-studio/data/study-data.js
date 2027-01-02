@@ -22,6 +22,8 @@ window.DOF_DATA = window.DOF_DATA || {};
     // ---- FOUNDATION (4) ----
     {
       id: 'art-limitations',
+      module: 'DOF',
+      tags: ['DOF', 'Storytelling', 'ISO / Noise', 'Exposure', 'Lenses'],
       topic: 'story',
       difficulty: 'foundation',
       title: 'Technical Artifacts as Film Language',
@@ -32,6 +34,8 @@ window.DOF_DATA = window.DOF_DATA || {};
     },
     {
       id: 'shallow-ws-deep-cu',
+      module: 'DOF',
+      tags: ['DOF', 'Aperture', 'Focal Length', 'Focus Distance', 'Sensors', 'Framing', 'Shot Size'],
       topic: 'core',
       difficulty: 'foundation',
       title: 'Breaking the Stereotype: Shallow WS & Deep CU',
@@ -43,6 +47,8 @@ window.DOF_DATA = window.DOF_DATA || {};
     },
     {
       id: 'phone-portrait-mode',
+      module: 'DOF',
+      tags: ['DOF', 'Smartphones', 'Sensors', 'Focal Length', 'Framing'],
       topic: 'sensors',
       difficulty: 'foundation',
       title: 'Why Smartphones Need “Portrait” Mode',
@@ -53,6 +59,8 @@ window.DOF_DATA = window.DOF_DATA || {};
     },
     {
       id: 'small-sensor-camcorders',
+      module: 'DOF',
+      tags: ['DOF', 'Historical Gear', 'Sensors', 'Focal Length', 'Aperture'],
       topic: 'sensors',
       difficulty: 'foundation',
       title: 'Old Video Cameras: VHS, Hi8 & miniDV',
@@ -64,6 +72,8 @@ window.DOF_DATA = window.DOF_DATA || {};
     },
     {
       id: 'monsters-35mm-adapter',
+      module: 'DOF',
+      tags: ['DOF', 'Historical Gear', 'Adapters', 'Lenses', 'Sensors', 'Focusing'],
       topic: 'sensors',
       difficulty: 'intermediate',
       title: 'Workaround: 35 mm Lens Adapters (“Monsters”)',
@@ -74,6 +84,8 @@ window.DOF_DATA = window.DOF_DATA || {};
     },
     {
       id: 'move-closer-experiment',
+      module: 'DOF',
+      tags: ['DOF', 'Focus Distance', 'Aperture', 'Framing'],
       topic: 'core',
       difficulty: 'foundation',
       title: 'Hands-On Distance Experiment',
@@ -87,6 +99,8 @@ window.DOF_DATA = window.DOF_DATA || {};
     // ---- INTERMEDIATE (4) ----
     {
       id: 'why-ws-deep-easy',
+      module: 'DOF',
+      tags: ['DOF', 'Focal Length', 'Focus Distance', 'Shot Size', 'Sensors'],
       topic: 'core',
       difficulty: 'intermediate',
       title: 'Why Is a Deep WS Easy — and a Shallow WS Hard?',
@@ -98,6 +112,8 @@ window.DOF_DATA = window.DOF_DATA || {};
     },
     {
       id: 'deep-focus-craft',
+      module: 'DOF',
+      tags: ['DOF', 'Deep Focus', 'Storytelling', 'Framing', 'Blocking', 'Shot Size'],
       topic: 'story',
       difficulty: 'intermediate',
       title: 'Why Deep Focus Tests Craft',
@@ -109,6 +125,8 @@ window.DOF_DATA = window.DOF_DATA || {};
     },
     {
       id: 'rack-vs-deep-staging',
+      module: 'DOF',
+      tags: ['DOF', 'Rack Focus', 'Deep Focus', 'Focusing', 'Blocking', 'Storytelling'],
       topic: 'rack',
       difficulty: 'intermediate',
       title: 'Rack Focus vs. Deep Staging in Depth',
@@ -120,6 +138,8 @@ window.DOF_DATA = window.DOF_DATA || {};
     },
     {
       id: 'macro-apertures-tradeoffs',
+      module: 'DOF',
+      tags: ['DOF', 'Macro', 'Aperture', 'Diffraction', 'Exposure', 'ISO / Noise', 'Circle of Confusion'],
       topic: 'diffraction',
       difficulty: 'intermediate',
       title: 'Macro Photography: f/11–f/32 & Its Side-Effects',
@@ -133,6 +153,8 @@ window.DOF_DATA = window.DOF_DATA || {};
     // ---- ADVANCED (4) ----
     {
       id: 'blurred-attention-tension',
+      module: 'DOF',
+      tags: ['DOF', 'Storytelling', 'Framing', 'Focus Distance', 'Blocking'],
       topic: 'story',
       difficulty: 'advanced',
       title: 'Drawing Attention to the Out-of-Focus Frame',
@@ -144,6 +166,8 @@ window.DOF_DATA = window.DOF_DATA || {};
     },
     {
       id: 'editing-reading-time',
+      module: 'DOF',
+      tags: ['DOF', 'Editing', 'Deep Focus', 'Shot Size', 'Storytelling'],
       topic: 'rack',
       difficulty: 'advanced',
       title: 'Editing Rhythm: Deep WS vs. Shallow CU',
@@ -154,6 +178,8 @@ window.DOF_DATA = window.DOF_DATA || {};
     },
     {
       id: 'coc-viewing-distance',
+      module: 'DOF',
+      tags: ['DOF', 'Circle of Confusion', 'Viewing Distance', 'On-Set Workflow', 'Focusing', 'Smartphones'],
       topic: 'sensors',
       difficulty: 'advanced',
       title: 'Display Size, Viewing Distance & CoC',
@@ -164,6 +190,8 @@ window.DOF_DATA = window.DOF_DATA || {};
     },
     {
       id: 'anamorphic-feel',
+      module: 'DOF',
+      tags: ['DOF', 'Anamorphic', 'Lenses', 'Bokeh', 'Focal Length', 'VFX', 'Circle of Confusion'],
       topic: 'anamorphic',
       difficulty: 'advanced',
       title: 'Why Anamorphic “Feels” Shallower & VFX Blur',

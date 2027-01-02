@@ -1,4 +1,4 @@
-const CACHE_VERSION = 'study-hub-v5';
+const CACHE_VERSION = 'study-hub-v6';
 const ASSETS = [
   './',
   './index.html',

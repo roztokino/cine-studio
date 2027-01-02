@@ -3,9 +3,12 @@
  * (single source of truth — no duplicated question text).
  */
 (() => {
-  const mapPrompts = (list, idPrefix = '') => (list || []).map((q) => ({
+  const mapPrompts = (list, idPrefix = '', defaultModule = '') => (list || []).map((q) => ({
     id: idPrefix && !String(q.id).startsWith(idPrefix) ? `${idPrefix}${q.id}` : q.id,
+    sourceId: q.id,
+    module: q.module || defaultModule,
     difficulty: q.difficulty || 'foundation',
+    tags: Array.isArray(q.tags) ? q.tags.slice() : (defaultModule ? [defaultModule] : []),
     title: q.title,
     prompt: q.prompt,
     hint: q.hint || '',
@@ -36,7 +39,7 @@
           { term: 'Entrance pupil diameter', formula: 'D = f / N', note: 'Controls background blur magnitude at infinity for a given angle of view.' },
           { term: 'Airy disc (diffraction)', formula: 'd ≈ 2.44 · λ · N', note: 'At small apertures (f/11–f/32), diffraction softens fine detail.' }
         ],
-        prompts: mapPrompts(dofQuestions, 'dof-')
+        prompts: mapPrompts(dofQuestions, 'dof-', 'DOF')
       },
       {
         id: 'colour-temp-studio',
@@ -57,7 +60,7 @@
           { term: '80A cooling filter', formula: '−131 mired (~2 stops loss)', note: 'Used on daylight stock (5600K) shooting under tungsten (3200K).' },
           { term: 'CTO / CTB & Wratten shifts', formula: 'Full CTO ≈ +131 · Full CTB ≈ −131', note: 'Mired values add linearly across filters and sources.' }
         ],
-        prompts: mapPrompts(ctQuestions, '')
+        prompts: mapPrompts(ctQuestions, '', 'WB')
       }
     ]
   };

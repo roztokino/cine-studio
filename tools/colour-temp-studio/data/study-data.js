@@ -7,6 +7,8 @@ window.CT_DATA = window.CT_DATA || {};
   const STUDY_QUESTIONS = [
     {
       id: 'ct-neutralise-tungsten',
+      module: 'WB',
+      tags: ['WB', 'Colour Temperature', 'Kelvin', 'Tungsten', 'Daylight', 'Medium Grey', 'Skin Tones'],
       difficulty: 'foundation',
       topic: 'wb',
       title: 'Neutralising a Tungsten Interior',
@@ -18,6 +20,8 @@ window.CT_DATA = window.CT_DATA || {};
     },
     {
       id: 'ct-tungsten-film-outside',
+      module: 'WB',
+      tags: ['WB', 'Colour Temperature', 'Film Stock', 'Filters', 'Mired', 'Tungsten', 'Daylight', 'Skin Tones', 'Exposure'],
       difficulty: 'intermediate',
       topic: 'film',
       title: 'Shooting Tungsten Film Outside',
@@ -29,6 +33,8 @@ window.CT_DATA = window.CT_DATA || {};
     },
     {
       id: 'ct-mixed-daylight-practical',
+      module: 'WB',
+      tags: ['WB', 'Colour Temperature', 'Mixed Lighting', 'Kelvin', 'Daylight', 'Tungsten'],
       difficulty: 'advanced',
       topic: 'mixed',
       title: 'Solving Mixed Daylight & Practical Light',
@@ -40,6 +46,8 @@ window.CT_DATA = window.CT_DATA || {};
     },
     {
       id: 'ct-green-spikes-skin',
+      module: 'WB',
+      tags: ['WB', 'Mixed Lighting', 'Fluorescent / Green Spike', 'Skin Tones', 'Vectorscope', 'Filters'],
       difficulty: 'advanced',
       topic: 'mixed',
       title: 'Green Spikes & Dual Skin Tones',
