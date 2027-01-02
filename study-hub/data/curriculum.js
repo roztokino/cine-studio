@@ -85,12 +85,7 @@
           'Apply practical focus-pulling judgement: non-linear focus rings, optical workarounds (diopters, split-field, tilt-shift), and peaking vs. watching actors.',
           'Protect the camera and crew safely without creating new hazards (heat inside rain bags, live airbags, rigging checks).'
         ],
-        references: [
-          { term: 'Schedule & Call Sheet', formula: 'Hoser, Section 2a (p. 22)', note: 'Flag complex lighting or rigging setups early so the schedule stays realistic.' },
-          { term: 'Focus Ring Non-Linearity', formula: 'Hoser, Section 2b (pp. 39, 43)', note: 'Close-range marks are spaced far wider on the barrel than distant marks.' },
-          { term: 'Slating & End Boards', formula: 'Hoser, Section 2b (pp. 43–45)', note: 'Mark P/U for pick-ups; hold end boards upside down to signal tail slates.' },
-          { term: 'Equipment Protection', formula: 'Hoser, Section 2a (pp. 34–36)', note: 'Vent rain bags against overheating; have the Key Grip verify vehicle/overhead rigging.' }
-        ],
+        references: [],
         prompts: mapPrompts(ppQuestions, '', 'Professional Practice')
       },
       {
