@@ -2696,6 +2696,19 @@
                 <span class="level-badge">${escCt(level)}</span>
               </div>
               <p>${escCt(q.prompt)}</p>
+              ${(() => {
+                const srcs = Array.isArray(q.sources) ? q.sources : (q.source ? [q.source] : []);
+                if (!srcs.length) return '';
+                const items = srcs.map((s) => {
+                  const lbl = typeof s === 'string' ? s : (s && s.label) || '';
+                  const url = s && typeof s === 'object' ? s.url : '';
+                  if (!lbl) return '';
+                  return url
+                    ? `"<a href="${escCt(url)}" target="_blank" rel="noopener noreferrer">${escCt(lbl)}</a>"`
+                    : `"${escCt(lbl)}"`;
+                }).filter(Boolean).join('; ');
+                return items ? `<p style="font-size:0.84rem;color:var(--muted-foreground);margin-top:-2px;"><strong>Further recommended reading:</strong> ${items}</p>` : '';
+              })()}
               ${q.demo ? `<div class="demo-row"><button type="button" class="btn-demo btn-idle" data-demo="${escCt(q.demo)}" data-from="practice">${escCt(q.demoLabel || 'Show in Window ↓')}</button></div>` : ''}
               <textarea class="practice-notes" data-ct-note="${escCt(q.id)}" placeholder="Write your observations here (auto-saves &amp; prints cleanly)...">${escCt(savedVal)}</textarea>
               <div class="saved-row">

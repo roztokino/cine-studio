@@ -815,6 +815,19 @@
               </div>
               ${p.tags && p.tags.length ? `<div class="card-tags">${p.tags.map((t) => `<span class="tag-pill">${esc(t)}</span>`).join('')}</div>` : ''}
               <p class="prompt-text">${esc(p.prompt)}</p>
+              ${(() => {
+                const srcs = Array.isArray(p.sources) ? p.sources : (p.source ? [p.source] : []);
+                if (!srcs.length) return '';
+                const items = srcs.map((s) => {
+                  const lbl = typeof s === 'string' ? s : (s && s.label) || '';
+                  const url = s && typeof s === 'object' ? s.url : '';
+                  if (!lbl) return '';
+                  return url
+                    ? `"<a href="${esc(url)}" target="_blank" rel="noopener noreferrer">${esc(lbl)}</a>"`
+                    : `"${esc(lbl)}"`;
+                }).filter(Boolean).join('; ');
+                return items ? `<p class="prompt-text" style="font-size:0.84rem;color:var(--muted-foreground);"><strong>Further recommended reading:</strong> ${items}</p>` : '';
+              })()}
               <textarea class="prompt-notes" data-note-id="${esc(p.id)}" placeholder="Write your observations or working notes here (auto-saved & printable)...">${esc(noteVal)}</textarea>
               <div class="prompt-actions">
                 <button type="button" class="btn btn-idle no-print" data-toggle-ans="${esc(ansId)}" aria-expanded="false">Show Hint &amp; Potential Answer</button>

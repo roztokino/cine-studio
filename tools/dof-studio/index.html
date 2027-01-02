@@ -6563,6 +6563,20 @@
         </div>`;
     };
 
+    const renderReadingLine = (q, cls = 'text-xs text-[var(--muted-foreground)]') => {
+      const srcs = Array.isArray(q.sources) ? q.sources : (q.source ? [q.source] : []);
+      if (!srcs.length) return '';
+      const items = srcs.map((s) => {
+        const lbl = typeof s === 'string' ? s : (s && s.label) || '';
+        const url = s && typeof s === 'object' ? s.url : '';
+        if (!lbl) return '';
+        return url
+          ? `"<a href="${escHtml(url)}" target="_blank" rel="noopener noreferrer" class="underline">${escHtml(lbl)}</a>"`
+          : `"${escHtml(lbl)}"`;
+      }).filter(Boolean).join('; ');
+      return items ? `<p class="${cls}"><strong>Further recommended reading:</strong> ${items}</p>` : '';
+    };
+
     const getVisiblePracticeQuestions = () => {
       if (studyState.quizIds && studyState.quizIds.length) {
         return studyState.quizIds.map(id => STUDY_QUESTIONS.find(x => x.id === id)).filter(Boolean);
@@ -6594,6 +6608,7 @@
               <span class="pq-badge">${escHtml(STUDY_DIFFICULTIES[q.difficulty] || q.difficulty)} · ${escHtml(STUDY_TOPICS[q.topic] || q.topic)}</span>
             </div>
             <p class="pq-prompt">${escHtml(q.prompt)}</p>
+            ${renderReadingLine(q, 'pq-meta')}
             ${ansHtml}
             ${snapHtml}
             ${modelHtml}
@@ -6655,6 +6670,7 @@
             </div>
           </div>
           <p class="text-xs sm:text-sm leading-relaxed">${escHtml(q.prompt)}</p>
+          ${renderReadingLine(q)}
           <textarea rows="3" data-sq-text="${escHtml(q.id)}" placeholder="Write your thoughts, observations, or scene notes here (saved automatically &amp; included in Print / Save PDF)…" class="w-full rounded-md px-2.5 py-1.5 text-xs">${escHtml(r.value)}</textarea>
           ${r.setupNote ? `<div class="text-[11px] font-mono text-[var(--muted-foreground)]">Recorded setup: ${escHtml(r.setupNote)}</div>` : ''}
           <div class="flex flex-wrap items-center justify-between gap-1.5 pt-0.5">

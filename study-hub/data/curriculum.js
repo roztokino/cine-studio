@@ -3,12 +3,20 @@
  * (single source of truth — no duplicated question text).
  */
 (() => {
+  const normalizeSources = (q) => {
+    const raw = Array.isArray(q.sources) ? q.sources : (q.source ? [q.source] : []);
+    return raw
+      .map((s) => (typeof s === 'string' ? { label: s.trim() } : { label: String((s && s.label) || '').trim(), url: (s && s.url) || '' }))
+      .filter((s) => s.label.length > 0);
+  };
+
   const mapPrompts = (list, idPrefix = '', defaultModule = '') => (list || []).map((q) => ({
     id: idPrefix && !String(q.id).startsWith(idPrefix) ? `${idPrefix}${q.id}` : q.id,
     sourceId: q.id,
     module: q.module || defaultModule,
     difficulty: q.difficulty || 'foundation',
     tags: Array.isArray(q.tags) ? q.tags.slice() : (defaultModule ? [defaultModule] : []),
+    sources: normalizeSources(q),
     title: q.title,
     prompt: q.prompt,
     hint: q.hint || '',
