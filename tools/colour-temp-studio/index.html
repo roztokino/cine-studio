@@ -2711,14 +2711,27 @@
               })()}
               ${q.demo ? `<div class="demo-row"><button type="button" class="btn-demo btn-idle" data-demo="${escCt(q.demo)}" data-from="practice">${escCt(q.demoLabel || 'Show in Window ↓')}</button></div>` : ''}
               <textarea class="practice-notes" data-ct-note="${escCt(q.id)}" placeholder="Write your observations here (auto-saves &amp; prints cleanly)...">${escCt(savedVal)}</textarea>
+              ${(() => {
+                const _s = String(savedVal || '').trim();
+                const _chars = _s.length;
+                const _words = _s ? _s.split(/\s+/).filter(Boolean).length : 0;
+                const _unlocked = _chars >= 120 || _words >= 25;
+                const hintId = `ctHint-${q.id}`;
+                return `
               <div class="saved-row">
-                <button type="button" class="meta-btn btn-idle" data-toggle-answer="${ansId}" aria-expanded="false">Show Hint &amp; Potential Answer</button>
+                <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;">
+                  <button type="button" class="meta-btn btn-idle" data-ct-toggle-hint="${hintId}" aria-expanded="false">Show Hint</button>
+                  ${q.modelAnswer ? `<button type="button" class="meta-btn btn-idle" data-toggle-answer="${ansId}" data-ct-ans-for="${escCt(q.id)}" aria-expanded="false" ${_unlocked ? '' : 'disabled style="opacity:0.65;cursor:not-allowed;"'}>${_unlocked ? 'Show Potential Answer' : `Write an attempt to unlock answer (${_words}/25 words · ${_chars}/120 chars)`}</button>` : ''}
+                </div>
                 <span class="saved-indicator${savedVal.trim() ? ' visible' : ''}" data-ct-saved="${escCt(q.id)}">✓ Saved</span>
               </div>
-              <div id="${ansId}" class="practice-answer hidden">
-                <strong>Hint:</strong> ${escCt(q.hint)}<br />
-                <strong>Potential Answer:</strong> ${escCt(q.modelAnswer)}
+              <div id="${hintId}" class="practice-answer hidden">
+                <strong>Hint:</strong> ${escCt(q.hint)}
               </div>
+              ${q.modelAnswer ? `<div id="${ansId}" class="practice-answer hidden">
+                <strong>Potential Answer:</strong> ${escCt(q.modelAnswer)}
+              </div>` : ''}`;
+              })()}
             </article>`;
         }).join('');
 
@@ -2728,6 +2741,25 @@
             const id = ta.getAttribute('data-ct-note');
             const badge = practiceList.querySelector(`[data-ct-saved="${id}"]`);
             ctNotes[id] = ta.value;
+            const ansBtn = practiceList.querySelector(`[data-ct-ans-for="${id}"]`);
+            if (ansBtn) {
+              const s = ta.value.trim();
+              const chars = s.length;
+              const words = s ? s.split(/\s+/).filter(Boolean).length : 0;
+              const unlocked = chars >= 120 || words >= 25;
+              const box = document.getElementById(ansBtn.getAttribute('data-toggle-answer'));
+              ansBtn.disabled = !unlocked;
+              ansBtn.style.opacity = unlocked ? '' : '0.65';
+              ansBtn.style.cursor = unlocked ? '' : 'not-allowed';
+              if (!unlocked && box) {
+                box.classList.add('hidden');
+                ansBtn.setAttribute('aria-expanded', 'false');
+              }
+              const isOpen = unlocked && box && !box.classList.contains('hidden');
+              ansBtn.textContent = unlocked
+                ? (isOpen ? 'Hide Potential Answer' : 'Show Potential Answer')
+                : `Write an attempt to unlock answer (${words}/25 words · ${chars}/120 chars)`;
+            }
             clearTimeout(timer);
             timer = setTimeout(() => {
               try { localStorage.setItem(CT_NOTES_KEY, JSON.stringify(ctNotes)); } catch (_) {}
@@ -2751,13 +2783,24 @@
         });
       });
 
+      document.querySelectorAll('[data-ct-toggle-hint]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const target = document.getElementById(btn.getAttribute('data-ct-toggle-hint'));
+          if (!target) return;
+          const open = target.classList.toggle('hidden') === false;
+          btn.setAttribute('aria-expanded', String(open));
+          btn.textContent = open ? 'Hide Hint' : 'Show Hint';
+        });
+      });
+
       document.querySelectorAll('[data-toggle-answer]').forEach((btn) => {
         btn.addEventListener('click', () => {
+          if (btn.disabled) return;
           const target = document.getElementById(btn.getAttribute('data-toggle-answer'));
           if (!target) return;
           const open = target.classList.toggle('hidden') === false;
           btn.setAttribute('aria-expanded', String(open));
-          btn.textContent = open ? 'Hide Hint & Potential Answer' : 'Show Hint & Potential Answer';
+          btn.textContent = open ? 'Hide Potential Answer' : 'Show Potential Answer';
         });
       });
 

@@ -6649,13 +6649,22 @@
       const r = ensureResp(q.id);
       const hasNotes = !!(r.value && String(r.value).trim());
       const doneMark = hasNotes ? `<span class="text-xs font-bold" style="color:var(--t-good);" title="Notes recorded">✓</span>` : '';
-      const hintHtml = r.showHint
+      const _s = String(r.value || '').trim();
+      const _chars = _s.length;
+      const _words = _s ? _s.split(/\s+/).filter(Boolean).length : 0;
+      const _unlocked = _chars >= 120 || _words >= 25;
+      const hintBoxHtml = r.showHint
         ? `<div class="rounded-md px-3 py-2 text-xs surface-card border border-[var(--border)] space-y-1.5">
             <div><strong>Hint:</strong> ${escHtml(q.hint)}</div>
-            <div class="pt-1 border-t border-[var(--border)]"><strong>Potential answer:</strong> ${escHtml(q.modelAnswer)}</div>
             ${q.faqSection ? `<button type="button" data-sq-faq="${escHtml(q.faqSection)}" class="px-2 py-0.5 rounded border text-xs btn-idle">Open in References ↗</button>` : ''}
           </div>`
         : '';
+      const ansBoxHtml = (q.modelAnswer && r.showAnswer && _unlocked)
+        ? `<div data-sq-ansbox="${escHtml(q.id)}" class="rounded-md px-3 py-2 text-xs surface-card border border-[var(--border)]">
+            <strong>Potential answer:</strong> ${escHtml(q.modelAnswer)}
+          </div>`
+        : '';
+      const hintHtml = hintBoxHtml + ansBoxHtml;
 
       return `
         <article id="pq-card-${escHtml(q.id)}" class="study-q-card rounded-lg border border-[var(--border)] surface-sub p-3 space-y-2">
@@ -6676,7 +6685,8 @@
           <div class="flex flex-wrap items-center justify-between gap-1.5 pt-0.5">
             <div class="flex flex-wrap items-center gap-1.5">
               ${q.preset ? `<button type="button" data-sq-load="${escHtml(q.id)}" class="px-2.5 py-1 rounded border text-xs btn-idle font-semibold">Show in Window ↓</button>` : ''}
-              <button type="button" data-sq-hint="${escHtml(q.id)}" class="px-2.5 py-1 rounded border text-xs btn-idle font-semibold">${r.showHint ? 'Hide Hint &amp; Answer' : 'Show Hint &amp; Potential Answer'}</button>
+              <button type="button" data-sq-hint="${escHtml(q.id)}" class="px-2.5 py-1 rounded border text-xs btn-idle font-semibold">${r.showHint ? 'Hide Hint' : 'Show Hint'}</button>
+              ${q.modelAnswer ? `<button type="button" data-sq-answer="${escHtml(q.id)}" class="px-2.5 py-1 rounded border text-xs btn-idle font-semibold" ${_unlocked ? '' : 'disabled style="opacity:0.65;cursor:not-allowed;"'}>${_unlocked ? (r.showAnswer ? 'Hide Potential Answer' : 'Show Potential Answer') : `Write an attempt to unlock answer (${_words}/25 words · ${_chars}/120 chars)`}</button>` : ''}
             </div>
             <span data-sq-saved="${escHtml(q.id)}" class="text-[11px] font-semibold text-[var(--muted-foreground)] transition-opacity ${(r.value || '').trim() ? 'opacity-100' : 'opacity-0'}">✓ Saved</span>
           </div>
@@ -6746,12 +6756,34 @@
       list.querySelectorAll('[data-sq-hint]').forEach(b => b.addEventListener('click', () => {
         const r = ensureResp(b.dataset.sqHint); r.showHint = !r.showHint; persistStudy(); renderStudyPanel();
       }));
+      list.querySelectorAll('[data-sq-answer]').forEach(b => b.addEventListener('click', () => {
+        if (b.disabled) return;
+        const r = ensureResp(b.dataset.sqAnswer); r.showAnswer = !r.showAnswer; persistStudy(); renderStudyPanel();
+      }));
       list.querySelectorAll('[data-sq-faq]').forEach(b => b.addEventListener('click', () => openStudyHub('reference', b.dataset.sqFaq)));
       list.querySelectorAll('[data-sq-text]').forEach(inp => {
         let saveT = null;
         inp.addEventListener('input', (e) => {
           const id = e.target.dataset.sqText;
           const r = ensureResp(id); r.value = e.target.value; recordSetupNote(r);
+          const ansBtn = list.querySelector(`[data-sq-answer="${id}"]`);
+          if (ansBtn) {
+            const s = e.target.value.trim();
+            const chars = s.length;
+            const words = s ? s.split(/\s+/).filter(Boolean).length : 0;
+            const unlocked = chars >= 120 || words >= 25;
+            ansBtn.disabled = !unlocked;
+            ansBtn.style.opacity = unlocked ? '' : '0.65';
+            ansBtn.style.cursor = unlocked ? '' : 'not-allowed';
+            if (!unlocked && r.showAnswer) {
+              r.showAnswer = false;
+              const ab = list.querySelector(`[data-sq-ansbox="${id}"]`);
+              if (ab) ab.remove();
+            }
+            ansBtn.textContent = unlocked
+              ? (r.showAnswer ? 'Hide Potential Answer' : 'Show Potential Answer')
+              : `Write an attempt to unlock answer (${words}/25 words · ${chars}/120 chars)`;
+          }
           clearTimeout(saveT);
           saveT = setTimeout(() => {
             persistStudy();

@@ -857,32 +857,74 @@
                 return items ? `<p class="prompt-text" style="font-size:0.84rem;color:var(--muted-foreground);"><strong>Further recommended reading:</strong> ${items}</p>` : '';
               })()}
               <textarea class="prompt-notes" data-note-id="${esc(p.id)}" placeholder="Write your observations or working notes here (auto-saved & printable)...">${esc(noteVal)}</textarea>
+              ${(() => {
+                const _s = String(noteVal || '').trim();
+                const _chars = _s.length;
+                const _words = _s ? _s.split(/\s+/).filter(Boolean).length : 0;
+                const _unlocked = _chars >= 120 || _words >= 25;
+                const hintId = `hint-${p.id}`;
+                return `
               <div class="prompt-actions">
-                <button type="button" class="btn btn-idle no-print" data-toggle-ans="${esc(ansId)}" aria-expanded="false">${p.answer ? 'Show Hint &amp; Potential Answer' : 'Show Hint'}</button>
+                <button type="button" class="btn btn-idle no-print" data-toggle-hint="${esc(hintId)}" aria-expanded="false">Show Hint</button>
+                ${p.answer ? `<button type="button" class="btn btn-idle no-print" data-toggle-ans="${esc(ansId)}" data-ans-for="${esc(p.id)}" aria-expanded="false" ${_unlocked ? '' : 'disabled style="opacity:0.65;cursor:not-allowed;"'}>${_unlocked ? 'Show Potential Answer' : `Write an attempt to unlock answer (${_words}/25 words · ${_chars}/120 chars)`}</button>` : ''}
                 ${p.toolUrl ? `<a class="btn btn-idle no-print" href="${esc(p.toolUrl)}">Open ${esc(p.moduleTitle)} →</a>` : ''}
               </div>
-              <div id="${esc(ansId)}" class="prompt-answer hidden">
-                <strong>Hint:</strong> ${esc(p.hint)}${p.answer ? `<br />
-                <strong>Potential Answer:</strong> ${esc(p.answer)}` : ''}
+              <div id="${esc(hintId)}" class="prompt-answer hidden">
+                <strong>Hint:</strong> ${esc(p.hint)}
               </div>
+              ${p.answer ? `<div id="${esc(ansId)}" class="prompt-answer hidden">
+                <strong>Potential Answer:</strong> ${esc(p.answer)}
+              </div>` : ''}`;
+              })()}
             </article>
           `;
         }).join('');
 
         els.promptList.querySelectorAll('[data-note-id]').forEach((ta) => {
           ta.addEventListener('input', (e) => {
-            state.notes[e.target.getAttribute('data-note-id')] = e.target.value;
+            const pid = e.target.getAttribute('data-note-id');
+            state.notes[pid] = e.target.value;
             saveNotes();
+            const ansBtn = els.promptList.querySelector(`[data-ans-for="${pid}"]`);
+            if (ansBtn) {
+              const s = e.target.value.trim();
+              const chars = s.length;
+              const words = s ? s.split(/\s+/).filter(Boolean).length : 0;
+              const unlocked = chars >= 120 || words >= 25;
+              const box = document.getElementById(ansBtn.getAttribute('data-toggle-ans'));
+              ansBtn.disabled = !unlocked;
+              ansBtn.style.opacity = unlocked ? '' : '0.65';
+              ansBtn.style.cursor = unlocked ? '' : 'not-allowed';
+              if (!unlocked && box) {
+                box.classList.add('hidden');
+                ansBtn.setAttribute('aria-expanded', 'false');
+              }
+              const isOpen = unlocked && box && !box.classList.contains('hidden');
+              ansBtn.textContent = unlocked
+                ? (isOpen ? 'Hide Potential Answer' : 'Show Potential Answer')
+                : `Write an attempt to unlock answer (${words}/25 words · ${chars}/120 chars)`;
+            }
+          });
+        });
+
+        els.promptList.querySelectorAll('[data-toggle-hint]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const box = document.getElementById(btn.getAttribute('data-toggle-hint'));
+            if (!box) return;
+            const open = box.classList.toggle('hidden') === false;
+            btn.setAttribute('aria-expanded', String(open));
+            btn.textContent = open ? 'Hide Hint' : 'Show Hint';
           });
         });
 
         els.promptList.querySelectorAll('[data-toggle-ans]').forEach((btn) => {
           btn.addEventListener('click', () => {
+            if (btn.disabled) return;
             const box = document.getElementById(btn.getAttribute('data-toggle-ans'));
             if (!box) return;
             const open = box.classList.toggle('hidden') === false;
             btn.setAttribute('aria-expanded', String(open));
-            const hasAns = box.textContent.includes('Potential Answer:'); btn.textContent = open ? (hasAns ? 'Hide Hint & Potential Answer' : 'Hide Hint') : (hasAns ? 'Show Hint & Potential Answer' : 'Show Hint');
+            btn.textContent = open ? 'Hide Potential Answer' : 'Show Potential Answer';
           });
         });
       }
