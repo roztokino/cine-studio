@@ -1,10 +1,11 @@
-const CACHE_VERSION = 'study-hub-v9';
+const CACHE_VERSION = 'study-hub-v10';
 const ASSETS = [
   './',
   './index.html',
   '../tools/dof-studio/data/study-data.js',
   '../tools/colour-temp-studio/data/study-data.js',
   './data/professional-practice.js',
+  './data/colour-science.js',
   './data/curriculum.js',
   '../shared/kit.css',
   '../shared/shell.js'

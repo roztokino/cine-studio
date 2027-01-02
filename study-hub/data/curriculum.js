@@ -26,6 +26,7 @@
   const dofQuestions = (window.DOF_DATA && window.DOF_DATA.STUDY_QUESTIONS) || [];
   const ctQuestions = (window.CT_DATA && window.CT_DATA.STUDY_QUESTIONS) || [];
   const ppQuestions = (window.PP_DATA && window.PP_DATA.STUDY_QUESTIONS) || [];
+  const csQuestions = (window.CS_DATA && window.CS_DATA.STUDY_QUESTIONS) || [];
 
   window.CINE_CURRICULUM = {
     modules: [
@@ -91,6 +92,27 @@
           { term: 'Equipment Protection', formula: 'Hoser, Section 2a (pp. 34–36)', note: 'Vent rain bags against overheating; have the Key Grip verify vehicle/overhead rigging.' }
         ],
         prompts: mapPrompts(ppQuestions, '', 'Professional Practice')
+      },
+      {
+        id: 'colour-science',
+        title: 'Colour Science',
+        shortTitle: 'Colour Science',
+        status: 'live',
+        toolUrl: '',
+        description: 'CIE 1931, metamerism, colour gamuts, chroma subsampling, bit depth, LUTs, ACES scene-referred pipelines, sensitometry, and compression.',
+        guideSummary: [
+          'Distinguish human perception (white-point adaptation, memory colours, metamerism) from camera RGB encoding.',
+          'Compare additive RGB and subtractive CMY systems, and understand gamut clipping from Rec. 709 to DCI-P3 and Rec. 2020.',
+          'Evaluate technical trade-offs: 4:4:4 vs. 4:2:2 vs. 4:2:0 subsampling, Nyquist oversampling, MTF, and 1D vs. 3D LUTs.',
+          'Understand ACES scene-referred linear workflows, film sensitometry (gamma, toe/shoulder, Jones diagram), and why compression belongs late in the pipeline.'
+        ],
+        references: [
+          { term: 'CIE Gamut Coverage', formula: 'Rec. 709: 35.9% · P3: 45.5% · Rec. 2020: 75.8%', note: 'Converting to a smaller gamut clips or shifts saturated colours.' },
+          { term: 'ACES Signal Path', formula: 'IDT → ACES → LMT → RRT + ODT', note: '16-bit half-float scene-linear (>30 stops) encompassing the visible locus.' },
+          { term: 'Film Gamma', formula: 'Negative ≈ 0.6 · Print ≈ 2.6', note: 'Printer lights shift exposure along the Jones diagram in 0.025 log steps.' },
+          { term: '1D vs. 3D LUTs', formula: '1D: per-channel · 3D: RGB cube interpolation', note: 'Only 3D LUTs can alter saturation or emulate cross-channel print stocks.' }
+        ],
+        prompts: mapPrompts(csQuestions, '', 'Colour Science')
       }
     ]
   };
