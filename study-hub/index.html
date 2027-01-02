@@ -646,7 +646,7 @@
 
       function renderModules() {
         const cards = allModules.map((mod) => {
-          const guideItems = mod.guideSummary.map((line) => `<li>${esc(line)}</li>`).join('');
+          const hasRefs = Array.isArray(mod.references) && mod.references.length > 0;
 
           return `
             <article class="module-card surface-card">
@@ -654,14 +654,10 @@
                 <h2>${esc(mod.title)}</h2>
               </div>
               <p>${esc(mod.description)}</p>
-              <details class="module-guide">
-                <summary>Key Guide Takeaways</summary>
-                <ul>${guideItems}</ul>
-              </details>
               <div class="module-actions">
                 ${mod.toolUrl ? `<a class="btn btn-primary-action" href="${esc(mod.toolUrl)}">Open Visualiser →</a>` : ''}
                 <button type="button" class="btn btn-idle" data-open-practice="${esc(mod.id)}">Practice</button>
-                <button type="button" class="btn btn-idle" data-open-ref="ref-${esc(mod.id)}">References</button>
+                ${hasRefs ? `<button type="button" class="btn btn-idle" data-open-ref="ref-${esc(mod.id)}">References</button>` : ''}
               </div>
             </article>
           `;
@@ -933,33 +929,11 @@
       function renderReferences() {
         const techMods = allModules.filter((mod) => Array.isArray(mod.references) && mod.references.length > 0);
 
-        // Gather unique external sources across all prompts
-        const sourceMap = new Map();
-        allModules.forEach((mod) => {
-          (mod.prompts || []).forEach((p) => {
-            (p.sources || []).forEach((s) => {
-              const label = typeof s === 'string' ? s.trim() : String((s && s.label) || '').trim();
-              const url = (s && typeof s === 'object' && s.url) ? s.url : '';
-              if (!label) return;
-              const key = `${label}::${url}`;
-              if (!sourceMap.has(key)) {
-                sourceMap.set(key, { label, url, modules: new Set() });
-              }
-              sourceMap.get(key).modules.add(mod.shortTitle);
-            });
-          });
-        });
-        const externalSources = [...sourceMap.values()];
-
-        const pills = techMods.map((mod) =>
+        els.refJumpPills.innerHTML = techMods.map((mod) =>
           `<a class="jump-pill btn-idle" href="#ref-${esc(mod.id)}">${esc(mod.shortTitle)}</a>`
-        );
-        if (externalSources.length) {
-          pills.push(`<a class="jump-pill btn-idle" href="#ref-external-sources">External Sources</a>`);
-        }
-        els.refJumpPills.innerHTML = pills.join('');
+        ).join('');
 
-        const techHtml = techMods.map((mod) => {
+        els.refsContainer.innerHTML = techMods.map((mod) => {
           const rows = mod.references.map((r) => `
             <tr>
               <td><strong>${esc(r.term)}</strong></td>
@@ -980,30 +954,6 @@
             </article>
           `;
         }).join('');
-
-        const extHtml = externalSources.length
-          ? `
-            <article id="ref-external-sources" class="ref-card surface-card">
-              <h2>External Sources &amp; Recommended Reading</h2>
-              <p style="margin:0 0 10px;font-size:0.86rem;color:var(--muted-foreground);">Books, excerpts, and external references cited across Study Hub practice prompts.</p>
-              <table class="ref-table">
-                <thead>
-                  <tr><th>Source</th><th>Modules</th></tr>
-                </thead>
-                <tbody>
-                  ${externalSources.map((s) => `
-                    <tr>
-                      <td>${s.url ? `<a href="${esc(s.url)}" target="_blank" rel="noopener noreferrer">${esc(s.label)}</a>` : esc(s.label)}</td>
-                      <td>${[...s.modules].map((m) => `<span class="badge">${esc(m)}</span>`).join(' ')}</td>
-                    </tr>
-                  `).join('')}
-                </tbody>
-              </table>
-            </article>
-          `
-          : '';
-
-        els.refsContainer.innerHTML = techHtml + extHtml;
       }
 
       // Wire events
